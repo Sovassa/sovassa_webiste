@@ -1,0 +1,79 @@
+<?php
+/**
+ * Sovassa redesign (child of the sovassa theme).
+ *
+ * Content, forms, SEO output, and page addresses all come from the parent.
+ * This theme only changes how pages look.
+ *
+ * @package SovassaNext
+ */
+
+define('SOVASSA_NEXT_VERSION', '5.0.0');
+
+require get_stylesheet_directory() . '/inc/inner.php';
+
+/**
+ * Asset URL with a version that changes whenever the file does.
+ *
+ * @param string $path Path inside assets/.
+ * @return array{0:string,1:string}
+ */
+function sovassa_next_asset($path) {
+	$file = get_stylesheet_directory() . '/assets/' . $path;
+	return array(
+		get_stylesheet_directory_uri() . '/assets/' . $path,
+		file_exists($file) ? (string) filemtime($file) : SOVASSA_NEXT_VERSION,
+	);
+}
+
+/**
+ * Swap the parent's styles and home script for the redesign's everywhere.
+ * The parent's main.js stays: it runs the menu, modals, chat, search, and tracking.
+ */
+function sovassa_next_assets() {
+	wp_dequeue_style('sovassa-main');
+	wp_dequeue_style('sovassa-home');
+	wp_dequeue_script('sovassa-home');
+
+	foreach (is_front_page() ? array('components', 'next') : array('components', 'next', 'inner') as $name) {
+		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
+		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
+	}
+
+	$defer   = array('in_footer' => true, 'strategy' => 'defer');
+	$scripts = array(
+		'gsap'           => array('js/vendor/gsap.min.js', array()),
+		'scrolltrigger'  => array('js/vendor/ScrollTrigger.min.js', array('sovassa-next-gsap')),
+		'splittext'      => array('js/vendor/SplitText.min.js', array('sovassa-next-gsap')),
+		'lenis'          => array('js/vendor/lenis.min.js', array()),
+		'main'           => array('js/next.js', array('sovassa-next-scrolltrigger', 'sovassa-next-splittext', 'sovassa-next-lenis')),
+	);
+	foreach ($scripts as $name => $script) {
+		list($url, $version) = sovassa_next_asset($script[0]);
+		wp_enqueue_script('sovassa-next-' . $name, $url, $script[1], $version, $defer);
+	}
+}
+add_action('wp_enqueue_scripts', 'sovassa_next_assets', 20);
+
+/**
+ * The headline font paints the first screen, so fetch it early.
+ */
+function sovassa_next_preload() {
+	echo '<link rel="preload" href="' . esc_url(get_stylesheet_directory_uri() . '/assets/fonts/host-grotesk-latin.woff2') . '" as="font" type="font/woff2" crossorigin>' . "\n";
+}
+add_action('wp_head', 'sovassa_next_preload', 2);
+
+/**
+ * Section heading.
+ *
+ * @param string $title Section title.
+ * @param string $lede  Optional supporting line.
+ * @param string $id    Heading id, used by aria-labelledby.
+ */
+function sovassa_next_head($title, $lede = '', $id = '') {
+	echo '<div class="nx-head"><h2 id="' . esc_attr($id) . '">' . esc_html($title) . '</h2>';
+	if ($lede) {
+		echo '<p>' . esc_html($lede) . '</p>';
+	}
+	echo '</div>';
+}

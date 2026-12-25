@@ -41,7 +41,7 @@ if ! wp theme is-installed sovassa --allow-root >/dev/null 2>&1; then
   exit 1
 fi
 
-wp theme activate sovassa --allow-root
+wp theme activate "${SOVASSA_THEME:-sovassa}" --allow-root
 wp rewrite structure '/%postname%/' --hard --allow-root
 wp rewrite flush --hard --allow-root
 wp option update blogdescription "Build. Market. Grow." --allow-root
