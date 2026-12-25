@@ -46,33 +46,6 @@
 
 .nx-tile--web, .nx-tile--ux { --tone: #0b2f56; } .nx-tile--digital { --tone: #0a4a52; } .nx-tile--social { --tone: #12365f; } .nx-tile--content { --tone: #0a4a52; }
 .nx-scene img { position: static; display: block; width: 100%; object-fit: cover; }
-.sc-web { position: absolute; left: 7cqw; right: -6cqw; top: 14cqh; bottom: -4cqh; display: flex; flex-direction: column; align-items: flex-start; gap: 2.6em; padding: 10em 5em 5em; border-radius: 3em; background: var(--white); }
-.sc-web .sc-dots { position: absolute; left: 4em; top: 3.4em; width: 2.2em; height: 2.2em; border-radius: 50%; background: #c3ced8; box-shadow: 3.4em 0 #c3ced8, 6.8em 0 #c3ced8; }
-.sc-web img { height: 34em; border-radius: 2em; }
-.sc-web b { font-size: 7em; font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; }
-.sc-web s { width: 60%; } .sc-web s + s { width: 44%; } .sc-web em { font-size: 3.4em; }
-.sc-web--phone { left: auto; right: 6cqw; top: 45cqh; bottom: -12cqh; width: 36em; gap: 1.8em; padding: 4em 2.6em; border: 1.2em solid #02060d; border-radius: 6em; }
-.sc-web--phone img { height: 20em; } .sc-web--phone b { font-size: 4.4em; } .sc-web--phone s { width: 90%; }
-.sc-board { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0.28em, transparent 0.32em) 0 0 / 5em 5em; }
-.sc-wirebox { position: absolute; left: 9cqw; top: 13cqh; display: grid; align-content: start; gap: 2.4em; width: 42em; height: 62em; padding: 5em 4em; border: 0.5em dashed rgba(255, 255, 255, 0.6); border-radius: 4em; color: var(--white); }
-.sc-wirebox b { font-size: 4.4em; font-weight: 600; letter-spacing: -0.03em; }
-.sc-wirebox u { height: 8em; border: 0.4em dashed rgba(255, 255, 255, 0.45); border-radius: 1.6em; }
-.sc-wirebox--done { left: auto; right: 9cqw; top: 30cqh; border: 0; background: var(--white); color: var(--night); box-shadow: 0 5em 9em -2em rgba(2, 6, 13, 0.6); }
-.sc-wirebox q { quotes: none; padding: 0.75em 1em; border-radius: 0.5em; background: #e9eff4; font-size: 3em; } .sc-wirebox .on { background: var(--teal); font-weight: 600; } .sc-wirebox em { font-size: 3.2em; }
-.sc-board .nx-cursor { left: auto; right: 3cqw; top: 74cqh; font-size: 3.2em; }
-.sc-plan { position: absolute; left: 7cqw; top: 14cqh; display: grid; gap: 4em; width: 27em; }
-.sc-plan q { quotes: none; display: grid; place-items: center; height: 4em; border-radius: 0.8em; background: var(--white); font-size: 3.6em; font-weight: 600; }
-.sc-paths { position: absolute; left: calc(7cqw + 27em); right: calc(7cqw + 40em); top: 14cqh; height: 69.6em; width: auto; overflow: visible; }
-.sc-paths { width: calc(86cqw - 67em); } .sc-paths path { fill: none; stroke: var(--teal); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.sc-target { position: absolute; right: 7cqw; top: calc(14cqh + 10em); display: grid; align-content: center; gap: 2.4em; width: 40em; height: 50em; padding: 4em; border-radius: 3.4em; background: var(--white); box-shadow: 0 5em 9em -2em rgba(2, 6, 13, 0.55); }
-.sc-target b { font-size: 5.2em; font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; } .sc-target em { font-size: 3.2em; } .sc-target .sc-tick { position: absolute; right: -2em; top: -2em; font-size: 1.4em; }
-.sc-week { position: absolute; left: 7cqw; right: 7cqw; top: 13cqh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8em; color: var(--white); }
-.sc-week b { font-size: 3em; font-weight: 500; } .sc-week i { display: grid; align-content: center; gap: 1.4em; height: 30em; border-radius: 2em; overflow: clip; background: rgba(255, 255, 255, 0.12); }
-.sc-week img { height: 30em; } .sc-week s { width: 70%; margin-inline: auto; background: rgba(255, 255, 255, 0.3); } .sc-week s + s { width: 46%; }
-.sc-note { position: absolute; left: 50%; bottom: 7cqh; display: flex; align-items: center; gap: 0.7em; padding: 0.8em 1.5em 0.8em 0.9em; border-radius: 9em; background: var(--white); font-size: 3.8em; font-weight: 600; white-space: nowrap; transform: translateX(-50%); box-shadow: 0 1em 2em rgba(2, 6, 13, 0.4); } .sc-note .sc-tick { font-size: 0.26em; }
-.sc-find { position: absolute; z-index: 1; left: 7cqw; right: 7cqw; top: 12cqh; display: flex; align-items: center; gap: 0.8em; padding: 1em 1.4em; border-radius: 9em; background: var(--white); font-size: 3.4em; white-space: nowrap; overflow: clip; }
-.sc-doc { position: absolute; left: 13cqw; right: 13cqw; top: calc(12cqh + 18em); bottom: -4em; display: grid; align-content: start; gap: 2.6em; padding: 6em 5em; border-radius: 2em 2em 0 0; background: var(--white); }
-.sc-doc b { margin-bottom: 0.2em; font-size: 6.4em; font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; } .sc-doc mark { padding: 0.2em 0; background: linear-gradient(var(--teal), var(--teal)) no-repeat 0 0 / 100% 100%; font-size: 3.4em; transition: background-size 1.1s 0.6s var(--out); } .js .is-waiting .sc-doc mark { background-size: 0 100%; } .sc-doc s:nth-of-type(even) { width: 78%; }
 .nx-phero__media .sc-phone { top: 14cqh; font-size: 1.12em; }
 .nx-phero__media:is(.nx-tile--seo, .nx-tile--ads) .nx-scene > span { top: 20cqh; }
 .nx-phero__media.nx-tile--ads em { padding-inline: 0.6em; font-size: 3.2em; white-space: nowrap; }

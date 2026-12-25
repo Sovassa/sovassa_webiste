@@ -35,7 +35,7 @@ function sovassa_next_assets() {
 	wp_dequeue_style('sovassa-home');
 	wp_dequeue_script('sovassa-home');
 
-	foreach (is_front_page() ? array('components', 'next') : array('components', 'next', 'inner') as $name) {
+	foreach (is_front_page() ? array('components', 'next', 'home') : array('components', 'next', 'inner') as $name) {
 		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
 		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
 	}

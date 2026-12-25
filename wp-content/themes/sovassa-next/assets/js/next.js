@@ -17,98 +17,6 @@
 
   /* ---------- Works with or without motion ---------- */
 
-  $$("[data-tabs]").forEach(function (root) {
-    var tabs = $$('[role="tab"]', root);
-    function select(i, focus) {
-      tabs.forEach(function (tab, j) {
-        tab.setAttribute("aria-selected", i === j ? "true" : "false");
-        tab.tabIndex = i === j ? 0 : -1;
-        document.getElementById(tab.getAttribute("aria-controls")).hidden = i !== j;
-      });
-      if (focus) tabs[i].focus({ preventScroll: true });
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { select(i, false); });
-      tab.addEventListener("keydown", function (e) {
-        var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        var to = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : null;
-        if (to === null) return;
-        e.preventDefault();
-        select(to, true);
-      });
-    });
-  });
-
-  // Industry rail: arrows and mouse drag on top of native scrolling.
-  $$("[data-rail]").forEach(function (root) {
-    var rail = $(".nx-rail", root), arrows = $(".nx-arrows", root), prev = $("[data-prev]", root), next = $("[data-next]", root);
-    arrows.hidden = false;
-    var cards = $$("img", rail);
-    function sync() {
-      if (!still) cards.forEach(function (img) {
-        var b = img.parentNode.getBoundingClientRect();
-        img.style.setProperty("--shift", clamp((b.left + b.width / 2) / window.innerWidth * 90 - 45, -50, 50).toFixed(1));
-      });
-      prev.disabled = rail.scrollLeft < 8;
-      next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8;
-    }
-    function go(dir) {
-      var card = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-      rail.scrollBy({ left: dir * card * Math.max(1, Math.floor(rail.clientWidth / card) - 1), behavior: still ? "auto" : "smooth" });
-    }
-    prev.addEventListener("click", function () { go(-1); });
-    next.addEventListener("click", function () { go(1); });
-    rail.addEventListener("scroll", sync, { passive: true });
-    sync();
-    var from = null;
-    rail.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button === 0) from = { x: e.clientX, left: rail.scrollLeft }; });
-    window.addEventListener("pointermove", function (e) {
-      if (!from) return;
-      var by = e.clientX - from.x;
-      if (Math.abs(by) > 6) rail.classList.add("is-held");
-      if (rail.classList.contains("is-held")) rail.scrollLeft = from.left - by;
-    });
-    window.addEventListener("pointerup", function () { from = null; setTimeout(function () { rail.classList.remove("is-held"); }, 0); });
-    rail.addEventListener("dragstart", function (e) { e.preventDefault(); });
-  });
-
-  // Hero example: four moments of one project. Choosing a step stops the loop.
-  $$("[data-demo]").forEach(function (root) {
-    var buttons = $$("[data-go]", root), pause = $("[data-pause]", root), typed = $("[data-type]", root);
-    var phrase = typed.getAttribute("data-type"), beat = 3400, step = 4, timer = 0, typing = 0, playing = false, seen = true;
-    function show(n) {
-      step = n;
-      root.setAttribute("data-step", n);
-      buttons.forEach(function (b, i) { if (i + 1 === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-      clearInterval(typing);
-      typed.textContent = phrase;
-      if (n === 3 && !still) {
-        var c = 0;
-        typed.textContent = "";
-        typing = setInterval(function () { typed.textContent = phrase.slice(0, ++c); if (c >= phrase.length) clearInterval(typing); }, 55);
-      }
-    }
-    function queue() {
-      clearTimeout(timer);
-      if (playing && seen) timer = setTimeout(function () { show(step % 4 + 1); queue(); }, step === 4 ? beat * 1.5 : beat);
-    }
-    function play(on) {
-      playing = on;
-      root.classList.toggle("is-playing", on);
-      pause.classList.toggle("is-paused", !on);
-      pause.setAttribute("aria-label", on ? "Pause the example" : "Play the example");
-      queue();
-    }
-    buttons.forEach(function (b, i) { b.addEventListener("click", function () { play(false); show(i + 1); }); });
-    pause.addEventListener("click", function () { play(!playing); });
-    if (still) return;
-    pause.hidden = false;
-    root.style.setProperty("--beat", beat + "ms");
-    show(1);
-    play(true);
-    new IntersectionObserver(function (en) { seen = en[0].isIntersecting; queue(); }).observe(root);
-  });
-
   // AI example: steps run in order, then wait for the visitor to approve.
   $$("[data-flow]").forEach(function (list) {
     var items = $$("li", list), ok = $("[data-approve]", list), ask = ok.textContent, status = list.parentNode.querySelector("[data-flow-status]");
@@ -137,24 +45,6 @@
       if (en[0].isIntersecting && !started) { started = true; run(); }
       if (!en[0].isIntersecting && list.offsetParent === null) started = false;
     }, { threshold: 0.35 }).observe(list);
-  });
-
-  // Pricing helper: the visitor's situation picks the closest option.
-  $$("[data-asks]").forEach(function (root) {
-    var asks = $$("button", root), cards = $$(".nx-model", root.parentNode);
-    root.hidden = false;
-    asks.forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        asks.forEach(function (x, j) { x.setAttribute("aria-pressed", i === j ? "true" : "false"); });
-        cards.forEach(function (c, j) { c.classList.toggle("is-featured", i === j); });
-      });
-    });
-  });
-  $$("[data-prefill]").forEach(function (a) {
-    a.addEventListener("click", function () {
-      var box = document.getElementById("nx-f-message");
-      if (box && (!box.value || /^I am interested in: [^.]*\. $/.test(box.value))) box.value = a.getAttribute("data-prefill");
-    });
   });
 
   // Filters come from the parent script; report their state and re-measure the page.
@@ -200,8 +90,57 @@
     var seenOnce = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("is-waiting"); seenOnce.unobserve(e.target); } });
     }, { threshold: 0.45 });
-    $$("[data-stats], .nx-tile--scene").forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
+    $$(".nx-tile--scene").forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
   }
+
+  // Services: hovering or focusing a name puts it on the stage.
+  $$("[data-services]").forEach(function (root) {
+    var items = $$(".nx-svc__item", root), stage = window.matchMedia("(min-width: 1001px) and (hover: hover)");
+    function show(item) {
+      if (!stage.matches || item.classList.contains("is-on")) return;
+      root.classList.add("is-used");
+      items.forEach(function (li) {
+        li.classList.toggle("was-on", li.classList.contains("is-on"));
+        li.classList.toggle("is-on", li === item);
+      });
+      var scene = $(".nx-scene", item);
+      if (!scene || still) return;
+      scene.classList.add("is-waiting");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { scene.classList.remove("is-waiting"); }); });
+    }
+    items.forEach(function (li) {
+      li.firstElementChild.addEventListener("pointerenter", function () { show(li); });
+      li.addEventListener("focusin", function () { show(li); });
+    });
+  });
+
+  // Industries: a photo follows the pointer.
+  if (hover) $$("[data-peek]").forEach(function (root) {
+    var links = $$("a[data-photo]", root), box = document.createElement("div"), img = new Image();
+    box.className = "nx-peek";
+    box.setAttribute("aria-hidden", "true");
+    img.alt = "";
+    box.appendChild(img);
+    root.appendChild(box);
+    function move(e) {
+      box.style.transform = "translate(" + clamp(e.clientX + 24, 0, window.innerWidth - 270) + "px," + Math.max(90, e.clientY - 210) + "px)";
+    }
+    root.addEventListener("pointermove", move, { passive: true });
+    links.forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) { img.src = a.getAttribute("data-photo"); move(e); box.classList.add("is-on"); });
+      a.addEventListener("pointerleave", function () { box.classList.remove("is-on"); });
+    });
+  });
+
+  // The header takes its colours from the section underneath it.
+  var header = $(".nx-header"), lights = $$(".nx-light");
+  function tone() {
+    var y = header.offsetHeight / 2;
+    header.classList.toggle("on-light", lights.some(function (el) { var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
+  }
+  window.addEventListener("scroll", tone, { passive: true });
+  window.addEventListener("resize", tone);
+  tone();
 
   // Header leaves on the way down and returns on the way up.
   var lastY = window.scrollY;
@@ -233,7 +172,7 @@
       entries.forEach(function (e) { calm[e.target.className] = e.isIntersecting; });
       document.body.classList.toggle("is-calm", Object.keys(calm).some(function (k) { return calm[k]; }));
     });
-    $$(".nx-hero, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
+    $$(".nx-show, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
   }
 
   if (!canMove) return;
@@ -276,52 +215,12 @@
     title.classList.add("is-split");
   }
   gsap.from("[data-in]", { opacity: 0, y: 24, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.45 });
-  gsap.from(".nx-demo__scene", { opacity: 0, z: -400, rotationY: -26, transformPerspective: 1700, duration: 1.7, ease: "power4.out", delay: 0.15 });
-  if ($(".nx-hero")) gsap.to(".nx-hero__film", { scale: 1.18, ease: "none", scrollTrigger: { trigger: ".nx-hero", start: "top top", end: "bottom top", scrub: true } });
-  var tilt = $(".nx-demo__tilt");
-  if (tilt && hover) {
-    var aim = { x: 0, y: 0 };
-    var paint = function () { tilt.style.setProperty("--rx", aim.x + "deg"); tilt.style.setProperty("--ry", aim.y + "deg"); };
-    $(".nx-hero").addEventListener("pointermove", function (e) {
-      gsap.to(aim, { x: (e.clientX / window.innerWidth - 0.5) * 11, y: (0.5 - e.clientY / window.innerHeight) * 8, duration: 1.2, ease: "power3.out", overwrite: true, onUpdate: paint });
-    }, { passive: true });
-  }
-
-  if ($(".nx-hero")) gsap.to(".nx-demo", { yPercent: -9, scale: 1.07, transformOrigin: "60% 100%", ease: "none", scrollTrigger: { trigger: ".nx-hero", start: "top top", end: "bottom top", scrub: true } });
-
-  // One tangled route, one straight one.
-  $$("[data-lanes]").forEach(function (root) {
-    var lanes = $$("svg", root);
-    gsap.timeline({ scrollTrigger: { trigger: root, start: "top 82%", end: "bottom 62%", scrub: 0.5 } })
-      .fromTo(lanes[0], { "--draw": 0 }, { "--draw": 1, duration: 1, ease: "none" })
-      .fromTo(lanes[1], { "--draw": 0 }, { "--draw": 1, duration: 0.3, ease: "power2.in" }, 0.75);
-  });
-
-  // The agreement straightens, then its key phrases are highlighted.
-  $$("[data-paper]").forEach(function (paper) {
-    gsap.fromTo(paper, { rotation: 5, y: 110 }, { rotation: 1.2, y: 0, ease: "none", scrollTrigger: { trigger: paper, start: "top bottom", end: "top 25%", scrub: 0.5 } });
-    gsap.fromTo($$("mark", paper), { "--m": 0 }, { "--m": 1, duration: 0.8, ease: "power2.inOut", stagger: 0.35, scrollTrigger: { trigger: paper, start: "top 48%", once: true } });
-    gsap.from($(".nx-paper__sign img", paper), { scale: 2.1, opacity: 0, rotation: 14, duration: 0.5, ease: "power4.in", scrollTrigger: { trigger: $(".nx-paper__sign", paper), start: "top 97%", once: true } });
-  });
-
   $$("[data-shutter]").forEach(function (el, i) {
     gsap.from(el, { clipPath: "inset(100% 0% 0% 0% round 22px)", duration: 1.3, delay: i * 0.12, ease: "power4.out", clearProps: "clipPath", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
   });
 
   $$("[data-word]").forEach(function (el) {
     gsap.fromTo(el, { yPercent: 55 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true } });
-  });
-
-  $$("[data-count]").forEach(function (el) {
-    var end = parseInt(el.getAttribute("data-count"), 10), n = { v: 0 };
-    gsap.to(n, { v: end, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true }, onUpdate: function () { el.textContent = Math.round(n.v); }, onComplete: function () { el.textContent = end; } });
-  });
-
-  $$("[data-marquee]").forEach(function (track) {
-    var copy = track.children[0].cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    track.appendChild(copy);
-    track.classList.add("is-live");
   });
 
   // Statement lights up word by word.
@@ -337,21 +236,15 @@
     });
   }
 
-  // Photos open like a shutter, once, as each mosaic arrives.
-  $$(".nx-mosaic").forEach(function (grid) {
-    gsap.from($$(".nx-tile", grid), { clipPath: "inset(100% 0% 0% 0% round 22px)", duration: 1.2, ease: "power4.out", stagger: 0.09, clearProps: "clipPath", scrollTrigger: { trigger: grid, start: "top 82%", once: true } });
+  // The founders come together around the statement.
+  $$("[data-people]").forEach(function (root) {
+    $$(".nx-founder", root).forEach(function (el, i) {
+      gsap.fromTo(el, { x: function () { return (i ? 1 : -1) * window.innerWidth * (window.innerWidth > 1000 ? 0.16 : 0.06); } }, { x: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 90%", end: "top 12%", scrub: 0.5, invalidateOnRefresh: true } });
+    });
   });
-  $$(".nx-founder__photo img").forEach(function (img, i) {
-    gsap.fromTo(img, { yPercent: 0 }, { yPercent: -10.5, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } });
-  });
-
-  $$("[data-glow]").forEach(function (el) {
-    if (!hover) return;
-    el.addEventListener("pointermove", function (e) {
-      var r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", e.clientX - r.left + "px");
-      el.style.setProperty("--my", e.clientY - r.top + "px");
-    }, { passive: true });
+  // The services stage grows as it arrives.
+  $$("[data-services]").forEach(function (root) {
+    gsap.fromTo(root, { "--grow": 0.8 }, { "--grow": 1, ease: "none", scrollTrigger: { trigger: root, start: "top 95%", end: "top 30%", scrub: 0.4 } });
   });
 
   // Inner pages: hero media settles, step lines fill, articles show reading progress.
@@ -368,45 +261,94 @@
 
   var mm = gsap.matchMedia();
 
-  // Case studies travel sideways while the page holds still.
-  mm.add("(min-width: 1001px)", function () {
-    var root = $("[data-cases]");
-    if (!root) return;
-    var track = $(".nx-cases__track", root), pin = $(".nx-cases__pin", root), cases = $$(".nx-case", root), tabs = $$("[data-case]", root);
-    var scenes = cases.map(function (c) { return getComputedStyle(c).backgroundColor; }), current = -1;
+  // Opening shot: the product screens stand behind the headline, the camera pushes in,
+  // and each one docks into its case study.
+  mm.add("(min-width: 1001px) and (min-height: 600px)", function () {
+    var root = $("[data-show]"), cases = root ? $$(".nx-case", root) : [];
+    if (cases.length < 3) return;
+    var pin = $(".nx-show__pin", root), intro = $(".nx-show__intro", root), film = $(".nx-show__film", root), head = $(".nx-cases__head", root), tabs = $$("[data-case]", root);
+    var shots = cases.map(function (c) { return $(".nx-case__shot", c); }), images = shots.map(function (el) { return $("img", el); });
+    var scenes = cases.map(function (c) { return getComputedStyle(c).backgroundColor; }), current = null;
+    var rest = [1.2, 2.15, 3.1], total = 3.3;
     root.classList.add("is-live");
+
+    // Where a docked screen has to move to stand in the opening arrangement. Side: -1 left, 0 centre, 1 right.
+    function stand(i, side) {
+      var el = shots[i], x = 0, y = 0, w = el.offsetWidth, h = el.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      for (var n = el; n && n !== pin; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+      var width = Math.min(W * 0.6, H * 1.12, 1150), scale = width / w * (side ? 0.84 : 1);
+      var top = Math.max(intro.offsetTop + intro.offsetHeight + 34, H * 0.5);
+      return { x: W / 2 + side * width * 0.66 - (x + w / 2), y: top + width * h / w / 2 - (y + h / 2), scale: scale, rotationY: side * -34 };
+    }
+    function from(i, side, key) { return function () { return stand(i, side)[key]; }; }
     function mark(i) {
       if (i === current) return;
       current = i;
-      pin.style.setProperty("--scene", scenes[i]);
-      tabs.forEach(function (t, j) { if (i === j) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
+      if (i < 0) pin.style.removeProperty("--scene"); else pin.style.setProperty("--scene", scenes[i]);
+      cases.forEach(function (c, j) { c.classList.toggle("is-current", i === j); });
+      tabs.forEach(function (t, j) { if (j === Math.max(i, 0)) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
     }
-    mark(0);
-    var last = cases.length - 1;
-    // Rest on each case for a moment before moving to the next.
-    var tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true, onUpdate: function (st) { var at = clamp(st.progress * (last + 0.25) , 0, last + 1); mark(Math.round(clamp(st.progress * (last + 0.5) - 0.25, 0, last))); tabs.forEach(function (t, j) { t.style.setProperty("--p", clamp(at - j + (j ? 0.4 : 0), 0, 1)); }); } } });
-    tl.to({}, { duration: 0.25 });
-    for (var i = 1; i <= last; i++) {
-      tl.to(track, { x: (function (n) { return function () { return -n * window.innerWidth; }; })(i), duration: 0.72, ease: "power2.inOut" }).to({}, { duration: 0.28 });
-      tl.fromTo($(".nx-case__shot", cases[i]), { rotationY: -26, xPercent: 16, transformPerspective: 1600 }, { rotationY: 0, xPercent: 0, duration: 0.72, ease: "power2.out" }, "<-0.72");
-      tl.from($$(".nx-case__copy > *", cases[i]), { x: 90, opacity: 0, duration: 0.42, stagger: 0.04, ease: "power2.out" }, "<0.24");
+    var copies = cases.map(function (c) { return $$(".nx-case__copy > *", c); });
+    gsap.set(shots, { transformPerspective: 1600 });
+    gsap.set([head].concat(copies[0], copies[1], copies[2]), { opacity: 0 });
+
+    var tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true }, onUpdate: function () { var t = tl.time(); mark(t < 0.5 ? -1 : t < 1.6 ? 0 : t < 2.55 ? 1 : 2); } });
+    tl.fromTo(intro, { yPercent: 0, opacity: 1 }, { yPercent: -45, opacity: 0, duration: 0.42 }, 0.04)
+      .fromTo(film, { scale: 1, opacity: 1 }, { scale: 1.5, opacity: 0, duration: 0.8 }, 0)
+      .fromTo(shots[0], { x: from(0, 0, "x"), y: from(0, 0, "y"), scale: from(0, 0, "scale"), rotationY: 0 }, { x: 0, y: 0, scale: 1, rotationY: 0, duration: 0.95, ease: "power2.inOut" }, 0.02)
+      .fromTo([head].concat(copies[0]), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.03, ease: "power2.out", immediateRender: false }, 0.64);
+    [[1, -1], [2, 1]].forEach(function (s) {
+      var i = s[0], side = s[1];
+      tl.fromTo(shots[i], { x: from(i, side, "x"), y: from(i, side, "y"), scale: from(i, side, "scale"), rotationY: side * -34, opacity: 1 },
+        { x: function () { return stand(i, side).x + side * window.innerWidth * 0.55; }, y: from(i, side, "y"), scale: function () { return stand(i, side).scale * 1.7; }, rotationY: side * -52, opacity: 0, duration: 0.55, ease: "power1.in" }, 0.02);
+    });
+    for (var i = 1; i < 3; i++) {
+      var at = rest[i] - 0.7;
+      tl.fromTo(copies[i - 1], { opacity: 1, y: 0 }, { opacity: 0, y: -50, duration: 0.2, stagger: 0.015, ease: "power1.in", immediateRender: false }, at)
+        .fromTo(shots[i - 1], { x: 0, y: 0, scale: 1, rotationY: 0, opacity: 1 }, { x: function () { return window.innerWidth * 0.5; }, y: 0, scale: 1.55, rotationY: -38, opacity: 0, duration: 0.42, ease: "power2.in", immediateRender: false }, at)
+        .fromTo(shots[i], { x: function () { return -window.innerWidth * 0.14; }, y: 60, scale: 0.55, rotationY: 34, opacity: 0 }, { x: 0, y: 0, scale: 1, rotationY: 0, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at + 0.14)
+        .fromTo(copies[i], { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.03, ease: "power2.out", immediateRender: false }, at + 0.36);
     }
+    tl.to({}, { duration: 0.01 }, total - 0.01);
+    mark(-1);
+
+    var rise = gsap.fromTo([images[0], images[1], images[2]], { "--lift": "70vh" }, { "--lift": "0vh", duration: 1.7, ease: "power4.out", stagger: 0.14, delay: 0.25 });
+    var aim = { x: 0, y: 0 };
+    function lean(e) {
+      gsap.to(aim, { x: (e.clientX / window.innerWidth - 0.5) * 9, y: (0.5 - e.clientY / window.innerHeight) * 6, duration: 1.2, ease: "power3.out", overwrite: true, onUpdate: function () { pin.style.setProperty("--rx", aim.x + "deg"); pin.style.setProperty("--ry", aim.y + "deg"); } });
+    }
+    if (hover) pin.addEventListener("pointermove", lean, { passive: true });
+
     function goTo(n) {
       var r = root.getBoundingClientRect();
-      scrollTo(window.scrollY + r.top + (r.height - window.innerHeight) * ((n + 0.12) / (last + 0.25)));
+      scrollTo(window.scrollY + r.top + (n < 0 ? 0 : (r.height - window.innerHeight) * rest[n] / total));
     }
-    var clicks = tabs.map(function (t, n) { var f = function () { goTo(n); }; t.addEventListener("click", f); return f; });
-    var focus = function (e) {
+    function click(e) {
+      var tab = e.target.closest("[data-case]"), jump = e.target.closest("[data-to-work]");
+      if (!tab && !jump) return;
+      e.preventDefault();
+      e.stopPropagation();
+      goTo(tab ? tabs.indexOf(tab) : 0);
+    }
+    // Keyboard users bring each part into view by reaching it.
+    function focus(e) {
+      if (!e.target.matches(":focus-visible")) return;
+      pin.scrollTop = 0;
       var c = e.target.closest(".nx-case");
-      pin.scrollLeft = 0;
-      if (c && cases.indexOf(c) !== current) goTo(cases.indexOf(c));
-    };
+      if (c) { if (cases.indexOf(c) !== current) goTo(cases.indexOf(c)); }
+      else if (intro.contains(e.target)) { if (current !== -1) goTo(-1); }
+      else if (current === -1) goTo(0);
+    }
+    root.addEventListener("click", click);
     root.addEventListener("focusin", focus);
     return function () {
       root.classList.remove("is-live");
+      root.removeEventListener("click", click);
       root.removeEventListener("focusin", focus);
-      tabs.forEach(function (t, n) { t.removeEventListener("click", clicks[n]); });
-      gsap.set(track, { clearProps: "all" });
+      pin.removeEventListener("pointermove", lean);
+      rise.kill();
+      images.forEach(function (img) { img.style.removeProperty("--lift"); });
+      gsap.set([intro, film, head].concat(shots, copies[0], copies[1], copies[2]), { clearProps: "all" });
     };
   });
 

@@ -22,7 +22,7 @@ $frames = get_stylesheet_directory_uri() . '/assets/images/build/';
 				<?php foreach ($copy['steps'] as $i => $step) : ?>
 					<li<?php echo 0 === $i ? ' class="is-on"' : ''; ?>>
 						<h3><span><?php echo (int) $i + 1; ?></span><?php echo esc_html($step[0]); ?></h3>
-						<div class="nx-steps__body"><div><p><?php echo esc_html($step[1]); ?></p><p class="nx-steps__get">You get: <?php echo esc_html($step[2]); ?></p></div></div>
+						<div class="nx-steps__body"><div><p><?php echo esc_html($step[1]); ?></p><p class="nx-steps__get"><?php echo esc_html($step[2]); ?></p></div></div>
 					</li>
 				<?php endforeach; ?>
 			</ol>

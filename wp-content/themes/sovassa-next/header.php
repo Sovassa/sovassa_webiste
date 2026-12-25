@@ -42,8 +42,11 @@ $industry_groups = array(
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header nx-header">
 	<div class="nx-header__inner">
-		<a class="nx-brand" href="<?php echo esc_url(home_url('/')); ?>">
-			<img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-header.svg'); ?>" alt="Sovassa Technologies" width="1065" height="195">
+		<a class="nx-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Sovassa Technologies, home">
+			<?php
+			// Inline so its colour can follow the section underneath.
+			readfile(get_stylesheet_directory() . '/assets/images/logo-header.svg'); // phpcs:ignore
+			?>
 		</a>
 		<nav id="site-menu" class="nx-nav" aria-label="Primary">
 			<div class="nav-drop">
