@@ -23,5 +23,6 @@ $copy = $args['copy'];
 			</ol>
 		</div>
 		<?php sovassa_next_stage('make', 'make'); ?>
+		<?php sovassa_next_bits('process'); ?>
 	</div>
 </section>

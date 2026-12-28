@@ -18,6 +18,7 @@ $images   = get_template_directory_uri() . '/assets/images/founders/';
 			<h2 id="nx-people-title" data-words><?php echo esc_html($copy['statement']); ?></h2>
 			<p><?php echo esc_html($copy['text']); ?></p>
 			<a class="btn nx-btn" href="<?php echo esc_url(home_url('/about/')); ?>"><?php echo esc_html($copy['cta']); ?></a>
+			<?php sovassa_next_bits('people'); ?>
 		</div>
 		<div class="nx-people__pair">
 		<?php foreach ($founders as $i => $founder) : ?>

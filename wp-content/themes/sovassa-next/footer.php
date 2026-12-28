@@ -136,10 +136,10 @@ if (!sovassa_plugin_active('surecookie')):
 <?php endif; ?>
 <div class="edge-dock nx-dock">
 	<a href="<?php echo esc_url('tel:' . $config['phone']); ?>" aria-label="Call <?php echo esc_attr($config['phone_display']); ?>"><?php sovassa_icon('phone'); ?></a>
-	<a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><?php sovassa_icon('chat'); ?></a>
+	<a class="nx-dock__wa" href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><?php sovassa_icon('whatsapp-mark'); ?></a>
 </div>
 <aside class="mobile-cta-bar nx-mobile-bar" aria-label="Mobile quick actions">
-	<a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('chat'); ?>WhatsApp</a>
+	<a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('whatsapp-mark'); ?>WhatsApp</a>
 	<a class="btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Scope Project</a>
 </aside>
 <?php

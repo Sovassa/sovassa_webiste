@@ -6,7 +6,7 @@
 import {
   NeutralToneMapping, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color,
   CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer
+  PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer
 } from "three";
 import EDGES from "./ribbons.json";
 
@@ -333,20 +333,43 @@ function start() {
     const all = [], shadows = [];
     function put(o, v, w, d, h, late) { o.position.set(v.x, v.y, 0.012); o.rotation.z = TURN; g.add(o); shadows.push([v, w, d, h]); all.push({ o, late: late === undefined ? hypot(v.x, v.y + 0.4) / 2.4 : late }); return o; }
 
-    // Landmarks: the clinic, the shop, and the tower at the end of the ride.
+    // Landmarks. Each service has its own place, plus a clinic that belongs to the skyline.
     const cells = [];
     for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) {
       const x = 651 + i * 118 - 118, y = -25 + j * 92, v = spot(x + 52, y + 39), ok = [[0, 0], [104, 0], [0, 78], [104, 78]].every(([a, b]) => { const q = spot(x + a, y + b); return abs(q.x) < 0.9 && abs(q.y) < 1.93 && !(abs(q.x) > 0.72 && abs(q.y) > 1.78); });
       cells.push({ x, y, v, ok, far: clear(v) });
     }
     const nearest = (x, y) => cells.filter((c) => c.ok && !c.used && c.far > 0.27).sort((a, b) => hypot(a.v.x - x, a.v.y - y) - hypot(b.v.x - x, b.v.y - y))[0];
-    const own = (x, y) => { const c = nearest(x, y); c.used = true; return c.v; };
+    const own = (x, y) => { const c = nearest(x, y); c.used = true; return c.v; }, block = (x, y) => { const c = cells.find((o) => o.x === x && o.y === y); c.used = true; return c.v; };
     const clinicAt = own(-0.62, 0.62), shopAt = own(0.42, -0.98), endAt = own(0.3, 1.72);
     const clinic = new Group(), shop = new Group(), needle = new Group();
     clinic.add(tower(0.4, 0.29, 0.17, M.white)); { const top = tower(0.25, 0.2, 0.17, M.white); top.position.set(0.05, 0.02, 0.17); clinic.add(top); const c1 = solid(0.15, 0.05, 0.03, 0.006, M.teal), c2 = solid(0.05, 0.15, 0.03, 0.006, M.teal); c1.position.set(0.05, 0.02, 0.345); c2.position.copy(c1.position); clinic.add(c1, c2); const door = solid(0.1, 0.03, 0.1, 0.006, M.navy); door.position.set(-0.08, -0.15, 0); clinic.add(door); }
     shop.add(tower(0.4, 0.28, 0.2, M.navy, true)); { const glass = new Mesh(new PlaneGeometry(0.34, 0.1), new MeshBasicMaterial({ color: 0xbff3f3, toneMapped: false })); glass.rotation.x = PI / 2; glass.position.set(0, -0.145, 0.07); shop.add(glass); for (let i = 0; i < 8; i++) { const slat = solid(0.052, 0.11, 0.014, 0.004, i % 2 ? M.white : M.teal); slat.position.set(-0.182 + i * 0.052, -0.18, 0.15); slat.rotation.x = 0.42; shop.add(slat); } [[-0.1, 0.03, 0.1], [0.03, 0.05, 0.08], [0.12, -0.02, 0.09]].forEach(([x, y, z]) => { const b = solid(z, z, z, 0.006, pale); b.position.set(x, y, 0.2); shop.add(b); const tape = solid(z * 0.22, z + 0.004, 0.004, 0.001, M.teal); tape.position.set(x, y, 0.2 + z); shop.add(tape); }); }
     { const leg = (r1, r2, h, z, m) => { const c = new Mesh(new CylinderGeometry(r1, r2, h, 28), m); c.rotation.x = PI / 2; c.position.z = z; needle.add(c); }; leg(0.018, 0.06, 0.56, 0.28, M.white); leg(0.13, 0.05, 0.05, 0.57, M.white); leg(0.135, 0.135, 0.022, 0.605, M.teal); leg(0.05, 0.12, 0.05, 0.64, M.white); leg(0.003, 0.012, 0.2, 0.76, M.navy); }
     put(clinic, clinicAt, 0.4, 0.29, 0.3, 0.25); put(shop, shopAt, 0.4, 0.28, 0.22, 0.4); put(needle, endAt, 0.14, 0.14, 0.5, 0.75);
+
+    // SEO: three buildings, and a magnifier that finds the one that grows.
+    const seoAt = block(887, 527), bars = [0.15, 0.22, 0.3].map((h, i) => { const b = tower(0.115, 0.2, h, i === 2 ? M.teal : M.white); b.position.x = (i - 1) * 0.135; return b; }), seo = new Group(); seo.add(...bars); put(seo, seoAt, 0.4, 0.2, 0.24, 0.5);
+    const lens = new Group(); { const ring = new Mesh(new TorusGeometry(0.135, 0.02, 12, 48), M.navy), pane = new Mesh(new CircleGeometry(0.13, 40), new MeshBasicMaterial({ color: 0xbff3f3, transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false })), grip = new Mesh(new CylinderGeometry(0.022, 0.026, 0.17, 16), M.teal); grip.position.set(0.155, -0.155, 0); grip.rotation.z = PI / 4; lens.add(ring, pane, grip); }
+    // Design: floors that come apart and close again, under a pencil.
+    const uxAt = block(1005, 251), ux = new Group(), floors = [0, 1, 2, 3].map((i) => { const b = solid(0.3, 0.25, 0.062, 0.03, [M.navy, M.white, M.teal, M.white][i]); ux.add(b); return b; }); put(ux, uxAt, 0.3, 0.25, 0.28, 0.6);
+    const pencil = new Group(); { const stick = new Mesh(new CylinderGeometry(0.024, 0.024, 0.2, 16), M.teal), tip = new Mesh(new CylinderGeometry(0.024, 0.002, 0.06, 16), M.navy), end = new Mesh(new CylinderGeometry(0.025, 0.025, 0.035, 16), M.white); stick.position.y = 0.16; tip.position.y = 0.03; end.position.y = 0.277; pencil.add(stick, tip, end); }
+    // Google Ads: a billboard.
+    const adAt = block(651, 895), ad = new Group(), board = new Group(); { [-0.13, 0.13].forEach((x) => { const post = new Mesh(new CylinderGeometry(0.012, 0.012, 0.2, 12), M.navy); post.rotation.x = PI / 2; post.position.set(x, 0, 0.1); ad.add(post); });
+      const back = solid(0.5, 0.045, 0.29, 0.012, M.navy); back.position.z = 0; const sign = (y, turn) => { const m = face(0.45, 0.25, 700, (k, st, w, h) => { pill(k, 0, 0, w, h, 14, "#1fd6d6"); pill(k, 20, 20, 62, 40, 10, "#0a1a30"); text(k, "Ad", 51, 50, 28, "#fff", 600, "center"); text(k, "Your offer,", 20, 104, 40); text(k, "seen today", 20, 146, 40); pill(k, w - 78, 20, 58, 58, 29, "#fff"); k.strokeStyle = "#0a1a30"; k.lineWidth = 6; k.beginPath(); k.moveTo(w - 58, 50); k.lineTo(w - 38, 50); k.moveTo(w - 47, 41); k.lineTo(w - 38, 50); k.lineTo(w - 47, 59); k.stroke(); }); m.paint(1); m.rotation.set(PI / 2, turn, 0); m.position.set(0, y, 0.145); return m; };
+      board.add(back, sign(-0.03, 0), sign(0.03, PI)); board.position.z = 0.17; ad.add(board); } put(ad, adAt, 0.3, 0.06, 0.3, 0.8);
+    // Social media: a post that collects hearts.
+    const heart = (size, mat) => { const h = new Shape(); h.moveTo(0, -0.5); h.bezierCurveTo(-0.75, 0, -0.55, 0.55, -0.24, 0.5); h.bezierCurveTo(-0.08, 0.48, 0, 0.34, 0, 0.26); h.bezierCurveTo(0, 0.34, 0.08, 0.48, 0.24, 0.5); h.bezierCurveTo(0.55, 0.55, 0.75, 0, 0, -0.5); const m = new Mesh(new ExtrudeGeometry(h, { depth: 0.16, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 10 }), mat); m.scale.setScalar(size); return m; };
+    const talkAt = block(769, 711), talk = new Group(), post = new Group(); talk.add(tower(0.36, 0.26, 0.11, M.white)); put(talk, talkAt, 0.36, 0.26, 0.12, 0.45);
+    { const tail = new Mesh(new CylinderGeometry(0.045, 0.002, 0.08, 3), M.white); tail.position.set(-0.05, -0.135, 0); post.add(slab(0.32, 0.24, 0.08, 0.05, M.white, 0.012), tail); const h = heart(0.13, M.teal); h.position.z = 0.026; post.add(h); }
+    const hearts = [0, 1, 2, 3].map((i) => heart(0.07, i % 2 ? M.navy : M.teal)); hearts.forEach((h) => { h.size = 0.07; });
+    // Content: a press that turns out pages.
+    const pressAt = block(769, 343), press = new Group(), pages = [0, 1, 2].map((i) => { const o = new Group(), m = face(0.18, 0.24, 700, (k, st, w, h) => { pill(k, 0, 0, w, h, 8, "#fff"); pill(k, 14, 14, w - 28, 44, 5, i === 1 ? "#1fd6d6" : "#c6d5df"); [74, 92, 110, 128].forEach((y, q) => pill(k, 14, y, (w - 28) * [1, 0.86, 1, 0.6][q], 8, 4, "#8ba3b6")); }); m.paint(1); m.position.set(0, 0.13, 0.011); o.add(slabAt(0.18, 0.24, 0.13), m); return o; });
+    function slabAt(w, h, y) { const m = slab(w, h, 0.012, 0.018, M.white, 0.004); m.position.y = y; return m; }
+    press.add(solid(0.36, 0.2, 0.13, 0.03, M.navy)); { const lip = solid(0.28, 0.05, 0.012, 0.006, M.teal); lip.position.z = 0.128; press.add(lip); } put(press, pressAt, 0.36, 0.2, 0.18, 0.55);
+    // AI: signals leave the tower.
+    const signals = [0, 1, 2].map(() => new Mesh(new TorusGeometry(0.16, 0.009, 8, 56), new MeshBasicMaterial({ color: TEAL, transparent: true, depthWrite: false, toneMapped: false }))), moons = [0, 1, 2].map((i) => new Mesh(new SphereGeometry(0.022, 16, 12), i ? M.teal : M.navy));
+    g.add(lens, pencil, post, ...hearts, ...pages, ...signals, ...moons);
 
     const parks = { "415,895": 1, "533,619": 1, "533,343": 1, "651,67": 1, "769,-25": 1 };
     cells.forEach((c) => {
@@ -357,6 +380,8 @@ function start() {
         if (park) { for (let q = 0; q < 4; q++) { const t = new Mesh(new SphereGeometry(0.03 + rnd() * 0.018, 14, 10), leaf), h = spot(c.x + dx - 14 + (q % 2) * 26, c.y + 18 + (q >> 1) * 40); t.scale.z = 1.35; const o = new Group(); t.position.z = 0.045; o.add(t); put(o, h, 0.05, 0.05, 0.05); } return; }
         const front = clamp((v.y + 1.95) / 3.9), W0 = w * U * 0.92, two = rnd() < 0.4; let tall = (0.1 + rnd() * 0.2) * (0.75 + front) + (rnd() < 0.2 ? 0.22 * front : 0); const k = rnd(), bold = k > 0.86 && dark < 4 && ++dark, mat = tones[bold ? (dark === 3 ? 4 : 3) : k < 0.6 ? 0 : 2];
         if (bold) tall = min(tall, 0.42);
+        // Neighbours stay low, so no landmark is hidden.
+        if ([uxAt, seoAt, pressAt, talkAt, adAt, shopAt].some((f) => hypot(v.x - f.x, v.y - f.y) < 0.42)) tall = min(tall, 0.15);
         if (two) [[-18, 0], [18, 1]].forEach(([oy, u]) => { const h = tall * (u ? 0.62 : 1); put(tower(W0, 0.135, h, u ? M.white : mat), spot(c.x + dx, c.y + dy + oy), W0, 0.135, h); });
         else { const o = tower(W0, 0.29, tall, mat); if (rnd() < 0.55) { const cap = solid(W0 * 0.5, 0.12, 0.028, 0.008, k < 0.5 ? pale : M.white); cap.position.set(0, 0.02, tall); o.add(cap); } put(o, v, W0, 0.29, tall); }
       });
@@ -372,19 +397,33 @@ function start() {
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, y]) => { const t = new Mesh(new TorusGeometry(0.05, 0.007, 8, 28), M.teal), arm = new Mesh(new BoxGeometry(0.075, 0.012, 0.01), M.navy), blade = new Mesh(new BoxGeometry(0.085, 0.008, 0.003), M.white); t.position.set(x * 0.105, y * 0.09, 0.02); arm.position.set(x * 0.055, y * 0.05, 0.018); arm.rotation.z = atan2(y * 0.09, x * 0.105); blade.position.set(x * 0.105, y * 0.09, 0.026); rotors.push(blade); drone.add(t, arm, blade); });
     g.add(drone);
     const S = shopAt, flight = new CatmullRomCurve3([new Vector3(S.x + 0.02, S.y + 0.08, 0.62), new Vector3(S.x + 0.32, S.y + 0.7, 0.95), new Vector3(0.52, 0.55, 1.0), new Vector3(0.05, 0.62, 0.9), new Vector3(0.12, -0.3, 0.86)], true);
-    const spots = { clinic: clinicAt, shop: shopAt }, lift = { clinic, shop }, q = new Vector3();
+    const q = new Vector3(), away = new Quaternion(), up3 = (v, z) => new Vector3(v.x, v.y, z);
+    // Where each service's label points: web, apps (the car, moved by the scene), AI, SEO, design, ads, social, content.
+    g.tops = [up3(shopAt, 0.36), up3(shopAt, 0.2), up3(endAt, 0.9), up3(seoAt, 0.62), up3(uxAt, 0.52), up3(adAt, 0.5), up3(talkAt, 0.5), up3(pressAt, 0.4)];
+    g.feet = [shopAt, null, endAt, seoAt, uxAt, adAt, talkAt, pressAt];
     p.under.add(g); g.position.z = 0.026;
-    // up: how far the city has risen, 0 to 1. fly: the drone's trip. bump: a small jump after a tap.
-    g.step = (up, fly, bump) => {
+    // up: how far the city has risen, 0 to 1. v: how far each service's small show has run, 0 to 1. bump: a lift when chosen.
+    g.step = (up, v, bump) => {
+      const fly = ease(v[0]) % 1, go = v.map((t) => sin(PI * clamp(t))), out = max(0.001, span(up, 0.6, 1));
       g.visible = up > 0.002; if (!g.visible) return;
       all.forEach(({ o, late }) => { const t = clamp((up * 1.75 - late * 0.75)), e = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3) * cos(t * 5); o.scale.z = max(0.001, e); o.visible = t > 0.01; });
-      clinic.position.z = 0.012 + bump[0] * 0.07; shop.position.z = 0.012 + bump[2] * 0.07;
+      [shop, null, needle, seo, ux, ad, talk, press].forEach((o, i) => { if (o) o.position.z = 0.012 + bump[i] * 0.05; });
+      away.copy(p.quaternion).invert();
+      bars.forEach((b, i) => { b.scale.z = 1 + go[3] * [0.1, 0.25, 0.9][i]; });
+      lens.quaternion.copy(away); lens.scale.setScalar(out); { const x = -0.15 + 0.3 * ease(clamp(v[3] * 2.2)) * (v[3] > 0.8 ? 1 - ease((v[3] - 0.8) / 0.2) : 1); lens.position.set(seoAt.x + x * cos(TURN), seoAt.y + x * sin(TURN) - 0.06, 0.42 + go[3] * 0.18 + 0.015 * sin(clock * 1.6)); }
+      floors.forEach((b, i) => { b.position.z = i * (0.066 + go[4] * 0.085); b.rotation.z = go[4] * (i - 1.5) * 0.22; });
+      pencil.quaternion.copy(away); pencil.rotateZ(-0.55 + 0.12 * sin(clock * 1.3 + go[4] * 9)); pencil.scale.setScalar(out); pencil.position.set(uxAt.x + 0.1 * cos(v[4] * PI * 4) * go[4] + 0.02, uxAt.y + 0.07 * sin(v[4] * PI * 4) * go[4], 0.3 + go[4] * 0.27);
+      ad.rotation.z = -0.36; board.rotation.z = ease(clamp(v[5] * 1.6)) * PI * 2;
+      post.quaternion.copy(away); post.scale.setScalar(out * (1 + go[6] * 0.12)); post.position.set(talkAt.x, talkAt.y, 0.34 + 0.015 * sin(clock * 1.4 + 1));
+      hearts.forEach((h, i) => { const t = (v[6] * 2.4 - i * 0.28) % 1, live = v[6] > 0 && v[6] < 1 && t > 0; h.visible = live; if (live) { h.quaternion.copy(away); h.scale.setScalar(h.size * sin(PI * t) * 1.3); h.position.set(talkAt.x + [-0.16, 0.18, 0.02, -0.04][i] + 0.04 * sin(t * 6 + i), talkAt.y, 0.44 + t * 0.55); } });
+      pages.forEach((o, i) => { o.quaternion.copy(away); o.rotateZ((1 - i) * (0.1 + go[7] * 0.38)); o.scale.setScalar(out); o.position.set(pressAt.x, pressAt.y - 0.012 * i, 0.09 + go[7] * 0.12); });
+      signals.forEach((o, i) => { const t = (v[2] * 3 - i * 0.33) % 1, live = v[2] > 0 && v[2] < 1 && t > 0; o.visible = live; if (live) { o.position.set(endAt.x, endAt.y, 0.62 + t * 0.18); o.scale.setScalar(1 + t * 2.2); o.material.opacity = 1 - t; } });
+      moons.forEach((o, i) => { const a = clock * 0.9 + i * PI * 2 / 3; o.scale.setScalar(out); o.position.set(endAt.x + 0.21 * cos(a), endAt.y + 0.21 * sin(a), 0.6 + 0.04 * sin(a * 2)); });
       ground.material.opacity = ease(up);
       cars.forEach((c) => { const t = ((clock * c.speed + c.at) % 1), v = spot(c.x, c.way > 0 ? mix(1010, 60, t) : mix(60, 1010, t)); c.o.position.set(v.x, v.y, 0.012); c.o.visible = up > 0.6 && abs(v.x) < 0.88 && abs(v.y) < 1.86; });
       flight.getPoint(fly, q); drone.position.copy(q); drone.position.z += 0.025 * sin(clock * 2.2); drone.rotation.z = TURN + sin(fly * PI * 2) * 0.5; drone.rotation.x = -0.12 * sin(fly * PI); drone.scale.setScalar(max(0.001, span(up, 0.55, 0.95)));
       rotors.forEach((b) => { b.rotation.z = clock * 34; });
     };
-    g.spots = spots; g.lift = lift;
     return g;
   }
 
@@ -474,86 +513,67 @@ function start() {
     g.add(floor, back);
     const names = ["taxi", "health", "market"], wrap = els[0].closest("[data-show]");
     const town = city(body, body.route), HOME = [-0.04, -0.24, -0.86, 0.04, 0.48, 1.09, 0];
-    // Three places in the city answer a tap: the clinic, the ride, and the shop. Each tap brings the
-    // next message, and each visit starts with a new skyline, a different place, and a different message.
-    const SAY = [
-      [["Visit booked", "Today at 10:00"], ["Doctor is ready", "Join on video"], ["Records saved", "Safe and private"]],
-      [["Driver matched", "2 minutes away"], ["Car is outside", "Look for KLY 7840"], ["Paid, $24.00", "Visa ending 4242"]],
-      [["Order packed", "Ready to fly"], ["Vendors paid", "3 payments sent"], ["Stock updated", "In every shop"]]
-    ];
-    const luck = base.keep || still ? 0 : Math.floor(Math.random() * 3);
-    const acts = SAY.map((lines, i) => {
-      const dark = i === 1;
-      const c = card(1.84, 0.7, (k, w, h, n) => { tick(k, 88, h / 2, 42); text(k, lines[n][0], 154, 116, 52, dark ? "#fff" : "#0a1a30"); text(k, lines[n][1], 154, 180, 40, dark ? "#b9c8d8" : "#40546a", 500); }, dark);
-      const stem = new Mesh(new CylinderGeometry(0.011, 0.011, 1, 10), M.teal), dot = new Mesh(new SphereGeometry(0.045, 20, 14), M.teal);
-      const waves = [0, 1].map(() => { const m = new Mesh(new TorusGeometry(0.3, 0.013, 8, 72), new MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); town.add(m); return m; });
-      g.add(c, stem, dot);
-      return { c, stem, dot, waves, n: (luck + i) % 3, h: 99, from: 0, v: 0, near: 0, shown: 0, told: false, spot: new Vector3(), foot: new Vector3() };
-    });
-    const order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][luck];
-    let since = 0, hot = -1, tour = 0, laid = "";
-    function tap(i) {
+    // Eight services live in the city. They take turns on their own; pointing at, tapping, or tabbing to a
+    // label chooses one. The labels are real links in the page (.nx-tags) that follow their place in 3D.
+    // Each visit starts with a new skyline, a different service, and a different message.
+    const layer = wrap.querySelector(".nx-tags"), tags = [...layer.children], calm = base.keep || still;
+    const says = tags.map((a) => a.dataset.says.split("|")), lines = tags.map((a) => a.querySelector("[data-line]"));
+    const luck = calm ? 0 : Math.floor(Math.random() * 8);
+    const waves = [0, 1].map(() => { const m = new Mesh(new TorusGeometry(0.3, 0.013, 8, 72), new MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); town.add(m); return m; });
+    const acts = tags.map((_, i) => ({ n: calm ? 0 : (luck + i) % 3, h: 99, from: 0, v: 0, near: 0 }));
+    let since = 0, rest = 0, next = luck, now = -1, picked = -1, held = false, touch = false;
+    // The word "taps" in the headline is a key: it goes down with every service, and pressing it plays the next.
+    const title = wrap.querySelector("h1"); let lift = 0;
+    title.addEventListener("click", (e) => { if (e.target.closest(".nx-key")) play(next); });
+    function play(i) {
       const a = acts[i];
-      if (a.told) a.n = (a.n + 1) % 3;
-      a.told = true; a.h = 0; a.from = a.v;
+      if (now === i && a.h < 2.5) return;
+      a.n = (a.n + 1) % says[i].length; lines[i].textContent = says[i][a.n];
+      a.h = 0; a.from = a.v; now = i; rest = 0; next = (i + 1) % 8;
+      tags.forEach((t, q) => t.classList.toggle("is-on", q === i));
+      title.classList.add("is-press"); clearTimeout(lift); lift = setTimeout(() => title.classList.remove("is-press"), 170);
     }
-    const taps = [...wrap.querySelectorAll("[data-tap]")];
-    taps.forEach((b, i) => {
-      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hot = i; tour = 3; if (acts[i].h > 3) tap(i); });
-      b.addEventListener("pointerleave", () => { if (hot === i) hot = -1; });
-      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) hot = i; });
-      b.addEventListener("blur", () => { if (hot === i) hot = -1; });
-      b.addEventListener("click", () => { tour = 3; tap(i); });
+    tags.forEach((t, i) => {
+      t.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; held = true; play(i); });
+      t.addEventListener("pointerleave", () => { held = false; rest = 0; });
+      t.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; });
+      t.addEventListener("focus", () => { if (t.matches(":focus-visible")) { held = true; play(i); } });
+      t.addEventListener("blur", () => { held = false; rest = 0; });
+      // On touch screens the first tap shows the service and the second opens its page.
+      t.addEventListener("click", (e) => { if (touch && picked !== i) { e.preventDefault(); picked = i; play(i); rest = -4; } touch = false; });
     });
-    const up = new Vector3();
+    const mark = new Vector3();
     function scenery(m, dt) {
       const sink = 1 - span(m, 0, 0.5), rise = (still ? 1 : clamp((since - 0.35) / 2.1)) * sink;
-      if (tour < 3 && m < 0.05 && !still && since > 1.5 + tour * 2) tap(order[tour++]);
-      const press = (a) => (a.h > 0.1 && a.h < 0.7 ? sin((a.h - 0.1) / 0.6 * PI) : 0);
+      if (!still && m < 0.05 && since > 1.9) { rest += dt; if (now < 0 || (!held && rest > 3.6)) { picked = -1; play(next); } }
       acts.forEach((a, i) => {
         a.h += dt;
-        a.near += ((hot === i ? 1 : 0) - a.near) * min(1, dt * 6);
-        const long = [1.6, 6.5, 6][i];
-        a.v = still ? [1, 0.62, 0.42][i] : a.h > 90 ? 0 : a.h < 0.45 ? mix(a.from >= 1 ? 0 : a.from, 0, ease(a.h / 0.45)) : clamp((a.h - 0.45) / long);
-        a.shown = still ? 1 : a.h > 90 ? 0 : a.h < 0.3 ? min(a.shown, 1 - a.h / 0.3) : span(a.h, 0.55, 1.05);
-        if ((a.h >= 0.3 && a.h < 90) || still) a.c.face.paint(a.n);
+        a.near += ((now === i && m < 0.05 ? 1 : 0) - a.near) * min(1, dt * 6);
+        const long = [6, 6.5, 3.2, 3.4, 3.2, 2.4, 3.4, 3.2][i], back = i === 1 ? 0.45 : 0;
+        a.v = still ? 0 : a.h > 90 ? 0 : a.h < back ? mix(a.from >= 1 ? 0 : a.from, 0, ease(a.h / back)) : clamp((a.h - back) / long);
       });
-      town.step(rise, ease(acts[2].v) % 1, acts.map((a) => press(a) + a.near * 0.5));
-      if (!town.visible) { acts.forEach((a) => { a.c.visible = a.stem.visible = a.dot.visible = false; }); return; }
-      body.car.scale.setScalar(mix(1.12, 0.62, ease(clamp(sink * 1.4))));
-      body.pin.scale.setScalar(mix(1, 0.7, sink));
-      acts.forEach((a, i) => {
-        const s0 = i === 0 ? town.spots.clinic : i === 2 ? town.spots.shop : body.car.position;
-        a.waves.forEach((w, q) => { const t = clamp((a.h - 0.05 - q * 0.25) / 1.1), live = t > 0 && t < 1 && a.h < 2; w.visible = live; if (live) { w.scale.setScalar(0.3 + t * 1.5); w.material.opacity = 1 - t; w.position.set(s0.x, s0.y, 0.03 + (i === 1 ? 0.03 : 0)); } });
-      });
-    }
-    // Messages stand upright above their place, on a thin stem.
-    // halfW and halfH: the free space around the scene, so a message never leaves the screen.
-    function notes(m, halfW, halfH) {
+      town.step(rise, acts.map((a) => a.v), acts.map((a) => a.near));
       if (!town.visible) return;
-      body.updateMatrix();
-      const gone = 1 - span(m, 0, 0.16), high = [[-0.42, 0.66], [0.44, 0.84], [0.4, 0.62]];
-      acts.forEach((a, i) => {
-        const s0 = i === 0 ? town.spots.clinic : i === 2 ? town.spots.shop : body.car.position;
-        up.set(s0.x, s0.y, [0.42, 0.24, 0.34][i] + 0.06).applyMatrix4(body.matrix); a.foot.copy(up);
-        const show = a.shown * gone, sway = still ? 0 : 0.02 * sin(clock * 1.1 + i * 2);
-        a.spot.set(up.x + high[i][0], up.y + high[i][1] + a.near * 0.08 + sway, up.z + 0.35);
-        a.spot.x = clamp(a.spot.x, -halfW + 0.86, halfW - 1.24);
-        if (i === 1 && acts[0].shown > 0) a.spot.x = max(a.spot.x, acts[0].spot.x + 1.62); a.spot.y = min(a.spot.y, halfH - 0.4);
-        a.c.pop(show); a.c.position.copy(a.spot); if (a.c.visible) a.c.scale.multiplyScalar(0.8 + a.near * 0.04); a.c.rotation.set(0, px * 0.25, 0);
-        a.stem.visible = a.dot.visible = show > 0.02;
-        const dx = mix(a.spot.x, up.x, 0.4), dy = a.spot.y - 0.2, len = hypot(dx - up.x, dy - up.y) * show;
-        a.stem.rotation.z = atan2(-(dx - up.x), dy - up.y); a.stem.scale.y = max(0.001, len); a.stem.position.set(mix(up.x, dx, show / 2), mix(up.y, dy, show / 2), up.z + 0.2); a.dot.position.set(up.x, up.y, up.z + 0.2);
+      body.car.scale.setScalar(mix(1.12, 0.62, ease(clamp(sink * 1.4)))); body.pin.scale.setScalar(mix(1, 0.7, sink));
+      town.tops[1].set(body.car.position.x, body.car.position.y, 0.2 + acts[1].near * 0.03);
+      const a = acts[max(0, now)], s0 = now === 1 || now < 0 ? body.car.position : town.feet[now];
+      waves.forEach((w, q) => { const t = clamp((a.h - 0.05 - q * 0.25) / 1.1), live = now >= 0 && t > 0 && t < 1; w.visible = live; if (live) { w.scale.setScalar(0.3 + t * 1.3); w.material.opacity = 1 - t; w.position.set(s0.x, s0.y, 0.04); } });
+    }
+    // Where a service's place is in the window, in pixels.
+    function find(i) { mark.copy(town.tops[i]); town.localToWorld(mark).project(camera); return [(mark.x + 1) / 2 * vw, (1 - mark.y) / 2 * vh]; }
+    let shown = -1;
+    function follow(slot) {
+      const show = still ? 1 : clamp((since - 1.7) / 0.6) * (1 - span(goalNow, 0.002, 0.03));
+      if (show !== shown) { shown = show; layer.style.opacity = show; layer.style.visibility = show < 0.05 ? "hidden" : ""; }
+      if (show < 0.05) return;
+      const home = layer.getBoundingClientRect();
+      tags.forEach((t, i) => {
+        const [x, y] = find(i); t.style.transform = "translate(" + (x - home.left).toFixed(1) + "px," + (y - home.top).toFixed(1) + "px)";
+        // The open card slides sideways when it would leave the free space.
+        if (i === now) { const half = t.lastElementChild.offsetWidth / 2 + 14, lo = slot.left + half, hi = min(vw, slot.left + slot.width) - half; t.style.setProperty("--slide", (max(lo, min(hi, x)) - x).toFixed(1) + "px"); }
       });
     }
-    // The real buttons follow the three places, so mouse, touch, and keyboard all work.
-    function lay(slot, k) {
-      const key = [slot.left, slot.width, slot.height, k].map(Math.round).join();
-      if (!taps.length || still || key === laid || since < 1) return;
-      laid = key;
-      const home = els[0].closest(".nx-part").getBoundingClientRect();
-      taps.forEach((b, i) => { const a = acts[i], x = slot.left - home.left + slot.width / 2 + (a.spot.x + g.position.x) * k, y = slot.top - home.top + slot.height / 2 - (a.spot.y + g.position.y) * k, h = (a.spot.y - a.foot.y + 0.75) * k; b.style.cssText = "left:" + (x - 0.78 * k) + "px;top:" + (y - 0.32 * k) + "px;width:" + 1.56 * k + "px;height:" + h + "px"; });
-    }
+    let goalNow = 0;
     //        x      y      rx     ry     rz    size  open
     const P = {
       taxiA: [0.15, 0.1, -0.86, 0.12, 0.62, 1.02, 0.9], taxiB: [0.0, 0.0, -0.62, 0.1, 0.42, 1.13, 0.28],
@@ -565,6 +585,8 @@ function start() {
     let p = null;
     return { group: g, size: 5.3, wide: 5.6, els,
       place(r) { return r; },
+      after() { if (this.hero) follow(this.slot); else if (shown) { shown = 0; if (wrap.classList.contains("is-pinned")) { layer.style.opacity = 0; layer.style.visibility = "hidden"; } } },
+      marks() { return tags.map((_, i) => find(i).map((q) => +(q / vw * 100).toFixed(1))); },
       tick(dt, live) {
         const box = wrap.getBoundingClientRect(), pinned = wrap.classList.contains("is-pinned");
         const goal = this.fixed ?? (pinned ? clamp(-box.top / (box.height - innerHeight)) : null);
@@ -606,8 +628,7 @@ function start() {
         body.scale.setScalar(pose[5]);
         const flat = clamp(-pose[2] * 1.4); floor.position.set(0, -2.3 + flat * 0.3, -1.4); floor.scale.set(4.6, 0.9 + flat * 2.2, 1); floor.material.opacity = 0.62;
         back.position.set(0.3, -0.35, -2.1); back.scale.set(4.6, 5.6, 1); back.material.opacity = 0.3;
-        const k = min(slot.height / this.size, slot.width / this.wide);
-        notes(m, slot.width / k / 2 * 0.94, slot.height / k / 2 * 0.94); if (m < 0.02) lay(slot, k);
+        goalNow = goal === null ? 0 : p; this.slot = slot; this.hero = m < 1;
         return slot;
       } };
   };
@@ -926,7 +947,7 @@ function start() {
         if (v.group.position.z) v.group.position.z = 0;
         views.forEach((o) => { o.group.visible = o === v; });
         
-        gl.clearDepth(); gl.render(scene, camera); drew = true;
+        gl.clearDepth(); gl.render(scene, camera); drew = true; if (v.after) v.after();
         v.group.position.set(0, 0, 0);
       });
     });
@@ -941,7 +962,7 @@ function start() {
     v.els[0].closest(".is-pinned"); v.tick(1, { el: v.els[0], rect: r }); v.tick(1, { el: v.els[0], rect: r });
     const k = side * unit / max(v.size, v.wide) * fill; v.group.scale.setScalar(k); v.group.position.multiplyScalar(k);
     views.forEach((o) => { o.group.visible = o === v; });
-    gl.clear(); gl.render(scene, camera); v.group.position.set(0, 0, 0);
+    gl.clear(); gl.render(scene, camera); if (v.marks) base.marks = v.marks(); v.group.position.set(0, 0, 0);
     return canvas.toDataURL("image/png");
   };
   window.SovassaStage.info = () => ({ ratio, calls: gl.info.render.calls, tris: gl.info.render.triangles, slow });

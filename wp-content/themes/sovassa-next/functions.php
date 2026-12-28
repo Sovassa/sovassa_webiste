@@ -11,6 +11,7 @@
 define('SOVASSA_NEXT_VERSION', '6.0.0');
 
 require get_stylesheet_directory() . '/inc/inner.php';
+require get_stylesheet_directory() . '/inc/bits.php';
 
 /**
  * Asset URL with a version that changes whenever the file does.
@@ -35,7 +36,7 @@ function sovassa_next_assets() {
 	wp_dequeue_style('sovassa-home');
 	wp_dequeue_script('sovassa-home');
 
-	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage') : array('components', 'next', 'worlds', 'inner', 'stage') as $name) {
+	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage', 'bits') : array('components', 'next', 'worlds', 'inner', 'stage', 'bits') as $name) {
 		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
 		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
 	}
@@ -131,5 +132,6 @@ function sovassa_next_head($title, $lede = '', $id = '') {
 	if ($lede) {
 		echo '<p>' . esc_html($lede) . '</p>';
 	}
+	sovassa_next_bits($id);
 	echo '</div>';
 }

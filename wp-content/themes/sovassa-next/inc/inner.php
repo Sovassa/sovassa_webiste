@@ -81,6 +81,7 @@ function sovassa_next_hero($page, $with = array()) {
 	$stage     = isset($with['stage']) ? $with['stage'] : '';
 	?>
 	<section class="nx-phero nx-phero--<?php echo $stage ? 'stage' : 'plain'; ?> nx-tint" data-studio>
+		<?php sovassa_next_bits($stage ? 'hero' : 'plain'); ?>
 		<div class="nx-wrap nx-phero__grid">
 			<div class="nx-phero__copy">
 				<?php sovassa_breadcrumbs(); ?>
@@ -229,6 +230,7 @@ function sovassa_next_faq($items) {
 function sovassa_next_end() {
 	?>
 	<section class="nx-end nx-tint" aria-labelledby="nx-end-title">
+		<?php sovassa_next_bits('end'); ?>
 		<div class="nx-wrap">
 			<h2 id="nx-end-title">Tell us what you want to build or grow.</h2>
 			<div class="nx-actions">

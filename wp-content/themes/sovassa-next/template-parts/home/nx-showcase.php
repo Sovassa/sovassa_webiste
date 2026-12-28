@@ -16,30 +16,40 @@ $cases = array('taxi' => 1, 'health' => 0, 'market' => 2);
 <div class="nx-show" data-show data-studio><?php sovassa_next_early('is-pinned'); ?><div class="nx-show__pin">
 	<section class="nx-part nx-part--hero is-on" aria-labelledby="nx-hero-title">
 		<?php sovassa_next_stage('show', 'open', 'eager'); ?>
+		<?php sovassa_next_bits('open'); ?>
 		<div class="nx-wrap nx-part__words">
 			<div class="nx-hero">
-				<h1 id="nx-hero-title" data-split><?php echo esc_html($copy['title']); ?></h1>
+				<h1 id="nx-hero-title" data-split><?php echo str_replace($copy['key'] . '.', '<span class="nx-keep"><span class="nx-key">' . esc_html($copy['key']) . '</span>.</span>', esc_html($copy['title'])); // phpcs:ignore ?></h1>
 				<p class="nx-part__text" data-in><?php echo esc_html($copy['text']); ?></p>
 				<div class="nx-actions" data-in>
-					<a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull><?php echo esc_html($copy['start']); ?></a>
-					<a class="btn nx-btn nx-btn--white" href="#work"><?php echo esc_html($copy['work']); ?></a>
+					<a class="btn nx-btn nx-go" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull><?php echo esc_html($copy['start']); ?><i><?php sovassa_icon('arrow'); ?></i></a>
+					<a class="btn nx-btn nx-btn--white nx-go nx-go--down" href="#work"><?php echo esc_html($copy['work']); ?><i><?php sovassa_icon('arrow'); ?></i></a>
 				</div>
-				<div class="nx-taps"><?php foreach ($copy['taps'] as $tap) : ?><button type="button" data-tap><span><?php echo esc_html($tap); ?></span></button><?php endforeach; ?></div>
-				<ul class="nx-trust" aria-label="Track record" data-in>
-					<?php foreach ($copy['stats'] as $i => $label) : ?>
-						<?php if (isset($proof['stats'][$i])) : ?><li><strong><?php echo esc_html($proof['stats'][$i]['value'] . $proof['stats'][$i]['suffix']); ?></strong> <?php echo esc_html($label); ?></li><?php endif; ?>
-					<?php endforeach; ?>
-					<?php foreach ($proof['badges'] as $badge) : ?>
-						<li><a href="<?php echo esc_url($badge['url']); ?>" target="_blank" rel="noopener noreferrer"><strong><?php echo esc_html($badge['name']); ?></strong> <span><?php echo esc_html($badge['text']); ?></span></a></li>
-					<?php endforeach; ?>
-				</ul>
+				<div class="nx-proof" data-in>
+					<ul class="nx-proof__sum" aria-label="Track record">
+						<?php foreach ($copy['stats'] as $i => $label) : ?>
+							<?php if (isset($proof['stats'][$i])) : ?><li><strong><?php echo esc_html($proof['stats'][$i]['value']); ?><em><?php echo esc_html($proof['stats'][$i]['suffix']); ?></em></strong> <?php echo esc_html($label); ?></li><?php endif; ?>
+						<?php endforeach; ?>
+					</ul>
+					<ul class="nx-proof__marks" aria-label="Ratings">
+						<?php foreach ($proof['badges'] as $badge) : $score = preg_match('/^([\d.]+)★\s*(.+)$/u', $badge['text'], $m) ? $m : null; ?>
+							<li><a href="<?php echo esc_url($badge['url']); ?>" target="_blank" rel="noopener noreferrer"><strong><?php echo esc_html($badge['name']); ?></strong> <span><?php if ($score) : ?><b><?php echo esc_html($score[1]); ?>★</b> <?php endif; ?><?php echo esc_html($score ? $score[2] : $badge['text']); ?></span></a></li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
 			</div>
 		</div>
+		<nav class="nx-tags" aria-label="Our services">
+			<?php foreach ($copy['city'] as $slug => $spot) : $name = sovassa_page($slug)['nav_label']; ?>
+				<a href="<?php echo esc_url(sovassa_url($slug)); ?>" style="--x:<?php echo esc_attr($spot[2]); ?>;--y:<?php echo esc_attr($spot[3]); ?>" aria-label="<?php echo esc_attr($name); ?>" data-says="<?php echo esc_attr(implode('|', $spot[1])); ?>"><b><?php echo esc_html($spot[0]); ?></b><span class="nx-tag"><?php sovassa_icon('check'); ?><strong><?php echo esc_html($name); ?></strong><span data-line><?php echo esc_html($spot[1][0]); ?></span></span></a>
+			<?php endforeach; ?>
+		</nav>
 	</section>
 	<?php foreach ($cases as $name => $i) : ?>
 		<?php $case = $proof['cases'][$i]; $text = $copy['items'][$name]; ?>
 		<section class="nx-part nx-part--<?php echo esc_attr($name); ?>"<?php echo 'taxi' === $name ? ' id="work"' : ''; ?>>
 			<?php sovassa_next_stage('show', $name); ?>
+			<?php sovassa_next_bits($name); ?>
 			<div class="nx-wrap nx-part__words"><div class="nx-case3">
 				<h2><?php echo esc_html($text['title']); ?></h2>
 				<p class="nx-part__text"><?php echo esc_html($text['text']); ?></p>

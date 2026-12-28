@@ -11,9 +11,9 @@
 		aria-controls="ai-copilot-drawer" aria-label="Open Sovassa AI Solutions Architect Assistant">
 		<span class="ai-copilot__halo" aria-hidden="true"></span>
 		<span class="ai-copilot__icon">
-			<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
-				<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-					d="M12 3v4M12 17v4M4.9 6.5l2.8 2.8M16.3 14.7l2.8 2.8M3 12h4M17 12h4M4.9 17.5l2.8-2.8M16.3 9.3l2.8-2.8" />
+			<svg viewBox="0 0 28 24" aria-hidden="true" width="28" height="24">
+				<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M3.5 20 9 6l5.5 14M5.6 15.2h6.8M21 12.5V20" />
+				<path fill="currentColor" d="M21 0.7999999999999998Q21.79 4.41 25.4 5.2Q21.79 5.99 21 9.600000000000001Q20.21 5.99 16.6 5.2Q20.21 4.41 21 0.7999999999999998Z" />
 			</svg>
 		</span>
 		<span class="ai-copilot__label">
@@ -27,9 +27,9 @@
 		<div class="ai-copilot__header">
 			<div class="ai-copilot__profile">
 				<div class="ai-copilot__avatar">
-					<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
-						<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-							d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM4 11a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8zM9 16h6" />
+					<svg viewBox="0 0 28 24" aria-hidden="true" width="26" height="22">
+						<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M3.5 20 9 6l5.5 14M5.6 15.2h6.8M21 12.5V20" />
+						<path fill="currentColor" d="M21 0.7999999999999998Q21.79 4.41 25.4 5.2Q21.79 5.99 21 9.600000000000001Q20.21 5.99 16.6 5.2Q20.21 4.41 21 0.7999999999999998Z" />
 					</svg>
 				</div>
 				<div>

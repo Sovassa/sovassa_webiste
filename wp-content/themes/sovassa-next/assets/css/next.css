@@ -424,18 +424,20 @@ html:not(.js) .nx-header { position: absolute; inset: 0 0 auto; margin: 0; }
 
 /* ---------- Floating actions, chat, cookie bar ---------- */
 
-.nx-dock { position: fixed; z-index: 40; right: 20px; bottom: 20px; display: flex; overflow: clip; border-radius: 999px; background: var(--navy); color: var(--white); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), var(--shadow); }
-.nx-dock a { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.125rem; }
+.nx-dock { position: fixed; z-index: 40; right: 13px; bottom: 20px; display: flex; gap: 10px; }
+.nx-dock a { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--navy); color: var(--white); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), var(--shadow); font-size: 1.125rem; transition: opacity 0.3s, visibility 0.3s, background-color 0.25s; }
 .nx-dock a:hover { background: var(--teal-ink); }
-.nx .ai-copilot { right: 132px; bottom: 20px; left: auto; }
+/* WhatsApp keeps its own green so it is known at a glance. It stays when the other buttons step aside. */
+.nx-dock .nx-dock__wa { background: #1da851; font-size: 1.5rem; } .nx-dock .nx-dock__wa:hover { background: #128040; }
+.nx .ai-copilot { right: 133px; bottom: 20px; left: auto; }
 .nx .ai-copilot__trigger { position: static; display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--teal); color: var(--night); box-shadow: var(--shadow); animation: none; }
 .nx .ai-copilot__trigger:hover { background: var(--white); }
 .nx .ai-copilot__icon { background: none; color: inherit; box-shadow: none; }
 .nx :is(.ai-copilot__halo, .ai-copilot__label) { display: none; }
 .nx-mobile-bar { display: none; }
-/* Nothing floats over the first screen or the contact form, and the cookie choice comes first. */
+/* Only WhatsApp floats over the first screen or a form, and the cookie choice comes first. */
 .nx-dock, .nx .ai-copilot__trigger, .nx-mobile-bar { transition: opacity 0.3s, visibility 0.3s, background-color 0.25s; }
-.nx:has(.cookie-bar:not([hidden])) :is(.nx-dock, .nx-mobile-bar, .ai-copilot__trigger), .js:not(.is-awake) .nx :is(.nx-dock, .nx-mobile-bar, .ai-copilot__trigger), .js .nx.is-calm :is(.nx-dock, .nx-mobile-bar, .ai-copilot__trigger) { visibility: hidden; opacity: 0; }
+.nx:has(.cookie-bar:not([hidden])) :is(.nx-dock, .nx-mobile-bar, .ai-copilot__trigger), .js:not(.is-awake) .nx :is(.nx-dock, .nx-mobile-bar, .ai-copilot__trigger), .js .nx.is-calm :is(.nx-dock a:not(.nx-dock__wa), .nx-mobile-bar, .ai-copilot__trigger) { visibility: hidden; opacity: 0; }
 .nx .cookie-bar { font-family: var(--font); color: var(--text); }
 .nx .cookie-bar .btn { min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--navy); border-radius: 999px; background: none; font-weight: 600; }
 .nx .cookie-bar .btn--primary { background: var(--navy); color: var(--white); }
@@ -473,7 +475,8 @@ html:not(.js) .nx-header { position: absolute; inset: 0 0 auto; margin: 0; }
   .nx-insights__head .nx-link { margin-bottom: 32px; }
   .nx-model .nx-btn, .nx-form .nx-btn { width: 100%; }
 
-  .nx-dock { display: none; }
+  /* The bar already holds WhatsApp, so the round button only covers for it on the first screen. */
+  .nx-dock { right: 16px; bottom: 16px; } .nx-dock a:not(.nx-dock__wa), .js .nx:is(.is-form, :not(.is-calm)) .nx-dock { display: none; }
   .nx-mobile-bar { position: fixed; z-index: 40; inset: auto 12px 12px; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--deep); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), var(--shadow); }
   .nx-mobile-bar a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 999px; color: var(--white); font-weight: 600; text-decoration: none; }
   .nx .nx-mobile-bar .btn { background: var(--teal); color: var(--night); }
@@ -507,10 +510,10 @@ html:not(.js) .nx-header { position: absolute; inset: 0 0 auto; margin: 0; }
 .nx :is(.audit-submit-btn, .booking-submit-btn) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 12px 28px; border: 0; border-radius: 999px; background: var(--navy); color: var(--white); font-weight: 600; }
 .nx :is(.audit-submit-btn, .booking-submit-btn):hover { background: var(--teal-ink); }
 .nx :is(.ai-copilot__drawer, .cmd-palette__window) { border: 0; border-radius: 14px; background: var(--deep); backdrop-filter: none; }
-.nx .ai-copilot__avatar { background: var(--teal-ink); box-shadow: none; }
+.nx .ai-copilot__avatar { color: var(--white); background: var(--teal-ink); box-shadow: none; }
 .nx :is(.cmd-group__title, .cmd-item__tag) { letter-spacing: 0; text-transform: none; }
 .nx .cmd-palette__foot { display: flex; gap: 20px; padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.76); font-size: 0.875rem; }
-.nav-open :is(.ai-copilot, .nx-mobile-bar) { visibility: hidden; }
+.nav-open :is(.ai-copilot, .nx-dock, .nx-mobile-bar) { visibility: hidden; }
 .nx :is(.audit-modal__dialog, .booking-modal__dialog) { color: var(--text); }
 .nx .form-error { padding: 12px 16px; border-radius: var(--round); background: #fdeaea; color: #8c1d1d; }
 

@@ -19,6 +19,7 @@ $services = ($contact && !empty($contact['services'])) ? $contact['services'] : 
 	<div class="nx-wrap nx-asks__grid">
 		<div class="nx-asks__side">
 			<h2 id="nx-asks-title"><?php echo esc_html($copy['faq']); ?></h2>
+			<?php sovassa_next_bits('faq'); ?>
 			<form class="nx-capture" method="get" action="<?php echo esc_url(home_url('/get-a-quote/')); ?>">
 				<h3><?php echo esc_html($copy['plan']); ?></h3>
 				<label for="nx-capture-input"><?php echo esc_html($capture['placeholder']); ?></label>
@@ -42,6 +43,7 @@ $services = ($contact && !empty($contact['services'])) ? $contact['services'] : 
 		<div class="nx-contact__copy">
 			<h2 id="nx-contact-title"><?php echo esc_html($copy['title']); ?></h2>
 			<p><?php echo esc_html($copy['text']); ?></p>
+			<?php sovassa_next_bits('contact'); ?>
 			<ul class="nx-contact__lines">
 				<li><a href="<?php echo esc_url('mailto:' . $config['email']); ?>"><?php sovassa_icon('mail'); ?><?php echo esc_html($config['email']); ?></a></li>
 				<li><a href="<?php echo esc_url('tel:' . $config['phone']); ?>"><?php sovassa_icon('phone'); ?><?php echo esc_html($config['phone_display']); ?></a></li>
