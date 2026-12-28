@@ -66,23 +66,28 @@ $badges = array(
 );
 ?>
 </main>
-<footer class="site-footer nx-footer">
-	<div class="nx-wrap nx-footer__rise">
-		<?php sovassa_next_stage('foot', 'night'); ?>
+<footer class="site-footer nx-footer nx-light">
+	<div class="nx-wrap">
 		<div class="nx-footer__say">
 			<p class="nx-footer__tagline"><?php foreach (explode(' ', $config['tagline']) as $word) : ?><span><?php echo esc_html($word); ?></span> <?php endforeach; ?></p>
-			<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
-		</div>
-	</div>
-	<div class="nx-footer__base-panel"><div class="nx-wrap">
-		<div class="nx-footer__top">
-			<a class="nx-footer__brand" href="<?php echo esc_url(home_url('/')); ?>">
-				<img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-full.svg'); ?>" alt="Sovassa Technologies" width="960" height="213" loading="lazy">
-			</a>
-			<p class="nx-footer__about">One team for websites, apps, AI, and the marketing that brings people to them. Working with businesses worldwide.</p>
+			<a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
 			<a class="nx-footer__up" href="#top" data-top>Back to top<?php sovassa_icon('arrow'); ?></a>
 		</div>
 		<div class="nx-footer__cols">
+			<div class="nx-footer__about">
+				<a class="nx-footer__brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-full.svg?ver=2'); ?>" alt="Sovassa Technologies" width="960" height="213" loading="lazy"></a>
+				<p>One team for websites, apps, AI, and the marketing that brings people to them. Working with businesses worldwide.</p>
+				<ul class="nx-footer__social">
+					<?php foreach (array_filter($config['social']) as $label => $url) : ?>
+						<li><a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($label); ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+				<div class="nx-footer__badges">
+					<?php foreach ($badges as $badge) : ?>
+						<a class="<?php echo esc_attr($badge[4]); ?>" href="<?php echo esc_url($badge[0]); ?>" title="<?php echo esc_attr($badge[1]); ?>" target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url($badge[2]); ?>" alt="<?php echo esc_attr($badge[3]); ?>" width="88" height="44" loading="lazy"></a>
+					<?php endforeach; ?>
+				</div>
+			</div>
 			<?php foreach ($footer_columns as $column) : ?>
 				<div>
 					<p class="nx-footer__label"><a href="<?php echo esc_url(sovassa_url($column['url'])); ?>"><?php echo esc_html($column['label']); ?></a></p>
@@ -94,18 +99,6 @@ $badges = array(
 				</div>
 			<?php endforeach; ?>
 		</div>
-		<div class="nx-footer__mid">
-			<ul class="nx-footer__social">
-				<?php foreach (array_filter($config['social']) as $label => $url) : ?>
-					<li><a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($label); ?></a></li>
-				<?php endforeach; ?>
-			</ul>
-			<div class="nx-footer__badges">
-				<?php foreach ($badges as $badge) : ?>
-					<a class="<?php echo esc_attr($badge[4]); ?>" href="<?php echo esc_url($badge[0]); ?>" title="<?php echo esc_attr($badge[1]); ?>" target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url($badge[2]); ?>" alt="<?php echo esc_attr($badge[3]); ?>" width="88" height="44" loading="lazy"></a>
-				<?php endforeach; ?>
-			</div>
-		</div>
 		<div class="nx-footer__base">
 			<p>&copy; <?php echo esc_html(gmdate('Y')); ?> Sovassa</p>
 			<nav aria-label="Legal">
@@ -116,10 +109,9 @@ $badges = array(
 					<button class="cookie-settings" type="button" data-cookie-settings>Cookie settings</button>
 				<?php endif; ?>
 				<a href="<?php echo esc_url(home_url('/copyright/')); ?>">Copyright / DMCA</a>
-				<a href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Start a Project</a>
 			</nav>
 		</div>
-	</div></div>
+	</div>
 </footer>
 <?php
 // SureCookie shows its own banner and preferences button, so the theme's bar would be a second one.

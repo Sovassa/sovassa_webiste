@@ -90,9 +90,25 @@ function sovassa_next_stage($kind, $poster, $loading = 'lazy', $data = array()) 
 	echo ' aria-hidden="true">';
 	if (file_exists(get_stylesheet_directory() . '/assets/' . $file)) {
 		list($url, $version) = sovassa_next_asset($file);
-		echo '<img src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="' . esc_attr($loading) . '"' . ('eager' === $loading ? ' fetchpriority="high"' : '') . '>';
+		$small = 'images/stage/' . $poster . '-small.webp';
+		if (file_exists(get_stylesheet_directory() . '/assets/' . $small)) {
+			list($small_url, $small_version) = sovassa_next_asset($small);
+			echo '<picture><source media="(max-width: 1000px)" srcset="' . esc_url($small_url . '?ver=' . $small_version) . '">';
+			$after = '</picture>';
+		}
+		echo '<img src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="' . esc_attr($loading) . '"' . ('eager' === $loading ? ' fetchpriority="high"' : '') . '>' . (isset($after) ? $after : '');
 	}
 	echo '</div>';
+}
+
+/**
+ * Marks a scroll scene as live before its first paint, so its parts never show on top of each other
+ * while the scripts load. Print it as the first thing inside the scene.
+ *
+ * @param string $class Class that assets/js/next.js also uses for the scene.
+ */
+function sovassa_next_early($class) {
+	echo '<script>if(matchMedia("(min-width: 1001px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)").matches)document.currentScript.parentNode.classList.add("' . esc_js($class) . '")</script>';
 }
 
 /**

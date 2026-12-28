@@ -5,7 +5,7 @@
  */
 import {
   NeutralToneMapping, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color,
-  CircleGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera,
+  CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera,
   PlaneGeometry, PMREMGenerator, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer
 } from "three";
 import EDGES from "./ribbons.json";
@@ -54,7 +54,6 @@ function start() {
     return t;
   }
   const day = studio(0x7f90a0, [[-5, 6, 9, 5, 3, 0xffffff, 7], [0, 11, 3, 16, 5, 0xffffff, 9], [-11, 2, 4, 3, 16, 0xffffff, 7], [11, 0, 1, 2.4, 16, 0xeaf6ff, 6], [3, -10, 5, 12, 2, 0xd9f7f7, 2.4], [-3, 3, 11, 5, 2.4, 0xffffff, 3]]);
-  const night = studio(0x07101f, [[0, 11, 2, 14, 3, 0xffffff, 8], [-11, 1, 3, 2, 16, TEAL, 7], [11, 1, 2, 1.6, 16, 0x9fd4ff, 6], [2, 4, 11, 6, 1, 0xffffff, 1.6]]);
   const key = new DirectionalLight(0xffffff, 1.5); key.position.set(-4, 7, 8); scene.add(key);
 
   /* ---------- Small helpers ---------- */
@@ -121,7 +120,7 @@ function start() {
   }
   const AROUND = 4 * (W / 2 - R) + 2 * (H - 2 * R) + 2 * PI * R;
   // Where each ribbon ends up on that outline: start and end, clockwise from the top centre.
-  const LAND = { a: [AROUND * 1.06, AROUND * 0.555], b: [AROUND * 0.56, AROUND * 0.5], c: [AROUND * 0.505, AROUND * 0.225], t: [AROUND * 0.23, AROUND * 0.055] };
+  const LAND = { a: [AROUND * 1.06, AROUND * 0.555], b: [AROUND * 0.56, AROUND * 0.5], c: [AROUND * 0.505, AROUND * 0.2335], t: [AROUND * 0.2275, AROUND * 0.0655] };
   const RING = 26;
 
   function ribbon(name, mat) {
@@ -206,7 +205,8 @@ function start() {
 
   const SW = 1.86, SH = 3.98, PX = 480, CW = SW * PX, CH = SH * PX;
   const screen = (paint) => face(SW, SH, PX, (k, s) => { k.save(); k.beginPath(); k.roundRect(0, 0, CW, CH, 0.29 * PX); k.clip(); paint(k, s); k.restore(); });
-  function bar(k, dark) { text(k, "9:41", 86, 84, 36, dark ? "#fff" : "#0a1a30"); pill(k, CW / 2 - 105, 38, 210, 60, 30, "#05090f"); }
+  const NOW = base.keep ? "9:41" : new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
+  function bar(k, dark) { text(k, NOW, 86, 84, 36, dark ? "#fff" : "#0a1a30"); pill(k, CW / 2 - 105, 38, 210, 60, 30, "#05090f"); }
 
   function board() {
     const g = new Group();
@@ -241,7 +241,7 @@ function start() {
       g.board.visible = on > 0.01 && e > 0.02;
     };
     g.skins = {};
-    g.skin = (name, under, over) => { g.skins[name] = [under, over]; under.position.z = 0.022; g.under.add(under); if (over) g.over.add(over); };
+    g.skin = (name, under, over) => { g.skins[name] = [under, over]; under.position.z = 0.022; under.renderOrder = -0.5; g.under.add(under); if (over) g.over.add(over); };
     g.show = (name, a = 1) => Object.keys(g.skins).forEach((n) => g.skins[n].forEach((m) => { if (m) { m.visible = n === name && a > 0.01; m.material.opacity = a; } }));
     return g;
   }
@@ -284,6 +284,7 @@ function start() {
     const cards = [card(1.5, 0.74, (k, w, h) => { text(k, "Driver matched", 44, 116, 64); text(k, "Closest car, 0.8 miles", 44, 190, 42, "#526479", 500); }), card(1.18, 0.74, (k, w, h) => { text(k, "Paid automatically", 40, 88, 38, "#b9c8d8", 500); text(k, "$24.00", 40, 196, 96, "#fff"); }, true)];
     p.add(...cards);
     const a = new Vector3(), b = new Vector3();
+    p.route = line; p.car = car; p.pin = pin;
     return (on, t, e) => {
       map.visible = on > 0.4; cards.forEach((c, i) => c.pop(on > 0.98 ? (i ? span(t, 0.7, 0.8) : span(t, 0.12, 0.2) * (1 - span(t, 0.62, 0.7))) : 0));
       if (on < 0.01) return;
@@ -294,6 +295,97 @@ function start() {
       stick.position.z = 0.24 + 0.02 * sin(clock * 2.4);
       cards[0].position.set(-1.5, -0.2, 0.75 + e); cards[1].position.set(1.18, 0.75, 0.7 + e);
     };
+  }
+
+  /* ---------- The city that rises out of the taxi map ---------- */
+
+  // Streets follow assets/images/map.svg: blocks of 104 by 78 every 118 by 92, turned 14 degrees.
+  function city(p, line) {
+    const g = new Group(), TURN = 14 * PI / 180, U = SW / 420, seed = base.keep || still ? 7 : Math.floor(Math.random() * 900) + 1;
+    let n = seed; const rnd = () => { n = (n * 16807) % 2147483647; return (n % 10000) / 10000; }; rnd(); rnd();
+    const spot = (x, y) => { const a = -TURN, dx = x - 800, dy = y - 500; return at(800 + dx * cos(a) - dy * sin(a), 500 + dx * sin(a) + dy * cos(a)); };
+    const road = line.getSpacedPoints(90), clear = (v) => road.reduce((m, q) => min(m, hypot(q.x - v.x, q.y - v.y)), 9);
+    let dark = 0; const tones = [M.white, M.white, new MeshPhysicalMaterial({ color: 0xd5e0e8, roughness: 0.3, clearcoat: 0.6 }), M.navy, M.teal], leaf = new MeshPhysicalMaterial({ color: 0x3fb8a6, roughness: 0.7 }), pale = tones[2];
+    const walls = {};
+    function wall(c, r, dark) {
+      const key = c + "." + r + dark;
+      if (!walls[key]) {
+        const e = document.createElement("canvas"); e.width = c * 22; e.height = r * 26; const k = e.getContext("2d");
+        for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) { const lit = (i * 7 + j * 5 + c) % 9 === 0; k.fillStyle = lit ? "#1fd6d6" : dark ? "#5f86ad" : "#9db4c5"; k.beginPath(); k.roundRect(i * 22 + 5, j * 26 + 5, 12, 16, 2); k.fill(); }
+        const t = new CanvasTexture(e); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+        walls[key] = new MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false });
+      }
+      return walls[key];
+    }
+    function solid(w, d, h, r, mat) {
+      const e = new ExtrudeGeometry(rounded(w - 0.012, d - 0.012, r), { depth: h - 0.006, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 5 });
+      return new Mesh(e, mat);
+    }
+    // Only the two walls that face the camera get windows.
+    function tower(w, d, h, mat, plain) {
+      const b = new Group(), dark = mat === M.navy || mat === M.teal; b.add(solid(w, d, h, 0.018, mat));
+      if (!plain) {
+        const rows = max(1, Math.round(h / 0.062)), a = new Mesh(new PlaneGeometry(w * 0.86, h * 0.88), wall(max(2, Math.round(w / 0.05)), rows, dark)), c = new Mesh(new PlaneGeometry(d * 0.86, h * 0.88), wall(max(2, Math.round(d / 0.05)), rows, dark));
+        a.rotation.x = PI / 2; a.position.set(0, -d / 2 - 0.004, h * 0.5); c.rotation.set(PI / 2, -PI / 2, 0); c.position.set(-w / 2 - 0.004, 0, h * 0.5); b.add(a, c);
+      }
+      return b;
+    }
+    const all = [], shadows = [];
+    function put(o, v, w, d, h, late) { o.position.set(v.x, v.y, 0.012); o.rotation.z = TURN; g.add(o); shadows.push([v, w, d, h]); all.push({ o, late: late === undefined ? hypot(v.x, v.y + 0.4) / 2.4 : late }); return o; }
+
+    // Landmarks: the clinic, the shop, and the tower at the end of the ride.
+    const cells = [];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) {
+      const x = 651 + i * 118 - 118, y = -25 + j * 92, v = spot(x + 52, y + 39), ok = [[0, 0], [104, 0], [0, 78], [104, 78]].every(([a, b]) => { const q = spot(x + a, y + b); return abs(q.x) < 0.9 && abs(q.y) < 1.93 && !(abs(q.x) > 0.72 && abs(q.y) > 1.78); });
+      cells.push({ x, y, v, ok, far: clear(v) });
+    }
+    const nearest = (x, y) => cells.filter((c) => c.ok && !c.used && c.far > 0.27).sort((a, b) => hypot(a.v.x - x, a.v.y - y) - hypot(b.v.x - x, b.v.y - y))[0];
+    const own = (x, y) => { const c = nearest(x, y); c.used = true; return c.v; };
+    const clinicAt = own(-0.62, 0.62), shopAt = own(0.42, -0.98), endAt = own(0.3, 1.72);
+    const clinic = new Group(), shop = new Group(), needle = new Group();
+    clinic.add(tower(0.4, 0.29, 0.17, M.white)); { const top = tower(0.25, 0.2, 0.17, M.white); top.position.set(0.05, 0.02, 0.17); clinic.add(top); const c1 = solid(0.15, 0.05, 0.03, 0.006, M.teal), c2 = solid(0.05, 0.15, 0.03, 0.006, M.teal); c1.position.set(0.05, 0.02, 0.345); c2.position.copy(c1.position); clinic.add(c1, c2); const door = solid(0.1, 0.03, 0.1, 0.006, M.navy); door.position.set(-0.08, -0.15, 0); clinic.add(door); }
+    shop.add(tower(0.4, 0.28, 0.2, M.navy, true)); { const glass = new Mesh(new PlaneGeometry(0.34, 0.1), new MeshBasicMaterial({ color: 0xbff3f3, toneMapped: false })); glass.rotation.x = PI / 2; glass.position.set(0, -0.145, 0.07); shop.add(glass); for (let i = 0; i < 8; i++) { const slat = solid(0.052, 0.11, 0.014, 0.004, i % 2 ? M.white : M.teal); slat.position.set(-0.182 + i * 0.052, -0.18, 0.15); slat.rotation.x = 0.42; shop.add(slat); } [[-0.1, 0.03, 0.1], [0.03, 0.05, 0.08], [0.12, -0.02, 0.09]].forEach(([x, y, z]) => { const b = solid(z, z, z, 0.006, pale); b.position.set(x, y, 0.2); shop.add(b); const tape = solid(z * 0.22, z + 0.004, 0.004, 0.001, M.teal); tape.position.set(x, y, 0.2 + z); shop.add(tape); }); }
+    { const leg = (r1, r2, h, z, m) => { const c = new Mesh(new CylinderGeometry(r1, r2, h, 28), m); c.rotation.x = PI / 2; c.position.z = z; needle.add(c); }; leg(0.018, 0.06, 0.56, 0.28, M.white); leg(0.13, 0.05, 0.05, 0.57, M.white); leg(0.135, 0.135, 0.022, 0.605, M.teal); leg(0.05, 0.12, 0.05, 0.64, M.white); leg(0.003, 0.012, 0.2, 0.76, M.navy); }
+    put(clinic, clinicAt, 0.4, 0.29, 0.3, 0.25); put(shop, shopAt, 0.4, 0.28, 0.22, 0.4); put(needle, endAt, 0.14, 0.14, 0.5, 0.75);
+
+    const parks = { "415,895": 1, "533,619": 1, "533,343": 1, "651,67": 1, "769,-25": 1 };
+    cells.forEach((c) => {
+      if (!c.ok || c.used) return;
+      const park = parks[c.x + "," + c.y] || rnd() < 0.09;
+      [[28, 39, 48], [78, 39, 44]].forEach(([dx, dy, w]) => {
+        const v = spot(c.x + dx, c.y + dy); if (clear(v) < 0.19) return;
+        if (park) { for (let q = 0; q < 4; q++) { const t = new Mesh(new SphereGeometry(0.03 + rnd() * 0.018, 14, 10), leaf), h = spot(c.x + dx - 14 + (q % 2) * 26, c.y + 18 + (q >> 1) * 40); t.scale.z = 1.35; const o = new Group(); t.position.z = 0.045; o.add(t); put(o, h, 0.05, 0.05, 0.05); } return; }
+        const front = clamp((v.y + 1.95) / 3.9), W0 = w * U * 0.92, two = rnd() < 0.4; let tall = (0.1 + rnd() * 0.2) * (0.75 + front) + (rnd() < 0.2 ? 0.22 * front : 0); const k = rnd(), bold = k > 0.86 && dark < 4 && ++dark, mat = tones[bold ? (dark === 3 ? 4 : 3) : k < 0.6 ? 0 : 2];
+        if (bold) tall = min(tall, 0.42);
+        if (two) [[-18, 0], [18, 1]].forEach(([oy, u]) => { const h = tall * (u ? 0.62 : 1); put(tower(W0, 0.135, h, u ? M.white : mat), spot(c.x + dx, c.y + dy + oy), W0, 0.135, h); });
+        else { const o = tower(W0, 0.29, tall, mat); if (rnd() < 0.55) { const cap = solid(W0 * 0.5, 0.12, 0.028, 0.008, k < 0.5 ? pale : M.white); cap.position.set(0, 0.02, tall); o.add(cap); } put(o, v, W0, 0.29, tall); }
+      });
+    });
+    // Soft shadows, painted once on the ground.
+    const ground = face(SW, SH, 220, (k, st, cw, ch) => { shadows.forEach(([v, w, d, h]) => { k.save(); k.shadowColor = "rgba(10,26,48,.42)"; k.shadowBlur = 9 + h * 16; k.shadowOffsetX = 3000 + h * 34; k.shadowOffsetY = 5 + h * 26; k.fillStyle = "#000"; k.translate((v.x + SW / 2) * 220 - 3000, (SH / 2 - v.y) * 220); k.rotate(-TURN); k.fillRect(-w * 110, -d * 110, w * 220, d * 220); k.restore(); }); });
+    ground.paint(1); ground.position.z = 0.006; ground.renderOrder = -0.4; g.add(ground);
+
+    // Small traffic, and a drone that carries a parcel from the shop.
+    const cars = [[644, 1, 0.05, 0], [762, -1, 0.065, 1], [880, 1, 0.055, 2], [998, -1, 0.05, 0], [762, 1, 0.045, 3]].map(([x, way, speed, tone], i) => { const o = solid(0.03, 0.062, 0.024, 0.01, [M.navy, M.teal, M.white, M.steel][tone]); o.rotation.z = TURN; g.add(o); return { o, x: x + way * 3, way, speed, at: i * 0.23 }; });
+    const drone = new Group(), parcel = solid(0.1, 0.1, 0.09, 0.01, pale), hub = solid(0.13, 0.08, 0.035, 0.016, M.navy), rotors = [];
+    parcel.position.z = -0.11; const tape = solid(0.022, 0.104, 0.093, 0.002, M.teal); tape.position.z = -0.111; drone.add(hub, parcel, tape);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, y]) => { const t = new Mesh(new TorusGeometry(0.05, 0.007, 8, 28), M.teal), arm = new Mesh(new BoxGeometry(0.075, 0.012, 0.01), M.navy), blade = new Mesh(new BoxGeometry(0.085, 0.008, 0.003), M.white); t.position.set(x * 0.105, y * 0.09, 0.02); arm.position.set(x * 0.055, y * 0.05, 0.018); arm.rotation.z = atan2(y * 0.09, x * 0.105); blade.position.set(x * 0.105, y * 0.09, 0.026); rotors.push(blade); drone.add(t, arm, blade); });
+    g.add(drone);
+    const S = shopAt, flight = new CatmullRomCurve3([new Vector3(S.x + 0.02, S.y + 0.08, 0.62), new Vector3(S.x + 0.32, S.y + 0.7, 0.95), new Vector3(0.52, 0.55, 1.0), new Vector3(0.05, 0.62, 0.9), new Vector3(0.12, -0.3, 0.86)], true);
+    const spots = { clinic: clinicAt, shop: shopAt }, lift = { clinic, shop }, q = new Vector3();
+    p.under.add(g); g.position.z = 0.026;
+    // up: how far the city has risen, 0 to 1. fly: the drone's trip. bump: a small jump after a tap.
+    g.step = (up, fly, bump) => {
+      g.visible = up > 0.002; if (!g.visible) return;
+      all.forEach(({ o, late }) => { const t = clamp((up * 1.75 - late * 0.75)), e = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3) * cos(t * 5); o.scale.z = max(0.001, e); o.visible = t > 0.01; });
+      clinic.position.z = 0.012 + bump[0] * 0.07; shop.position.z = 0.012 + bump[2] * 0.07;
+      ground.material.opacity = ease(up);
+      cars.forEach((c) => { const t = ((clock * c.speed + c.at) % 1), v = spot(c.x, c.way > 0 ? mix(1010, 60, t) : mix(60, 1010, t)); c.o.position.set(v.x, v.y, 0.012); c.o.visible = up > 0.6 && abs(v.x) < 0.88 && abs(v.y) < 1.86; });
+      flight.getPoint(fly, q); drone.position.copy(q); drone.position.z += 0.025 * sin(clock * 2.2); drone.rotation.z = TURN + sin(fly * PI * 2) * 0.5; drone.rotation.x = -0.12 * sin(fly * PI); drone.scale.setScalar(max(0.001, span(up, 0.55, 0.95)));
+      rotors.forEach((b) => { b.rotation.z = clock * 34; });
+    };
+    g.spots = spots; g.lift = lift;
+    return g;
   }
 
   /* ---------- Work 2: the clinic ---------- */
@@ -373,15 +465,97 @@ function start() {
   const progress = (r, a, b) => clamp((a * innerHeight - r.top) / ((a - b) * innerHeight + r.height));
   const kinds = {};
 
-  // The homepage opening: the symbol becomes a phone, and the phone becomes each piece of work.
+  // The homepage opening: three phones run the three real products. On scroll the outer two leave,
+  // and the middle one opens and becomes each piece of work in turn.
   kinds.show = (els) => {
     const g = new Group(), body = phone(true), floor = shade(), back = shade();
-    g.add(body); const parts = { taxi: taxi(body), health: health(body), market: market(body) };
+    body.ring.set(1); g.add(body); const parts = { taxi: taxi(body), health: health(body), market: market(body) };
+    parts.taxiPanel = (a) => { const o = body.skins.taxi[1]; o.material.opacity = a; o.visible = a > 0.01; };
     g.add(floor, back);
     const names = ["taxi", "health", "market"], wrap = els[0].closest("[data-show]");
+    const town = city(body, body.route), HOME = [-0.04, -0.24, -0.86, 0.04, 0.48, 1.09, 0];
+    // Three places in the city answer a tap: the clinic, the ride, and the shop. Each tap brings the
+    // next message, and each visit starts with a new skyline, a different place, and a different message.
+    const SAY = [
+      [["Visit booked", "Today at 10:00"], ["Doctor is ready", "Join on video"], ["Records saved", "Safe and private"]],
+      [["Driver matched", "2 minutes away"], ["Car is outside", "Look for KLY 7840"], ["Paid, $24.00", "Visa ending 4242"]],
+      [["Order packed", "Ready to fly"], ["Vendors paid", "3 payments sent"], ["Stock updated", "In every shop"]]
+    ];
+    const luck = base.keep || still ? 0 : Math.floor(Math.random() * 3);
+    const acts = SAY.map((lines, i) => {
+      const dark = i === 1;
+      const c = card(1.84, 0.7, (k, w, h, n) => { tick(k, 88, h / 2, 42); text(k, lines[n][0], 154, 116, 52, dark ? "#fff" : "#0a1a30"); text(k, lines[n][1], 154, 180, 40, dark ? "#b9c8d8" : "#40546a", 500); }, dark);
+      const stem = new Mesh(new CylinderGeometry(0.011, 0.011, 1, 10), M.teal), dot = new Mesh(new SphereGeometry(0.045, 20, 14), M.teal);
+      const waves = [0, 1].map(() => { const m = new Mesh(new TorusGeometry(0.3, 0.013, 8, 72), new MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); town.add(m); return m; });
+      g.add(c, stem, dot);
+      return { c, stem, dot, waves, n: (luck + i) % 3, h: 99, from: 0, v: 0, near: 0, shown: 0, told: false, spot: new Vector3(), foot: new Vector3() };
+    });
+    const order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][luck];
+    let since = 0, hot = -1, tour = 0, laid = "";
+    function tap(i) {
+      const a = acts[i];
+      if (a.told) a.n = (a.n + 1) % 3;
+      a.told = true; a.h = 0; a.from = a.v;
+    }
+    const taps = [...wrap.querySelectorAll("[data-tap]")];
+    taps.forEach((b, i) => {
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hot = i; tour = 3; if (acts[i].h > 3) tap(i); });
+      b.addEventListener("pointerleave", () => { if (hot === i) hot = -1; });
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) hot = i; });
+      b.addEventListener("blur", () => { if (hot === i) hot = -1; });
+      b.addEventListener("click", () => { tour = 3; tap(i); });
+    });
+    const up = new Vector3();
+    function scenery(m, dt) {
+      const sink = 1 - span(m, 0, 0.5), rise = (still ? 1 : clamp((since - 0.35) / 2.1)) * sink;
+      if (tour < 3 && m < 0.05 && !still && since > 1.5 + tour * 2) tap(order[tour++]);
+      const press = (a) => (a.h > 0.1 && a.h < 0.7 ? sin((a.h - 0.1) / 0.6 * PI) : 0);
+      acts.forEach((a, i) => {
+        a.h += dt;
+        a.near += ((hot === i ? 1 : 0) - a.near) * min(1, dt * 6);
+        const long = [1.6, 6.5, 6][i];
+        a.v = still ? [1, 0.62, 0.42][i] : a.h > 90 ? 0 : a.h < 0.45 ? mix(a.from >= 1 ? 0 : a.from, 0, ease(a.h / 0.45)) : clamp((a.h - 0.45) / long);
+        a.shown = still ? 1 : a.h > 90 ? 0 : a.h < 0.3 ? min(a.shown, 1 - a.h / 0.3) : span(a.h, 0.55, 1.05);
+        if ((a.h >= 0.3 && a.h < 90) || still) a.c.face.paint(a.n);
+      });
+      town.step(rise, ease(acts[2].v) % 1, acts.map((a) => press(a) + a.near * 0.5));
+      if (!town.visible) { acts.forEach((a) => { a.c.visible = a.stem.visible = a.dot.visible = false; }); return; }
+      body.car.scale.setScalar(mix(1.12, 0.62, ease(clamp(sink * 1.4))));
+      body.pin.scale.setScalar(mix(1, 0.7, sink));
+      acts.forEach((a, i) => {
+        const s0 = i === 0 ? town.spots.clinic : i === 2 ? town.spots.shop : body.car.position;
+        a.waves.forEach((w, q) => { const t = clamp((a.h - 0.05 - q * 0.25) / 1.1), live = t > 0 && t < 1 && a.h < 2; w.visible = live; if (live) { w.scale.setScalar(0.3 + t * 1.5); w.material.opacity = 1 - t; w.position.set(s0.x, s0.y, 0.03 + (i === 1 ? 0.03 : 0)); } });
+      });
+    }
+    // Messages stand upright above their place, on a thin stem.
+    // halfW and halfH: the free space around the scene, so a message never leaves the screen.
+    function notes(m, halfW, halfH) {
+      if (!town.visible) return;
+      body.updateMatrix();
+      const gone = 1 - span(m, 0, 0.16), high = [[-0.42, 0.66], [0.44, 0.84], [0.4, 0.62]];
+      acts.forEach((a, i) => {
+        const s0 = i === 0 ? town.spots.clinic : i === 2 ? town.spots.shop : body.car.position;
+        up.set(s0.x, s0.y, [0.42, 0.24, 0.34][i] + 0.06).applyMatrix4(body.matrix); a.foot.copy(up);
+        const show = a.shown * gone, sway = still ? 0 : 0.02 * sin(clock * 1.1 + i * 2);
+        a.spot.set(up.x + high[i][0], up.y + high[i][1] + a.near * 0.08 + sway, up.z + 0.35);
+        a.spot.x = clamp(a.spot.x, -halfW + 0.86, halfW - 1.24);
+        if (i === 1 && acts[0].shown > 0) a.spot.x = max(a.spot.x, acts[0].spot.x + 1.62); a.spot.y = min(a.spot.y, halfH - 0.4);
+        a.c.pop(show); a.c.position.copy(a.spot); if (a.c.visible) a.c.scale.multiplyScalar(0.8 + a.near * 0.04); a.c.rotation.set(0, px * 0.25, 0);
+        a.stem.visible = a.dot.visible = show > 0.02;
+        const dx = mix(a.spot.x, up.x, 0.4), dy = a.spot.y - 0.2, len = hypot(dx - up.x, dy - up.y) * show;
+        a.stem.rotation.z = atan2(-(dx - up.x), dy - up.y); a.stem.scale.y = max(0.001, len); a.stem.position.set(mix(up.x, dx, show / 2), mix(up.y, dy, show / 2), up.z + 0.2); a.dot.position.set(up.x, up.y, up.z + 0.2);
+      });
+    }
+    // The real buttons follow the three places, so mouse, touch, and keyboard all work.
+    function lay(slot, k) {
+      const key = [slot.left, slot.width, slot.height, k].map(Math.round).join();
+      if (!taps.length || still || key === laid || since < 1) return;
+      laid = key;
+      const home = els[0].closest(".nx-part").getBoundingClientRect();
+      taps.forEach((b, i) => { const a = acts[i], x = slot.left - home.left + slot.width / 2 + (a.spot.x + g.position.x) * k, y = slot.top - home.top + slot.height / 2 - (a.spot.y + g.position.y) * k, h = (a.spot.y - a.foot.y + 0.75) * k; b.style.cssText = "left:" + (x - 0.78 * k) + "px;top:" + (y - 0.32 * k) + "px;width:" + 1.56 * k + "px;height:" + h + "px"; });
+    }
     //        x      y      rx     ry     rz    size  open
     const P = {
-      mark: [0.0, 0.12, 0.1, -0.42, 0.0, 1.02, 0], coil: [0.0, 0.1, -0.25, 0.7, 0.35, 0.92, 0],
       taxiA: [0.15, 0.1, -0.86, 0.12, 0.62, 1.02, 0.9], taxiB: [0.0, 0.0, -0.62, 0.1, 0.42, 1.13, 0.28],
       healthA: [0, 0, 0.12, 0.62, 0.05, 1.12, 0.3], healthB: [0, 0, 0.06, 0.26, 0.03, 1.2, 0],
       marketA: [0.8, 0, 0.1, -0.66, -0.06, 1.05, 0.34], marketB: [0.8, 0, 0.05, -0.3, -0.04, 1.14, 0]
@@ -389,17 +563,18 @@ function start() {
     const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
     const cuts = [0, 0.055, 0.21, 0.485, 0.545, 0.735, 0.795, 1];
     let p = null;
-    return { group: g, size: 5.3, wide: 5.6, els, night: 0,
+    return { group: g, size: 5.3, wide: 5.6, els,
       place(r) { return r; },
       tick(dt, live) {
         const box = wrap.getBoundingClientRect(), pinned = wrap.classList.contains("is-pinned");
         const goal = this.fixed ?? (pinned ? clamp(-box.top / (box.height - innerHeight)) : null);
         let pose, m = 1, name = "taxi", t = 1, slot;
+        if (root.classList.contains("has-stage")) since += dt;
         if (goal !== null) {
           p = p === null || still ? goal : (this.fixed !== undefined ? goal : p + (goal - p) * min(1, dt * 6));
           m = clamp((p - cuts[1]) / (cuts[2] - 0.035 - cuts[1]));
           const w = els.slice(1).map((e) => e.getBoundingClientRect());
-          if (p < cuts[2]) { pose = m < 0.5 ? lerp(P.mark, P.coil, ease(m * 2)) : lerp(P.coil, P.taxiA, ease(m * 2 - 1)); slot = w[0]; t = 0; }
+          if (p < cuts[2]) { pose = lerp(HOME, P.taxiA, ease(m)); slot = still ? w[0] : between(els[0].getBoundingClientRect(), w[0], ease(m)); t = 0; }
           else if (p < cuts[4]) {
             t = clamp((p - cuts[2]) / (cuts[3] - cuts[2])); pose = lerp(P.taxiA, P.taxiB, span(t, 0.1, 0.75)); slot = w[0];
             const o = span(p, cuts[3], cuts[4]); if (o) { pose = lerp(pose, P.healthA, o); pose[3] += o < 0.5 ? 0 : 0; slot = between(w[0], w[1], o); if (o > 0.5) { name = "health"; t = 0; } this.turn = o; }
@@ -414,20 +589,25 @@ function start() {
           // Small screens: each drawing has its own place in the page.
           const i = els.indexOf(live.el), r = live.rect;
           name = names[max(0, i - 1)]; m = i === 0 ? 0 : 1;
-          t = i === 0 ? 0 : progress(r, 0.85, 0.3); pose = i === 0 ? P.mark : lerp(P[name + "A"], P[name + "B"], span(t, 0, 0.6)); slot = r;
+          t = i === 0 ? 0 : progress(r, 0.85, 0.3); pose = i === 0 ? HOME : lerp(P[name + "A"], P[name + "B"], span(t, 0, 0.6)); slot = r;
           if (name === "market" && i) pose = [0.75, 0, pose[2], pose[3], pose[4], 0.86, pose[6]];
           if (name === "health" && i) pose = [0, 0, pose[2], pose[3], pose[4], 0.95, pose[6]];
         }
-        const idle = 1 - clamp(m * 3);
-        const on = span(m, 0.82, 1);
-        body.ring.set(m); body.open(pose[6] * on, on); body.show(name, on);
-        names.forEach((n) => parts[n](n === name ? on * (this.spin > 0.02 && this.spin < 0.98 ? 0.9 : 1) : 0, t, pose[6]));
+        const e = ease(m), tight = small || innerWidth < 1001;
+        this.size = mix(tight ? 4.6 : 4.75, 5.3, e); this.wide = mix(tight ? 4.85 : 5.25, 5.6, e);
+        scenery(m, dt);
+        // In the opening the car drives when tapped; it returns to the start as the first story begins.
+        if (m < 1) t = mix(0.3, 0.72, acts[1].v) * (1 - e);
+        body.open(pose[6]); body.show(name); if (m < 1) parts.taxiPanel(span(m, 0.4, 0.75));
+        names.forEach((n) => parts[n](n === name ? (m < 1 || (this.spin > 0.02 && this.spin < 0.98) ? 0.9 : 1) : 0, t, pose[6]));
         this.spin = 0;
         g.position.set(pose[0], pose[1] + (still ? 0 : 0.05 * sin(clock * 0.9)), 0);
-        body.rotation.set(pose[2] + py * 0.22 + idle * 0.08 * sin(clock * 0.5), pose[3] + px * 0.42 + idle * 0.5 * sin(clock * 0.42), pose[4]);
+        body.rotation.set(pose[2] + py * mix(0.12, 0.22, e), pose[3] + px * mix(0.2, 0.42, e), pose[4]);
         body.scale.setScalar(pose[5]);
         const flat = clamp(-pose[2] * 1.4); floor.position.set(0, -2.3 + flat * 0.3, -1.4); floor.scale.set(4.6, 0.9 + flat * 2.2, 1); floor.material.opacity = 0.62;
-        back.position.set(0.3, -0.35, -2.1); back.scale.set(4.6, 5.6, 1); back.material.opacity = 0.3 * on;
+        back.position.set(0.3, -0.35, -2.1); back.scale.set(4.6, 5.6, 1); back.material.opacity = 0.3;
+        const k = min(slot.height / this.size, slot.width / this.wide);
+        notes(m, slot.width / k / 2 * 0.94, slot.height / k / 2 * 0.94); if (m < 0.02) lay(slot, k);
         return slot;
       } };
   };
@@ -469,11 +649,11 @@ function start() {
       } };
   };
 
-  // The symbol on its own: about pages, the contact section, and the footer.
-  kinds.mark = (els, dark) => {
-    const g = new Group(), s = symbol(dark ? metal(0x1a3f6b, { roughness: 0.14 }) : M.navy, dark ? metal(TEAL, { metalness: 0.5, roughness: 0.12, emissive: 0x0b8a92, emissiveIntensity: 0.55 }) : M.teal), floor = shade();
-    g.add(s); if (!dark) g.add(floor);
-    return { group: g, size: 3.9, wide: 5.1, els, night: dark,
+  // The symbol on its own: about, thank-you, and missing pages.
+  kinds.mark = (els) => {
+    const g = new Group(), s = symbol(), floor = shade();
+    g.add(s, floor);
+    return { group: g, size: 3.9, wide: 5.1, els,
       tick(dt, live) {
         const t = progress(live.rect, 1, 0);
         s.rotation.set(0.08 + py * 0.25 + (0.5 - t) * 0.5, -0.3 + px * 0.5 + (still ? 0 : 0.35 * sin(clock * 0.4)) + (t - 0.5) * 0.9, 0);
@@ -481,7 +661,6 @@ function start() {
         return live.rect;
       } };
   };
-  kinds.foot = (els) => kinds.mark(els, 1);
 
   /* ---------- Inner page heroes: one model per page ---------- */
 
@@ -503,7 +682,7 @@ function start() {
     kinds[kind] = (els) => {
       const g = new Group(), body = new Group(), floor = shade(); g.add(floor, body);
       const step = build(body, els[0]); let age = 0, t = null;
-      return { group: g, size, wide, els, night: 0,
+      return { group: g, size, wide, els,
         tick(dt, live) {
           age = still || this.fixed !== undefined ? 9 : age + dt;
           const goal = this.fixed ?? clamp((innerHeight * 0.04 - live.rect.top) / live.rect.height), a = ease(clamp(age / 1.7));
@@ -746,7 +925,7 @@ function start() {
         v.group.scale.setScalar(k); v.group.position.x = v.group.position.x * k + cx; v.group.position.y = v.group.position.y * k + cy;
         if (v.group.position.z) v.group.position.z = 0;
         views.forEach((o) => { o.group.visible = o === v; });
-        scene.environment = v.night ? night : day; key.intensity = v.night ? 0.7 : 1.5;
+        
         gl.clearDepth(); gl.render(scene, camera); drew = true;
         v.group.position.set(0, 0, 0);
       });
@@ -761,7 +940,7 @@ function start() {
     vw = vh = side; gl.setPixelRatio(1); gl.setSize(side, side, false); camera.aspect = 1; camera.updateProjectionMatrix(); unit = 2 * DIST * Math.tan(camera.fov * PI / 360) / side;
     v.els[0].closest(".is-pinned"); v.tick(1, { el: v.els[0], rect: r }); v.tick(1, { el: v.els[0], rect: r });
     const k = side * unit / max(v.size, v.wide) * fill; v.group.scale.setScalar(k); v.group.position.multiplyScalar(k);
-    views.forEach((o) => { o.group.visible = o === v; }); scene.environment = v.night ? night : day; key.intensity = v.night ? 0.7 : 1.5;
+    views.forEach((o) => { o.group.visible = o === v; });
     gl.clear(); gl.render(scene, camera); v.group.position.set(0, 0, 0);
     return canvas.toDataURL("image/png");
   };

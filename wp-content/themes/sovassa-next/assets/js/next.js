@@ -142,20 +142,13 @@
   window.addEventListener("resize", tone);
   tone();
 
-  // The studio behind the page: pearl while a light scene can be seen through, navy after the last one.
-  var studio = $$("[data-studio]").pop();
-  function night() { document.documentElement.classList.toggle("is-night", !!studio && studio.getBoundingClientRect().bottom < 0); }
-  window.addEventListener("scroll", night, { passive: true });
-  night();
+  // Header movement and the floating buttons start once the page has settled.
+  setTimeout(function () { document.documentElement.classList.add("is-awake"); }, 900);
 
-  // Header leaves on the way down and returns on the way up.
-  var lastY = window.scrollY;
-  window.addEventListener("scroll", function () {
-    var y = window.scrollY;
-    if (Math.abs(y - lastY) < 6) return;
-    document.body.classList.toggle("is-down", y > lastY && y > 300);
-    lastY = y;
-  }, { passive: true });
+  // A thin line under the header shows how far down the page the visitor is.
+  function read() { header.style.setProperty("--read", clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight), 0, 1).toFixed(4)); }
+  window.addEventListener("scroll", read, { passive: true });
+  read();
 
   // Keep the floating buttons away from the first screen and the form.
   if ("IntersectionObserver" in window) {
@@ -167,7 +160,7 @@
     $$(".nx-part--hero, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
   }
 
-  if (!canMove) return;
+  if (!canMove) { $$(".is-pinned, .is-ring, .is-live").forEach(function (el) { el.classList.remove("is-pinned", "is-ring", "is-live"); }); return; }
 
   /* ---------- Motion ---------- */
 
@@ -176,7 +169,8 @@
 
   if (window.Lenis) {
     lenis = new window.Lenis({
-      lerp: 0.12,
+      lerp: 0.085,
+      wheelMultiplier: 0.85,
       anchors: { offset: -90 },
       prevent: function (node) { return !!(node.closest && node.closest(".audit-modal, .booking-modal, .cmd-palette, .ai-copilot__drawer, .nx-nav")); }
     });
@@ -246,7 +240,7 @@
   });
   // Section headings rise line by line.
   if (window.SplitText) document.fonts.ready.then(function () {
-    $$(".nx-services h2, .nx-make h2, .nx-contact__copy h2, .nx-head h2, .nx-facing h2, .nx-end h2, .nx-group__word").forEach(function (h) {
+    $$(".nx-services h2, .nx-make h2, .nx-asks h2, .nx-contact__copy h2, .nx-head h2, .nx-facing h2, .nx-end h2, .nx-group__word").forEach(function (h) {
       window.SplitText.create(h, { type: "lines", mask: "lines", linesClass: "nx-line", autoSplit: true, onSplit: function (self) { return gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, scrollTrigger: { trigger: h, start: "top 88%", once: true } }); } });
     });
   });
@@ -270,7 +264,10 @@
       el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); });
     });
   });
-  $$(".nx-rows > li, .nx-faq details").forEach(function (el) {
+  $$(".nx-desk").forEach(function (el) {
+    gsap.from(el, { y: 120, rotateX: -16, scale: 0.94, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-contact", start: "top 96%", end: "top 42%", scrub: 0.5 } });
+  });
+  $$(".nx-rows > li, .nx-faq details, .nx-asks details").forEach(function (el) {
     gsap.from(el, { y: 46, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
   });
   $$("[data-line]").forEach(function (el) {
@@ -311,27 +308,26 @@
 
   // The opening and the work share one pinned screen. The 3D object (stage.js) reads the same scroll.
   $$("[data-show]").forEach(function (wrap) {
-    var parts = $$(".nx-part", wrap), dots = $$(".nx-dots li", wrap), on = -1, live = false;
-    var from = [-1, 0.19, 0.515, 0.765], rest = [0, 0.3, 0.63, 0.9];
+    var parts = $$(".nx-part", wrap), dots = $$(".nx-dots li", wrap), live = false;
+    // Where each part arrives and leaves, as shares of the scroll. The 3D object turns in the gaps.
+    var enter = [-1, 0.165, 0.525, 0.775], leave = [0.03, 0.455, 0.705, 2], rest = [0, 0.3, 0.62, 0.9], LONG = 0.055;
     function set(p) {
-      var n = 0;
-      from.forEach(function (v, i) { if (p >= v) n = i; });
-      // The headline leaves before the first piece of work arrives.
-      if (p > 0.04) wrap.classList.add("is-moved");
-      wrap.classList.toggle("is-turning", p > 0.075 && p < 0.19);
-      dots.forEach(function (d, i) { d.style.setProperty("--p", clamp((p - from[i + 1]) / ((from[i + 2] || 1) - from[i + 1]), 0, 1).toFixed(3)); });
-      if (n === on) return;
-      on = n;
-      parts.forEach(function (el, i) { el.classList.toggle("is-on", i === n); el.classList.toggle("is-past", i < n); });
+      parts.forEach(function (el, i) {
+        var a = i ? clamp((p - enter[i]) / LONG, 0, 1) : 1, b = clamp((p - leave[i]) / LONG, 0, 1);
+        el.style.setProperty("--in", a.toFixed(4)); el.style.setProperty("--out", b.toFixed(4));
+        el.classList.toggle("is-on", a > 0 && b < 1);
+        el.classList.toggle("is-leaving", b > 0);
+      });
+      dots.forEach(function (d, i) { d.style.setProperty("--p", clamp((p - enter[i + 1]) / ((enter[i + 2] || 1) - enter[i + 1]), 0, 1).toFixed(3)); });
     }
     function reveal(i) { scrollTo(wrap.getBoundingClientRect().top + window.scrollY + (wrap.offsetHeight - window.innerHeight) * rest[i]); }
     mm.add(wide, function () {
       var state = { p: 0 };
-      live = true; on = -1;
+      live = true;
       wrap.classList.add("is-pinned");
       set(0);
       gsap.to(state, { p: 1, ease: "none", onUpdate: function () { set(state.p); }, scrollTrigger: { trigger: wrap, start: "top top", end: "bottom bottom", scrub: 0.3 } });
-      return function () { live = false; wrap.classList.remove("is-pinned", "is-turning"); };
+      return function () { live = false; wrap.classList.remove("is-pinned"); };
     });
     wrap.addEventListener("click", function (e) { if (live && e.target.closest('a[href="#work"]')) { e.preventDefault(); e.stopPropagation(); reveal(1); } });
     // Keyboard: Tab moves on to the next part's link, so none is out of reach.
@@ -342,13 +338,9 @@
       if (next < 0 || next > 3 || (here === 0 && e.shiftKey)) return;
       e.preventDefault();
       reveal(next);
-      // Shown at once, because a part that is still fading in cannot take focus.
-      var part = links[next];
+      // Shown at once, because a hidden part cannot take focus.
       parts[next].classList.add("is-on");
-      while (part.parentNode !== parts[next] && !part.parentNode.matches(".nx-case3, .nx-hero")) part = part.parentNode;
-      part.style.transition = "none"; part.style.visibility = "visible";
       links[next].focus({ preventScroll: true });
-      setTimeout(function () { part.style.transition = part.style.visibility = ""; }, 1600);
     });
   });
   // Services: the row turns with the scroll. Buttons, Tab, and arrow keys move it too.
@@ -369,10 +361,10 @@
     mm.add(wide, function () {
       var state = { p: 0 };
       live = true;
-      ring.classList.add("is-ring");
+      ring.classList.add("is-ring", "is-set");
       move.hidden = false;
       set(0);
-      gsap.to(state, { p: last, ease: "none", onUpdate: function () { var n = Math.round(state.p), f = state.p - n; set(n + f * Math.abs(f) * 2); }, scrollTrigger: { trigger: ring, start: "top top", end: "bottom bottom", scrub: 0.5 } });
+      gsap.to(state, { p: last, ease: "none", onUpdate: function () { var n = Math.round(state.p), f = state.p - n; set(n + f * (0.5 + Math.abs(f))); }, scrollTrigger: { trigger: ring, start: "top top", end: "bottom bottom", scrub: 0.5 } });
       return function () { live = false; ring.classList.remove("is-ring"); move.hidden = true; items.forEach(function (el) { el.style.zIndex = ""; }); };
     });
     $$("[data-ring-go]", ring).forEach(function (b) { b.addEventListener("click", function () { go(now + Number(b.getAttribute("data-ring-go"))); }); });

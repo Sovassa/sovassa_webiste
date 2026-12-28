@@ -13,6 +13,7 @@ return array(
 		'start' => 'Start a project',
 		'work'  => 'See our work',
 		'stats' => array('products delivered', 2 => 'countries served'),
+		'taps'  => array('Book a clinic visit', 'Call a taxi', 'Send a shop order'),
 		'items' => array(
 			'taxi'   => array('title' => 'One tap moves the car, the driver, and the payment.', 'text' => 'A ride-hailing system with passenger and driver apps, live tracking, automatic dispatch, and payment at the end of the ride.', 'link' => 'See the taxi platform'),
 			'health' => array('title' => 'The doctor is ready. So is the calendar.', 'text' => 'Patients book, meet their doctor on encrypted video, and find their records in one place. Clinics run the day from one calendar.', 'link' => 'See the health platform'),

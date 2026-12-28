@@ -118,7 +118,7 @@ $market_photos = $home && !empty($home['industries']['images']) ? $home['industr
 		</nav>
 		<div class="nx-header__actions">
 			<button type="button" class="nx-search" id="cmd-k-trigger" aria-label="Open search and command palette" title="Press ⌘K to search"><?php sovassa_icon('search'); ?></button>
-			<a class="btn nx-btn nx-btn--teal nx-btn--sm" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
+			<a class="btn nx-btn nx-btn--teal nx-btn--sm nx-cta" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" title="Start a Project"><span class="nx-cta__text">Start a Project</span><?php sovassa_icon('arrow'); ?></a>
 			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
 				<span class="nx-bars" aria-hidden="true"><i></i><i></i></span>
 				<span class="menu-toggle__label">Menu</span>

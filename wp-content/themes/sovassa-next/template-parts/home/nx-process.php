@@ -9,7 +9,7 @@
 
 $copy = $args['copy'];
 ?>
-<section class="nx-make nx-tint s1 s2 s3" data-studio id="process" aria-labelledby="nx-process-title" data-world="0.24,0.5,0.76">
+<section class="nx-make nx-tint s1 s2 s3" data-studio id="process" aria-labelledby="nx-process-title" data-world="0.24,0.5,0.76"><?php sovassa_next_early('is-live'); ?>
 	<div class="nx-make__pin">
 		<div class="nx-wrap nx-make__words">
 			<h2 id="nx-process-title"><?php echo esc_html($copy['title']); ?></h2>

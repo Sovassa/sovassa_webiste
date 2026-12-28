@@ -14,7 +14,7 @@ $market = sovassa_page('industries');
 $photos = $args['page']['industries']['images'];
 ?>
 <section class="nx-services nx-light" id="services" aria-labelledby="nx-services-title">
-	<div class="nx-ring" data-ring><div class="nx-ring__pin">
+	<div class="nx-ring" data-ring><?php sovassa_next_early('is-ring'); ?><div class="nx-ring__pin">
 		<div class="nx-wrap nx-ring__head">
 			<h2 id="nx-services-title"><?php echo esc_html($copy['title']); ?></h2>
 			<div class="nx-ring__move" hidden><button type="button" data-ring-go="-1" aria-label="Previous service"><?php sovassa_icon('arrow'); ?></button><button type="button" data-ring-go="1" aria-label="Next service"><?php sovassa_icon('arrow'); ?></button></div>
