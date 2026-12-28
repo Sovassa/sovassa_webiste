@@ -1,0 +1,12 @@
+/* The studio: a fixed 3D canvas behind the page (assets/js/src/stage.js). Light scenes
+   are see-through, so the models stand behind the words; other sections cover it. */
+
+html { background: var(--pearl) radial-gradient(90vmax 70vmax at 68% 38%, #fbfcfd 0%, #eef2f5 42%, #dbe2e8 100%) no-repeat fixed; }
+.nx-stage { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 0.7s; }
+.has-stage .nx-stage { opacity: 1; }
+.nx main { position: relative; z-index: 1; }
+.nx-footer { position: relative; z-index: 1; }
+
+.nx-slot { position: relative; pointer-events: none; }
+.nx-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.5s; }
+.has-stage .nx-slot img { opacity: 0; }

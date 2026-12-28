@@ -33,6 +33,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/sovassa:/var/www/html/wp-content/themes/sovassa
+      - ./wp-content/themes/sovassa-next:/var/www/html/wp-content/themes/sovassa-next
     depends_on:
       db:
         condition: service_healthy
@@ -46,9 +47,11 @@ services:
       WORDPRESS_DB_PASSWORD: wordpress
       WORDPRESS_DB_NAME: wordpress
       WP_ADMIN_PASSWORD: sovassa-local
+      SOVASSA_THEME: ${SOVASSA_THEME:-sovassa}
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/sovassa:/var/www/html/wp-content/themes/sovassa
+      - ./wp-content/themes/sovassa-next:/var/www/html/wp-content/themes/sovassa-next
       - ./bin/wp-init.sh:/wp-init.sh:ro
     depends_on:
       wordpress:

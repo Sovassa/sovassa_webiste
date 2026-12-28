@@ -1,0 +1,510 @@
+/**
+ * Motion and interaction for every page. Everything is readable without this file:
+ * it only adds movement, and it stands down for prefers-reduced-motion.
+ */
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hover = window.matchMedia("(hover: hover)").matches;
+  var saveData = navigator.connection && navigator.connection.saveData;
+  var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  var canMove = !still && gsap && ScrollTrigger;
+  var lenis = null;
+
+  /* ---------- Works with or without motion ---------- */
+
+  // AI example: steps run in order, then wait for the visitor to approve.
+  $$("[data-flow]").forEach(function (list) {
+    var items = $$("li", list), ok = $("[data-approve]", list), ask = ok.textContent, status = list.parentNode.querySelector("[data-flow-status]");
+    var wait = still ? 0 : 1100, timer = 0, started = false;
+    function at(n) {
+      items.forEach(function (li, i) { li.classList.toggle("is-done", i < n); li.classList.toggle("is-now", i === n); });
+    }
+    function run() {
+      clearTimeout(timer);
+      ok.textContent = ask;
+      list.classList.add("is-run");
+      if (still) { at(2); return; }
+      at(0);
+      timer = setTimeout(function () { at(1); timer = setTimeout(function () { at(2); }, wait * 1.4); }, wait);
+    }
+    ok.addEventListener("click", function () {
+      if (!items[2].classList.contains("is-now")) { run(); return; }
+      ok.textContent = ok.getAttribute("data-done");
+      at(3);
+      status.textContent = $(".nx-flow__art", items[3]).textContent;
+      timer = setTimeout(function () { at(4); ok.textContent = "Run it again"; }, wait * 1.6);
+    });
+    list.classList.add("is-run");
+    at(-1);
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && !started) { started = true; run(); }
+      if (!en[0].isIntersecting && list.offsetParent === null) started = false;
+    }, { threshold: 0.35 }).observe(list);
+  });
+
+  // Filters come from the parent script; report their state and re-measure the page.
+  $$("[data-filter-group]").forEach(function (group) {
+    var buttons = $$("[data-filter]", group);
+    function sync() {
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.classList.contains("is-active") ? "true" : "false"); });
+      if (ScrollTrigger) ScrollTrigger.refresh();
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { setTimeout(sync, 0); }); });
+    sync();
+  });
+
+  // Article contents list, built from the headings.
+  $$("[data-toc]").forEach(function (nav) {
+    var heads = $$(".article__body h2");
+    if (heads.length < 2) return;
+    heads.forEach(function (h, i) {
+      if (!h.id) h.id = "part-" + (i + 1);
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      $("ul", nav).appendChild(li);
+    });
+    nav.hidden = false;
+  });
+
+  // Contents lists mark the part being read.
+  if ("IntersectionObserver" in window) $$("[data-spy], [data-article]").forEach(function (root) {
+    var links = $$('.nx-guide__nav a[href^="#"]', root);
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { if (a.getAttribute("href") === "#" + e.target.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      });
+    }, { rootMargin: "-18% 0px -70% 0px" });
+    links.forEach(function (a) { var el = document.getElementById(a.getAttribute("href").slice(1)); if (el) spy.observe(el); });
+  });
+
+  // Small 3D scenes (inc/bits.php). One that would touch words, pictures, or controls stays hidden.
+  var bits = $$("[data-bit]");
+  function clear() {
+    var solid = new Map(), main = $("main");
+    if (!main) return;
+    main.classList.add("is-measure");
+    function add(r, el) { if (r.width > 1 && r.height > 1) { var part = el.closest(".is-pinned .nx-part"); if (!solid.has(part)) solid.set(part, []); solid.get(part).push(r); } }
+    var walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), range = document.createRange(), node;
+    while ((node = walk.nextNode())) {
+      if (!node.data.trim() || node.parentElement.closest("script, style, .nx-tags, .screen-reader-text")) continue;
+      range.selectNodeContents(node);
+      Array.prototype.forEach.call(range.getClientRects(), function (r) { add(r, node.parentElement); });
+    }
+    $$("a, button, input, select, textarea, img, svg, video, figure, details, form, li, dl > div, .nx-cells > div, .nx-offer, .nx-card, .nx-wall, .nx-proof", main).forEach(function (el) {
+      if (el.closest(".nx-bits, .nx-slot, .nx-tags, .nx-dots") || (el.matches("li") && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)")) return;
+      add(el.getBoundingClientRect(), el);
+    });
+    bits.forEach(function (bit) {
+      var r = bit.getBoundingClientRect(), home = bit.closest("section").getBoundingClientRect(), gap = 6;
+      var part = bit.closest(".is-pinned .nx-part");
+      bit.classList.toggle("is-full", r.left < 0 || r.right > document.documentElement.clientWidth || r.bottom > home.bottom || (solid.get(part) || []).some(function (s) {
+        return s.left < r.right + gap && s.right > r.left - gap && s.top < r.bottom + gap && s.bottom > r.top - gap;
+      }));
+    });
+    main.classList.remove("is-measure");
+  }
+  if (bits.length) {
+    var again;
+    clear();
+    if (document.fonts) document.fonts.ready.then(clear);
+    window.addEventListener("load", function () { setTimeout(clear, 300); });
+    window.addEventListener("resize", function () { clearTimeout(again); again = setTimeout(clear, 200); });
+  }
+
+  // Small drawings wait until they are seen.
+  if (!still && "IntersectionObserver" in window) {
+    var seenOnce = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("is-waiting"); seenOnce.unobserve(e.target); } });
+    }, { threshold: 0.45 });
+    $$(".nx-tile--scene, .nx-brick .nx-scene").filter(function (el) { return !el.closest("[data-ring]"); }).forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
+  }
+
+  // Industries: a photo follows the pointer.
+  if (hover) $$("[data-peek]").forEach(function (root) {
+    var links = $$("a[data-photo]", root), box = document.createElement("div"), img = new Image();
+    box.className = "nx-peek";
+    box.setAttribute("aria-hidden", "true");
+    img.alt = "";
+    box.appendChild(img);
+    root.appendChild(box);
+    function move(e) {
+      box.style.transform = "translate(" + clamp(e.clientX + 24, 0, window.innerWidth - 270) + "px," + Math.max(90, e.clientY - 210) + "px)";
+    }
+    root.addEventListener("pointermove", move, { passive: true });
+    links.forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) { img.src = a.getAttribute("data-photo"); move(e); box.classList.add("is-on"); });
+      a.addEventListener("pointerleave", function () { box.classList.remove("is-on"); });
+    });
+  });
+
+  // Header: one highlight glides between the links, one sheet of glass sits behind both menus,
+  // and the picture follows the item being pointed at.
+  (function () {
+    var nav = $(".nx-nav"), glide = document.createElement("span"), sheet = document.createElement("span"), drops = $$(".nav-drop", nav);
+    if (!nav) return;
+    glide.className = "nx-glide"; sheet.className = "nx-sheet";
+    nav.appendChild(glide); nav.appendChild(sheet);
+    function to(el) { glide.style.width = el.offsetWidth + "px"; glide.style.transform = "translateX(" + (el.getBoundingClientRect().left - nav.getBoundingClientRect().left) + "px)"; glide.style.opacity = 1; }
+    $$(".nx-nav > a, .nav-drop > button").forEach(function (el) { el.addEventListener("pointerenter", function () { to(el); }); el.addEventListener("focus", function () { to(el); }); });
+    function rest() { var open = $(".nav-drop.is-open > button", nav); if (open) to(open); else glide.style.opacity = 0; }
+    nav.addEventListener("pointerleave", rest);
+    drops.forEach(function (d) {
+      new MutationObserver(function () { if (d.classList.contains("is-open")) sheet.style.height = $(".nav-panel", d).offsetHeight + "px"; rest(); }).observe(d, { attributes: true, attributeFilter: ["class"] });
+      var img = $(".nx-mega__view img", d);
+      $$("[data-view]", d).forEach(function (a) {
+        function look() { var url = a.getAttribute("data-view"); if (img.getAttribute("src") === url) return; var next = img.cloneNode(); next.removeAttribute("loading"); next.src = url; img.replaceWith(next); img = next; }
+        a.addEventListener("pointerenter", look); a.addEventListener("focus", look);
+      });
+    });
+  })();
+
+  // The header takes its colours from the section underneath it.
+  var header = $(".nx-header"), lights = $$(".nx-light:not(.nx-tone--night), .nx-tint, [data-studio]");
+  function tone() {
+    var y = header.offsetHeight / 2;
+    header.classList.toggle("on-light", lights.some(function (el) { var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
+  }
+  window.addEventListener("scroll", tone, { passive: true });
+  window.addEventListener("resize", tone);
+  tone();
+
+  // Header movement and the floating buttons start once the page has settled.
+  setTimeout(function () { document.documentElement.classList.add("is-awake"); }, 900);
+
+  // A thin line under the header shows how far down the page the visitor is.
+  function read() { header.style.setProperty("--read", clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight), 0, 1).toFixed(4)); }
+  window.addEventListener("scroll", read, { passive: true });
+  read();
+
+  // Keep the floating buttons away from the first screen and the form.
+  if ("IntersectionObserver" in window) {
+    var seen = new Map();
+    var quiet = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
+      var on = Array.from(seen.keys()).filter(function (el) { return seen.get(el); });
+      document.body.classList.toggle("is-calm", on.length > 0);
+      document.body.classList.toggle("is-form", on.some(function (el) { return !el.matches(".nx-part--hero, .nx-phero"); }));
+    });
+    $$(".nx-part--hero, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
+  }
+
+  if (!canMove) { $$(".is-pinned, .is-ring, .is-live").forEach(function (el) { el.classList.remove("is-pinned", "is-ring", "is-live"); }); return; }
+
+  /* ---------- Motion ---------- */
+
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.config({ nullTargetWarn: false });
+
+  if (window.Lenis) {
+    lenis = new window.Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 0.85,
+      anchors: { offset: -90 },
+      prevent: function (node) { return !!(node.closest && node.closest(".audit-modal, .booking-modal, .cmd-palette, .ai-copilot__drawer, .nx-nav")); }
+    });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+    // The parent's scripts lock the page with body classes while a menu or modal is open.
+    new MutationObserver(function () {
+      var locked = document.body.classList.contains("modal-open") || document.body.classList.contains("nav-open");
+      if (locked) lenis.stop(); else lenis.start();
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+  function scrollTo(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: "smooth" }); }
+
+  // Drawings lean a few degrees towards the pointer.
+  function lean(root) {
+    if (hover) root.addEventListener("pointermove", function (e) {
+      gsap.to(root, { "--rx": (e.clientX / window.innerWidth - 0.5) * 8 + "deg", "--ry": (0.5 - e.clientY / window.innerHeight) * 6 + "deg", duration: 1.2, ease: "power3.out", overwrite: "auto" });
+    }, { passive: true });
+  }
+
+  // Hero entrance, then depth on scroll and pointer.
+  var title = $("[data-split]");
+  if (title && window.SplitText) {
+    document.fonts.ready.then(function () {
+      window.SplitText.create(title, {
+        type: "lines", mask: "lines", linesClass: "nx-line", autoSplit: true,
+        onSplit: function (self) {
+          title.classList.add("is-split");
+          return gsap.from(self.lines, { yPercent: 110, duration: 1.2, ease: "power4.out", stagger: 0.08 });
+        }
+      });
+    });
+  } else if (title) {
+    title.classList.add("is-split");
+  }
+  gsap.from("[data-in]", { opacity: 0, y: 24, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.45 });
+  // Small scenes: each plays its story once when it appears, and again when the pointer comes near.
+  (function () {
+    if (!bits.length || !("IntersectionObserver" in window)) return;
+    var near = new Set(), LAST = 39, waiting = false, mouse;
+    var all = bits.map(function (el) {
+      var sheet = $("img", el), me = { el: el, view: 0, busy: false }, last = LAST;
+      function draw() { var v = Math.round(me.view); if (v !== last) { last = v; sheet.style.transform = "translate(" + (-12.5 * (v % 8)) + "%," + (-20 * Math.floor(v / 8)) + "%)"; } }
+      me.turn = function (delay) {
+        if (me.busy) return;
+        me.busy = true;
+        gsap.fromTo(me, { view: 0 }, { view: LAST, duration: 2.3, delay: delay || 0, ease: "none", onUpdate: draw, onComplete: function () { me.busy = false; } });
+      };
+      me.enter = function () {
+        if (el.classList.contains("is-in")) return;
+        function go() { if (el.classList.contains("is-in")) return; el.classList.add("is-in"); me.turn(0.15 + 0.14 * getComputedStyle(el).getPropertyValue("--i")); }
+        // The story waits for its picture.
+        if (sheet.complete) go(); else { sheet.addEventListener("load", go, { once: true }); sheet.loading = "eager"; }
+      };
+      draw();
+      // Depth: a piece moves a little less than the page. Pinned scenes have their own movement.
+      if (!el.closest(".nx-show, .nx-ring, .nx-make, .nx-phero")) gsap.fromTo($("i > i > i", el), { y: 26 }, { y: -26, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+      return me;
+    });
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var me = all[bits.indexOf(e.target)], part = me.el.closest(".is-pinned .nx-part");
+        e.target.classList.toggle("is-near", e.isIntersecting);
+        near[e.isIntersecting ? "add" : "delete"](me);
+        // In the pinned opening, a piece waits for its own part. The first one waits for the city.
+        if (e.isIntersecting && (!part || part.classList.contains("is-on"))) setTimeout(me.enter, me.el.closest(".nx-part--hero") ? 1900 : me.el.closest(".nx-phero") ? 900 : 0);
+      });
+    }, { threshold: 0.4 });
+    bits.forEach(function (el) { watch.observe(el); });
+    $$(".nx-part").forEach(function (part) {
+      part.addEventListener("nx:on", function () { all.forEach(function (me) { if (part.contains(me.el)) me.enter(); }); });
+    });
+    if (hover) window.addEventListener("pointermove", function (e) {
+      mouse = e;
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(function () {
+        waiting = false;
+        near.forEach(function (me) {
+          if (me.busy || !me.el.classList.contains("is-in")) return;
+          var r = me.el.getBoundingClientRect(), reach = r.width * 0.75;
+          if (Math.abs(mouse.clientX - r.left - r.width / 2) < reach && Math.abs(mouse.clientY - r.top - r.height / 2) < reach) me.turn();
+        });
+      });
+    }, { passive: true });
+  })();
+  $$("[data-shutter]").forEach(function (el, i) {
+    gsap.from(el, { clipPath: "inset(100% 0% 0% 0% round 22px)", duration: 1.3, delay: i * 0.12, ease: "power4.out", clearProps: "clipPath", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
+  });
+
+  // Main buttons lean towards the pointer.
+  if (hover) $$("[data-pull]").forEach(function (el) {
+    var x = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3" }), y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3" });
+    el.style.transitionProperty = "color";
+    el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.35); });
+    el.addEventListener("pointerleave", function () { x(0); y(0); });
+  });
+
+  // Statement lights up word by word.
+  var words = $("[data-words]");
+  if (words && window.SplitText) {
+    document.fonts.ready.then(function () {
+      window.SplitText.create(words, {
+        type: "words", autoSplit: true,
+        onSplit: function (self) {
+          return gsap.fromTo(self.words, { opacity: 0.16 }, { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: words, start: "top 78%", end: "bottom 48%", scrub: 0.4 } });
+        }
+      });
+    });
+  }
+
+  // The founders stand at different depths and come together as the statement lights up.
+  $$("[data-people] .nx-founder__photo").forEach(function (el, i) {
+    gsap.fromTo(el, { rotateY: i ? -32 : 26, z: i ? -420 : 160, xPercent: i ? 26 : -14 }, { rotateY: 0, z: 0, xPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 } });
+    gsap.fromTo($("img", el), { yPercent: -9 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top bottom", end: "bottom top", scrub: true } });
+  });
+  // Section headings rise line by line.
+  if (window.SplitText) document.fonts.ready.then(function () {
+    $$(".nx-services h2, .nx-make h2, .nx-asks h2, .nx-contact__copy h2, .nx-head h2, .nx-facing h2, .nx-end h2, .nx-group__word").forEach(function (h) {
+      window.SplitText.create(h, { type: "lines", mask: "lines", linesClass: "nx-line", autoSplit: true, onSplit: function (self) { return gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, scrollTrigger: { trigger: h, start: "top 88%", once: true } }); } });
+    });
+  });
+  $$(".nx-footer__tagline span").forEach(function (el, i) {
+    gsap.from(el, { yPercent: 70, rotateX: -60, opacity: 0, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-footer", start: "top " + (92 - i * 9) + "%", end: "top " + (62 - i * 9) + "%", scrub: 0.5 } });
+  });
+  // Inner pages: hero cards are dealt in and lean with the pointer, step lines fill, articles show reading progress.
+  $$("[data-lean]").forEach(function (root) {
+    $$(".nx-fan > *", root).forEach(function (el, i) {
+      gsap.from(el, { y: 160, opacity: 0, duration: 1.3, delay: 0.15 + i * 0.12, ease: "power4.out", clearProps: "opacity,transform" });
+    });
+    lean(root);
+  });
+  // Cards swing up from the floor as they arrive, and catch the light where the pointer is.
+  $$(".nx-cells, .nx-offers, .nx-markets, .nx-answers, .nx-trio, .nx-patterns, .nx-models__grid, .nx-aims, .nx-tier ul, .nx-minis, .nx-posts").forEach(function (grid) {
+    grid.style.perspective = "1600px"; grid.style.position = "relative";
+    [].slice.call(grid.children).forEach(function (el) {
+      gsap.from(el, { y: 90, rotateX: -26, z: -160, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: grid, start: function () { return "top+=" + el.offsetTop + " 104%"; }, end: function () { return "top+=" + el.offsetTop + " 74%"; }, scrub: 0.5 } });
+      if (!hover) return;
+      el.classList.add("nx-shine");
+      el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); });
+    });
+  });
+  $$(".nx-desk").forEach(function (el) {
+    gsap.from(el, { y: 120, rotateX: -16, scale: 0.94, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-contact", start: "top 96%", end: "top 42%", scrub: 0.5 } });
+  });
+  $$(".nx-rows > li, .nx-faq details, .nx-asks details").forEach(function (el) {
+    gsap.from(el, { y: 46, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
+  });
+  $$("[data-line]").forEach(function (el) {
+    gsap.fromTo(el, { "--p": 0 }, { "--p": 1, ease: "none", scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 55%", scrub: 0.4 } });
+  });
+  $$("[data-article]").forEach(function (el) {
+    gsap.fromTo(el, { "--read": 0 }, { "--read": 1, ease: "none", scrollTrigger: { trigger: $(".article__body", el), start: "top 60%", end: "bottom bottom", scrub: true } });
+  });
+
+  // Living products. Scrolling moves each story on: s1, s2, and s3 switch as thresholds pass,
+  // --t is the story's progress, and cars follow their route.
+  function world(root) {
+    var at = root.getAttribute("data-world").split(",").map(Number), first = root.classList.contains("nx-world--first");
+    var routes = $$("[data-route]", root).map(function (svg) { var path = $(".w-route", svg); return { path: path, car: $(".w-car", svg), length: path.getTotalLength() }; });
+    var me = { root: root, first: first, p: 0, intro: first ? 0 : 1 };
+    me.apply = function () {
+      at.forEach(function (t, i) { root.classList.toggle("s" + (i + 1), me.p >= t); });
+      root.style.setProperty("--t", me.p.toFixed(4));
+      if (!routes.length) return;
+      var drive = clamp(0.3 * me.intro + me.p / at[2] * 0.7, 0, 1);
+      root.style.setProperty("--drive", drive.toFixed(4));
+      routes.forEach(function (r) {
+        var a = r.path.getPointAtLength(r.length * Math.max(0, drive - 0.012)), b = r.path.getPointAtLength(r.length * drive), c = r.path.getPointAtLength(r.length * Math.min(1, drive + 0.012));
+        r.car.style.transform = "translate(" + b.x + "px," + b.y + "px) rotate(" + Math.atan2(c.y - a.y, c.x - a.x) * 180 / Math.PI + "deg)";
+      });
+    };
+    me.play = function (trigger) {
+      me.apply();
+      gsap.fromTo(me, { p: 0 }, { p: 1, ease: "none", onUpdate: me.apply, scrollTrigger: Object.assign({ scrub: 0.5 }, trigger) });
+    };
+    if (first) gsap.fromTo(me, { intro: 0 }, { intro: 1, duration: 2.2, delay: 0.5, ease: "power2.inOut", onUpdate: me.apply });
+    new IntersectionObserver(function (en) { root.classList.toggle("is-playing", en[0].isIntersecting); }).observe(root);
+    lean(root);
+    setTimeout(function () { root.classList.add("is-set"); }, 120);
+    return me;
+  }
+  var mm = gsap.matchMedia(), wide = "(min-width: 1001px) and (min-height: 560px)", small = "(max-width: 1000px), (max-height: 559px)";
+
+  // The opening and the work share one pinned screen. The 3D object (stage.js) reads the same scroll.
+  $$("[data-show]").forEach(function (wrap) {
+    var parts = $$(".nx-part", wrap), dots = $$(".nx-dots li", wrap), live = false;
+    // Where each part arrives and leaves, as shares of the scroll. The 3D object turns in the gaps.
+    var enter = [-1, 0.165, 0.525, 0.775], leave = [0.03, 0.455, 0.705, 2], rest = [0, 0.3, 0.62, 0.9], LONG = 0.055;
+    function set(p) {
+      parts.forEach(function (el, i) {
+        var a = i ? clamp((p - enter[i]) / LONG, 0, 1) : 1, b = clamp((p - leave[i]) / LONG, 0, 1);
+        el.style.setProperty("--in", a.toFixed(4)); el.style.setProperty("--out", b.toFixed(4));
+        var on = a > 0 && b < 1;
+        if (i && on && !el.classList.contains("is-on")) el.dispatchEvent(new Event("nx:on"));
+        el.classList.toggle("is-on", on);
+        el.classList.toggle("is-leaving", b > 0);
+      });
+      dots.forEach(function (d, i) { d.style.setProperty("--p", clamp((p - enter[i + 1]) / ((enter[i + 2] || 1) - enter[i + 1]), 0, 1).toFixed(3)); });
+    }
+    function reveal(i) { scrollTo(wrap.getBoundingClientRect().top + window.scrollY + (wrap.offsetHeight - window.innerHeight) * rest[i]); }
+    mm.add(wide, function () {
+      var state = { p: 0 };
+      live = true;
+      wrap.classList.add("is-pinned");
+      set(0);
+      gsap.to(state, { p: 1, ease: "none", onUpdate: function () { set(state.p); }, scrollTrigger: { trigger: wrap, start: "top top", end: "bottom bottom", scrub: 0.3 } });
+      return function () { live = false; wrap.classList.remove("is-pinned"); };
+    });
+    wrap.addEventListener("click", function (e) { if (live && e.target.closest('a[href="#work"]')) { e.preventDefault(); e.stopPropagation(); reveal(1); } });
+    // Keyboard: Tab moves on to the next part's link, so none is out of reach.
+    wrap.addEventListener("keydown", function (e) {
+      if (!live || e.key !== "Tab") return;
+      var links = parts.map(function (p, i) { return i ? $(".nx-btn", p) : $$("a", p).pop(); }), here = links.indexOf(document.activeElement);
+      var next = here < 0 ? -1 : here + (e.shiftKey ? -1 : 1);
+      if (next < 0 || next > 3 || (here === 0 && e.shiftKey)) return;
+      e.preventDefault();
+      reveal(next);
+      // Shown at once, because a hidden part cannot take focus.
+      parts[next].classList.add("is-on");
+      links[next].focus({ preventScroll: true });
+    });
+  });
+  // Services: the row turns with the scroll. Buttons, Tab, and arrow keys move it too.
+  $$("[data-ring]").forEach(function (ring) {
+    var items = $$(".nx-brick", ring), move = $(".nx-ring__move", ring), last = items.length - 1, live = false, now = 0;
+    function set(pos) {
+      now = Math.round(pos);
+      items.forEach(function (el, i) {
+        var d = i - pos;
+        el.style.setProperty("--d", clamp(d, -2.5, 2.5).toFixed(4));
+        el.classList.toggle("is-near", Math.abs(d) < 1.9);
+        el.style.zIndex = 20 - Math.round(Math.abs(d) * 4);
+        var scene = $(".nx-scene", el);
+        if (scene) scene.classList.toggle("is-waiting", Math.abs(d) > 0.62);
+      });
+    }
+    function go(i) { i = clamp(i, 0, last); scrollTo(ring.getBoundingClientRect().top + window.scrollY + (ring.offsetHeight - window.innerHeight) * i / last); }
+    mm.add(wide, function () {
+      var state = { p: 0 };
+      live = true;
+      ring.classList.add("is-ring", "is-set");
+      move.hidden = false;
+      set(0);
+      gsap.to(state, { p: last, ease: "none", onUpdate: function () { var n = Math.round(state.p), f = state.p - n; set(n + f * (0.5 + Math.abs(f))); }, scrollTrigger: { trigger: ring, start: "top top", end: "bottom bottom", scrub: 0.5 } });
+      return function () { live = false; ring.classList.remove("is-ring"); move.hidden = true; items.forEach(function (el) { el.style.zIndex = ""; }); };
+    });
+    $$("[data-ring-go]", ring).forEach(function (b) { b.addEventListener("click", function () { go(now + Number(b.getAttribute("data-ring-go"))); }); });
+    ring.addEventListener("focusin", function (e) {
+      var i = items.findIndex(function (el) { return el.contains(e.target); });
+      // After the browser has made its own jump to the link.
+      if (live && i > -1 && e.target.matches(":focus-visible")) setTimeout(function () { go(i); }, 60);
+    });
+    ring.addEventListener("keydown", function (e) {
+      if (!live) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(now + (e.key === "ArrowRight" ? 1 : -1)); return; }
+      var here = items.findIndex(function (el) { return el.contains(document.activeElement); });
+      if (e.key !== "Tab" || here < 0) return;
+      var stops = $$("a, button", items[here]), at = stops.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+      if (stops[at]) return;
+      var next = items[here + (e.shiftKey ? -1 : 1)];
+      if (!next) return;
+      e.preventDefault();
+      next.classList.add("is-near");
+      stops = $$("a, button", next);
+      stops[e.shiftKey ? stops.length - 1 : 0].focus({ preventScroll: true });
+      go(items.indexOf(next));
+    });
+  });
+  $$(".nx-make[data-world]").forEach(function (root) {
+    var w = world(root);
+    mm.add(wide, function () {
+      root.classList.add("is-live");
+      w.play({ trigger: root, start: "top top", end: "bottom bottom" });
+      return function () { root.classList.remove("is-live"); };
+    });
+    mm.add(small, function () { w.play({ trigger: $(".nx-slot", root), start: "top 82%", end: "bottom 62%" }); });
+  });
+  // Work stories play as they cross the screen.
+  $$(".nx-story[data-world]").forEach(function (root) {
+    var w = world(root);
+    mm.add(wide, function () { w.play({ trigger: root, start: "top 62%", end: "bottom 98%" }); });
+    mm.add(small, function () { w.play({ trigger: $(".w-stage", root), start: "top 82%", end: "bottom 62%" }); });
+  });
+  $$(".nx-wall:not(.nx-ring__row)").forEach(function (wall) {
+    $$(".nx-brick", wall).forEach(function (el) {
+      gsap.from(el, { y: 90, scale: 0.94, ease: "none", scrollTrigger: { trigger: el, start: "top 105%", end: "top 72%", scrub: 0.4 } });
+    });
+  });
+
+  // The 3D stage arrives after the words, and only where it can run well.
+  function stage() {
+    var c = window.SovassaStage;
+    if (!c || saveData || !$("[data-stage]")) return;
+    var s = document.createElement("script");
+    s.src = c.src; s.async = true;
+    document.head.appendChild(s);
+  }
+  window.addEventListener("load", function () { ScrollTrigger.refresh(); setTimeout(stage, 60); });
+})();

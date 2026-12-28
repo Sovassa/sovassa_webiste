@@ -267,7 +267,7 @@ return array(
 		'meta_title'       => 'About Our Web and Marketing Team | Sovassa Technologies',
 		'meta_description' => 'Sovassa Technologies is a digital product and marketing company for clients worldwide. One team builds products and markets them under one Build, Market, Grow model.',
 		'story'            => array(
-			'Sovassa is a new company, and we would rather say that plainly than invent a long history. The problem we are organised around is familiar: a business hires one team to build and another to promote, then spends the year translating between them.',
+			'The problem we are organised around is familiar: a business hires one team to build and another to promote, then spends the year translating between them.',
 			'We work with businesses around the world, and most of the work is delivered remotely across time zones. The practical difference is that the people who plan search, content, and campaigns can also build the site or product those campaigns depend on.',
 			'We bring those conversations into the same room. Strategy, design, engineering, and marketing share the offer, the audience, and the result the work is supposed to change.',
 		),
@@ -306,7 +306,7 @@ return array(
 		'values'           => array(
 			array('title' => 'Clarity before decoration', 'text' => 'A page, a screen, or a campaign earns its place when a person can tell what to do next.'),
 			array('title' => 'Honest scope', 'text' => 'We name what is included, what is not, and what we still need to learn.'),
-			array('title' => 'Proof over performance', 'text' => 'We do not publish numbers we cannot stand behind. Real results will be added when they are real.'),
+			array('title' => 'Proof over performance', 'text' => 'We only publish numbers we can stand behind.'),
 			array('title' => 'Systems people can keep', 'text' => 'The work should survive the project. Editing, reporting, and handover are part of the delivery.'),
 		),
 		'with_clients'     => array(
