@@ -19,6 +19,7 @@ $images   = get_template_directory_uri() . '/assets/images/founders/';
 			<p><?php echo esc_html($copy['text']); ?></p>
 			<a class="btn nx-btn" href="<?php echo esc_url(home_url('/about/')); ?>"><?php echo esc_html($copy['cta']); ?></a>
 		</div>
+		<div class="nx-people__pair">
 		<?php foreach ($founders as $i => $founder) : ?>
 			<figure class="nx-founder">
 				<div class="nx-founder__photo"><img src="<?php echo esc_url($images . $founder['image'] . '.webp'); ?>" alt="<?php echo esc_attr($founder['name']); ?>" width="682" height="1024" loading="lazy"></div>
@@ -26,5 +27,6 @@ $images   = get_template_directory_uri() . '/assets/images/founders/';
 				<?php if (isset($copy['quotes'][$i])) : ?><blockquote><?php echo esc_html($copy['quotes'][$i]); ?></blockquote><?php endif; ?>
 			</figure>
 		<?php endforeach; ?>
+		</div>
 	</div>
 </section>

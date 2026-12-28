@@ -10,22 +10,22 @@
 $page = $args['page'];
 $main  = is_home() && !is_front_page();
 $posts = $main ? $GLOBALS['wp_query']->posts : sovassa_insights_query(40)->posts;
-sovassa_next_hero($page);
+sovassa_next_hero($page, array('stage' => 'pages'));
 ?>
 <section class="nx-band nx-light nx-insights" aria-label="Articles">
 	<div class="nx-wrap">
 		<?php sovassa_next_topics($page['categories']); ?>
 		<?php if ($posts) : ?>
 			<?php sovassa_next_posts(array_slice($posts, 0, 3)); ?>
-			<?php sovassa_next_posts(array_slice($posts, 3), 'nx-posts--even'); ?>
+			<?php sovassa_next_posts(array_slice($posts, 3), 'nx-posts--even nx-posts--four'); ?>
 			<?php if ($main) { the_posts_pagination(array('class' => 'nx-pages')); } ?>
 		<?php else : ?><p>The first articles are on their way.</p><?php endif; ?>
 	</div>
 </section>
-<section class="nx-band nx-ask" id="subscribe" aria-labelledby="nx-subscribe">
+<section class="nx-band nx-light nx-tone nx-tone--night nx-ask" id="subscribe" aria-labelledby="nx-subscribe">
 	<div class="nx-wrap nx-split">
 		<?php sovassa_next_head('Occasional notes, not a drip campaign.', 'Leave an email if you want the next insight. We store it only for that purpose.', 'nx-subscribe'); ?>
-		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('newsletter'); ?>
 			<label><span>Email</span><input type="email" name="email" required autocomplete="email"></label>

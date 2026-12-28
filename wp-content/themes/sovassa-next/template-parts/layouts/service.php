@@ -9,18 +9,7 @@
 
 $page = $args['page'];
 $slug   = get_queried_object() instanceof WP_Post ? get_queried_object()->post_name : '';
-$scenes = array(
-	'web-development'        => 'web',
-	'mobile-app-development' => 'app',
-	'ai-automation'          => 'ai',
-	'ui-ux-design'           => 'ux',
-	'seo'                    => 'seo',
-	'digital-marketing'      => 'digital',
-	'social-media-marketing' => 'social',
-	'google-ads'             => 'ads',
-	'content-marketing'      => 'content',
-);
-sovassa_next_hero($page, isset($scenes[$slug]) ? array('scene' => $scenes[$slug]) : array('photo' => 'hero'));
+sovassa_next_hero($page, array('stage' => sovassa_next_model($slug)));
 $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 ?>
 <?php if (!empty($page['detail'])) : ?>
@@ -34,7 +23,7 @@ $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 	</div>
 </section>
 <?php endif; ?>
-<section class="nx-band" aria-labelledby="nx-problem">
+<section class="nx-band nx-light nx-tone nx-tone--pearl" aria-labelledby="nx-problem">
 	<div class="nx-wrap nx-problem">
 		<img src="<?php echo esc_url(sovassa_home_image(sovassa_next_photo($slug))); ?>" alt="" width="960" height="718" loading="lazy" data-shutter>
 		<div>
@@ -62,7 +51,7 @@ $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 	</div>
 </section>
 <?php endif; ?>
-<section class="nx-band" aria-labelledby="nx-caps">
+<section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-caps">
 	<div class="nx-wrap nx-caps">
 		<div>
 			<?php sovassa_next_head('Included in a typical engagement.', '', 'nx-caps'); ?>

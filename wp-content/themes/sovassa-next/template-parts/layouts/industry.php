@@ -10,7 +10,7 @@
 $page = $args['page'];
 $post = get_queried_object();
 $slug = $post instanceof WP_Post ? get_page_uri($post) : '';
-sovassa_next_hero($page, array('photo' => sovassa_next_photo($slug)));
+sovassa_next_hero($page, array('stage' => 'trade', 'photos' => array(sovassa_next_photo($slug)), 'labels' => array($page['nav_label']), 'notes' => array_column($page['points'], 'title')));
 
 $case = null;
 if (!empty($page['featured_case_id'])) {
@@ -30,16 +30,11 @@ $lead = empty($page['bridge']) || empty($page['services'][0]) ? null : sovassa_p
 	</div>
 </section>
 <?php if ($case) : ?>
-<section class="nx-band nx-flag" aria-labelledby="nx-flag">
-	<div class="nx-wrap">
-		<?php sovassa_next_head('Engineered platform showcase for this industry.', 'A real-world breakdown of architectural challenges, technical solutions, and verified impact metrics.', 'nx-flag'); ?>
-		<?php sovassa_next_case($case, true); ?>
-	</div>
-</section>
+<?php sovassa_next_case($case, true); ?>
 <?php endif; ?>
-<section class="nx-band<?php echo $case ? ' nx-light' : ''; ?>" aria-labelledby="nx-practice">
+<section class="nx-band nx-light" aria-labelledby="nx-practice">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('What a useful engagement includes.', 'Named client results are not shown here. These are the pieces of work, not a case study.', 'nx-practice'); ?>
+		<?php sovassa_next_head('What a useful engagement includes.', 'The pieces of work we would plan with you.', 'nx-practice'); ?>
 		<?php sovassa_next_cells($page['points']); ?>
 		<?php if ($lead) : ?><p class="nx-bridge"><?php echo esc_html($page['bridge']); ?> <a href="<?php echo esc_url(sovassa_url($page['services'][0])); ?>"><?php echo esc_html($lead['nav_label']); ?></a>.</p><?php endif; ?>
 	</div>

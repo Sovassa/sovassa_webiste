@@ -8,7 +8,7 @@
  */
 
 $page = $args['page'];
-sovassa_next_hero($page, array('film' => 'industries'));
+sovassa_next_hero($page, array('stage' => 'trade', 'photos' => array('ind-shop', 'ind-health', 'ind-home', 'ind-edu', 'ind-fin'), 'labels' => array('Ecommerce', 'Healthcare', 'Real estate', 'Education', 'Fintech')));
 ?>
 <section class="nx-band nx-light" aria-labelledby="nx-markets">
 	<div class="nx-wrap">
@@ -26,13 +26,12 @@ sovassa_next_hero($page, array('film' => 'industries'));
 		</ul>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-vertical">
-	<div class="nx-wrap nx-split">
+<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-vertical">
+	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Engineered platform architectures across active markets.', 'Explore our flagship implementations in Telehealth & Patient Booking, High-Concurrency Ride-Hailing, and Multi-Vendor eCommerce Marketplaces.', 'nx-vertical'); ?>
-			<div class="nx-actions"><a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/work/')); ?>">Explore flagship case studies</a><a class="btn nx-btn nx-btn--glass" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Estimate your project</a></div>
+			<div class="nx-actions"><a class="btn nx-btn" href="<?php echo esc_url(home_url('/work/')); ?>">Explore flagship case studies</a><a class="btn nx-btn nx-btn--white" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Estimate your project</a></div>
 		</div>
-		<?php sovassa_next_still('industries', 'A product interface surrounded by market clusters for commerce, care, learning, and finance.'); ?>
 	</div>
 </section>
 <?php

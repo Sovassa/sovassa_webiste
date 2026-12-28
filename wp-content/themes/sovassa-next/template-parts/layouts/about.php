@@ -10,13 +10,12 @@
 $page = $args['page'];
 $home   = sovassa_page('home');
 $images = get_template_directory_uri() . '/assets/images/founders/';
-sovassa_next_hero($page, array('film' => 'about'));
+sovassa_next_hero($page, array('stage' => 'mark'));
 ?>
 <section class="nx-band nx-light" aria-labelledby="nx-story">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
 			<?php sovassa_next_head('Built for a familiar gap.', '', 'nx-story'); ?>
-			<?php sovassa_next_still('about', 'A product interface connecting into a marketing and growth path.'); ?>
 		</div>
 		<div class="nx-prose nx-prose--big"><?php foreach ($page['story'] as $paragraph) : ?><p><?php echo esc_html($paragraph); ?></p><?php endforeach; ?></div>
 	</div>
@@ -25,7 +24,7 @@ sovassa_next_hero($page, array('film' => 'about'));
 		<div><h3>Mission</h3><p><?php echo esc_html($page['mission']); ?></p></div>
 	</div>
 </section>
-<section class="nx-band" id="founders" aria-labelledby="nx-founders">
+<section class="nx-band nx-light nx-tone nx-tone--mist" id="founders" aria-labelledby="nx-founders">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('The brains behind Sovassa Technologies', 'Founded by Simran Kaur and Sukhwinder Kaur with a singular thesis: uniting product architecture, design clarity, and commercial market growth under one disciplined roof.', 'nx-founders'); ?>
 		<?php foreach ($page['founders'] as $founder) : ?>
@@ -37,7 +36,7 @@ sovassa_next_hero($page, array('film' => 'about'));
 					<p class="nx-person__role"><?php echo esc_html($founder['role']); ?></p>
 					<p><?php echo esc_html($founder['bio']); ?></p>
 					<ul class="nx-tags"><?php foreach ($founder['pillars'] as $pillar) : ?><li><?php echo esc_html($pillar); ?></li><?php endforeach; ?></ul>
-					<div class="nx-actions"><button type="button" class="nx-btn nx-btn--glass" data-open-modal="booking">Book a 15-minute call</button><a class="nx-link" href="<?php echo esc_url(home_url('/contact/#enquiry')); ?>">Send a message</a></div>
+					<div class="nx-actions"><button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Book a 15-minute call</button><a class="nx-link" href="<?php echo esc_url(home_url('/contact/#enquiry')); ?>">Send a message</a></div>
 				</div>
 			</article>
 		<?php endforeach; ?>
@@ -55,7 +54,7 @@ sovassa_next_hero($page, array('film' => 'about'));
 		<?php sovassa_next_rows($home['guarantees']['items']); ?>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-idea">
+<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-idea">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('The idea we repeat, because the work depends on it.', 'Build is the product. Market is how the right people find it. Grow is the operating rhythm after launch.', 'nx-idea'); ?>
 		<div class="nx-trio">
@@ -71,22 +70,13 @@ sovassa_next_hero($page, array('film' => 'about'));
 		<?php sovassa_next_cells($page['values']); ?>
 	</div>
 </section>
-<section class="nx-band nx-light" aria-labelledby="nx-month">
+<section class="nx-band nx-light nx-tone nx-tone--pearl" aria-labelledby="nx-month">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
 			<?php sovassa_next_head('What a client should feel in the first month.', '', 'nx-month'); ?>
 			<img class="nx-still" src="<?php echo esc_url(sovassa_home_image('discover')); ?>" alt="" width="960" height="718" loading="lazy" data-shutter>
 		</div>
 		<?php sovassa_next_rows($page['with_clients']); ?>
-	</div>
-</section>
-<section class="nx-band" aria-labelledby="nx-roof">
-	<div class="nx-wrap nx-pair">
-		<div class="nx-pair__side">
-			<?php sovassa_next_head('Multidisciplinary execution under one roof.', 'Working under our founders’ direct oversight, every engagement brings together specialized engineers, strategists, and designers.', 'nx-roof'); ?>
-			<img class="nx-still" src="<?php echo esc_url(sovassa_home_image('team')); ?>" alt="" width="960" height="718" loading="lazy" data-shutter>
-		</div>
-		<?php sovassa_next_rows($page['capabilities']); ?>
 	</div>
 </section>
 <section class="nx-band nx-light" aria-labelledby="nx-reasons">
@@ -96,6 +86,6 @@ sovassa_next_hero($page, array('film' => 'about'));
 	</div>
 </section>
 <?php
-sovassa_next_work('The shape of the work, until named proof exists.', 'These cards are not client results. Named case studies will replace them when a client is comfortable sharing the work.');
+sovassa_next_work('The work speaks first.', 'Three products we built, and what changed after launch.');
 sovassa_next_faq($page['faq']);
 sovassa_next_end();

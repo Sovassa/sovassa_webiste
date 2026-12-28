@@ -1,31 +1,27 @@
 <?php
 /**
- * Process: loose parts assemble into a finished product as the visitor scrolls.
+ * Process: a 3D phone is put together, one stage per step, as the visitor scrolls.
  *
  * @package SovassaNext
  *
  * @var array<string, mixed> $args
  */
 
-$copy   = $args['copy'];
-$frames = get_stylesheet_directory_uri() . '/assets/images/build/';
+$copy = $args['copy'];
 ?>
-<section class="nx-process" id="process" aria-labelledby="nx-process-title" data-process>
-	<div class="nx-process__pin">
-		<div class="nx-process__film" aria-hidden="true">
-			<img src="<?php echo esc_url($frames . '63.webp'); ?>" alt="" width="1280" height="720" loading="lazy">
-			<canvas data-frames="<?php echo esc_url($frames); ?>" data-count="64" width="1280" height="720"></canvas>
-		</div>
-		<div class="nx-wrap nx-process__inner">
+<section class="nx-make nx-tint s1 s2 s3" data-studio id="process" aria-labelledby="nx-process-title" data-world="0.24,0.5,0.76">
+	<div class="nx-make__pin">
+		<div class="nx-wrap nx-make__words">
 			<h2 id="nx-process-title"><?php echo esc_html($copy['title']); ?></h2>
 			<ol class="nx-steps">
 				<?php foreach ($copy['steps'] as $i => $step) : ?>
-					<li<?php echo 0 === $i ? ' class="is-on"' : ''; ?>>
+					<li>
 						<h3><span><?php echo (int) $i + 1; ?></span><?php echo esc_html($step[0]); ?></h3>
 						<div class="nx-steps__body"><div><p><?php echo esc_html($step[1]); ?></p><p class="nx-steps__get"><?php echo esc_html($step[2]); ?></p></div></div>
 					</li>
 				<?php endforeach; ?>
 			</ol>
 		</div>
+		<?php sovassa_next_stage('make', 'make'); ?>
 	</div>
 </section>

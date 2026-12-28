@@ -67,13 +67,20 @@ $badges = array(
 ?>
 </main>
 <footer class="site-footer nx-footer">
-	<div class="nx-wrap">
+	<div class="nx-wrap nx-footer__rise">
+		<?php sovassa_next_stage('foot', 'night'); ?>
+		<div class="nx-footer__say">
+			<p class="nx-footer__tagline"><?php foreach (explode(' ', $config['tagline']) as $word) : ?><span><?php echo esc_html($word); ?></span> <?php endforeach; ?></p>
+			<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
+		</div>
+	</div>
+	<div class="nx-footer__base-panel"><div class="nx-wrap">
 		<div class="nx-footer__top">
 			<a class="nx-footer__brand" href="<?php echo esc_url(home_url('/')); ?>">
 				<img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/images/logo-full.svg'); ?>" alt="Sovassa Technologies" width="960" height="213" loading="lazy">
 			</a>
-			<p class="nx-footer__tagline"><?php echo esc_html($config['tagline']); ?></p>
 			<p class="nx-footer__about">One team for websites, apps, AI, and the marketing that brings people to them. Working with businesses worldwide.</p>
+			<a class="nx-footer__up" href="#top" data-top>Back to top<?php sovassa_icon('arrow'); ?></a>
 		</div>
 		<div class="nx-footer__cols">
 			<?php foreach ($footer_columns as $column) : ?>
@@ -99,7 +106,6 @@ $badges = array(
 				<?php endforeach; ?>
 			</div>
 		</div>
-		<p class="nx-footer__word" aria-hidden="true" data-word>Sovassa</p>
 		<div class="nx-footer__base">
 			<p>&copy; <?php echo esc_html(gmdate('Y')); ?> Sovassa</p>
 			<nav aria-label="Legal">
@@ -113,7 +119,7 @@ $badges = array(
 				<a href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Start a Project</a>
 			</nav>
 		</div>
-	</div>
+	</div></div>
 </footer>
 <?php
 // SureCookie shows its own banner and preferences button, so the theme's bar would be a second one.

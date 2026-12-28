@@ -9,7 +9,7 @@
 
 $page = $args['page'];
 $page['primary_cta'] = false;
-sovassa_next_hero($page);
+sovassa_next_hero($page, array());
 ?>
 <section class="nx-band nx-light">
 	<div class="nx-wrap nx-guide" data-spy>

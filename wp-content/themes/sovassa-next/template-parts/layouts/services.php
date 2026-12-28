@@ -13,7 +13,7 @@ $groups = array(
 	'market' => array('label' => 'Market', 'slugs' => array('seo', 'digital-marketing', 'social-media-marketing', 'google-ads', 'content-marketing'), 'title' => 'Channels that can explain the same offer.', 'text' => 'Search, social, paid, and content are planned against the pages that receive them.'),
 	'grow'   => array('label' => 'Grow', 'slugs' => array('solutions', 'industries'), 'title' => 'Outcomes that borrow from both sides.', 'text' => 'When the brief is a business result, we recommend a mix instead of a single service.'),
 );
-sovassa_next_hero($page, array('film' => 'services'));
+sovassa_next_hero($page, array('stage' => 'orbit', 'labels' => array('Web', 'Mobile apps', 'AI', 'UI/UX', 'SEO', 'Google Ads', 'Social', 'Content')));
 ?>
 <?php foreach ($groups as $id => $group) : ?>
 <section class="nx-band nx-light nx-group" id="<?php echo esc_attr($id); ?>" aria-labelledby="nx-<?php echo esc_attr($id); ?>">
@@ -26,11 +26,10 @@ sovassa_next_hero($page, array('film' => 'services'));
 	</div>
 </section>
 <?php endforeach; ?>
-<section class="nx-band" aria-labelledby="nx-together">
+<section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-together">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
 			<?php sovassa_next_head('One customer journey, even when several people touch it.', '', 'nx-together'); ?>
-			<?php sovassa_next_still('services', 'Product interfaces and marketing channels meeting in a growth loop.'); ?>
 		</div>
 		<?php sovassa_next_rows($page['together']); ?>
 	</div>
@@ -49,7 +48,7 @@ sovassa_next_hero($page, array('film' => 'services'));
 		</div>
 	</div>
 </section>
-<?php sovassa_next_work('Engagement shapes connected to these services.', 'Named case studies will be added when a client engagement is ready to share. Until then, these describe the work, not a result.'); ?>
+<?php sovassa_next_work('What these services look like together.', 'Three products we built, and what changed after launch.'); ?>
 <?php if (!empty($page['overview'])) : ?>
 <section class="nx-band nx-light" aria-labelledby="nx-set">
 	<div class="nx-wrap nx-pair">

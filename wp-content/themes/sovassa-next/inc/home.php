@@ -8,24 +8,20 @@
 
 return array(
 	'showcase' => array(
-		'title' => array('We build your product.', 'Then we bring it customers.'),
-		'text'  => 'Websites, apps, and AI tools, plus the SEO and ads that get them found. All from one team.',
+		'title' => 'Your customer taps. Everything else just works.',
+		'text'  => 'We build the apps, websites, and AI behind that tap, then bring you the people who make it.',
 		'start' => 'Start a project',
 		'work'  => 'See our work',
 		'stats' => array('products delivered', 2 => 'countries served'),
-		'cases' => 'Work we can walk you through.',
 		'items' => array(
-			array('theme' => 'health', 'title' => 'Video consultations and bookings on one health platform', 'text' => 'Patients book, meet their doctor on encrypted video, and find their records in one place. Clinics run the same day from one calendar.'),
-			array('theme' => 'taxi', 'title' => 'A ride-hailing system for passengers, drivers, and dispatch', 'text' => 'Passenger and driver apps for iOS and Android, with live vehicle tracking, automatic dispatch, and payment at the end of the ride.'),
-			array('theme' => 'market', 'title' => 'A marketplace where every vendor gets paid correctly', 'text' => 'Vendors join, list products, and sync stock. Payments are held in escrow and split automatically, with shipping tracked to the door.'),
+			'taxi'   => array('title' => 'One tap moves the car, the driver, and the payment.', 'text' => 'A ride-hailing system with passenger and driver apps, live tracking, automatic dispatch, and payment at the end of the ride.', 'link' => 'See the taxi platform'),
+			'health' => array('title' => 'The doctor is ready. So is the calendar.', 'text' => 'Patients book, meet their doctor on encrypted video, and find their records in one place. Clinics run the day from one calendar.', 'link' => 'See the health platform'),
+			'market' => array('title' => 'One payment in. Every vendor paid correctly.', 'text' => 'Vendors list products and sync stock. Payments are held in escrow and split automatically, with shipping tracked to the door.', 'link' => 'See the marketplace'),
 		),
 	),
 	'services' => array(
-		'title'      => 'Everything from first sketch to steady enquiries.',
-		'groups'     => array(
-			'Build the product'  => array('web-development', 'mobile-app-development', 'ui-ux-design', 'ai-automation'),
-			'Bring it customers' => array('seo', 'google-ads', 'social-media-marketing', 'content-marketing'),
-		),
+		'title'      => 'Build it. Then fill it with customers.',
+		'order'      => array('web-development', 'mobile-app-development', 'ai-automation', 'seo', 'ui-ux-design', 'google-ads', 'social-media-marketing', 'content-marketing'),
 		'flow'       => array(
 			array('A question arrives', 'Can I change my delivery address?'),
 			array('AI drafts the answer', 'Yes, until the order ships. You can update it from your account page.'),
@@ -35,7 +31,7 @@ return array(
 		'industries' => 'We know how your customers buy.',
 	),
 	'process'  => array(
-		'title' => 'How an idea becomes a live product.',
+		'title' => 'Watch an idea become an app.',
 		'steps' => array(
 			array('Plan', 'We turn your goals into a written scope: what gets built, what it needs, and when each part is due.', 'We sign a mutual NDA before you share anything confidential.'),
 			array('Design', 'You click through a working prototype before any code is written, so changes are cheap.', 'You approve the prototype before we build.'),

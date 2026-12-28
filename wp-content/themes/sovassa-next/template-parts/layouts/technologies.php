@@ -8,7 +8,7 @@
  */
 
 $page = $args['page'];
-sovassa_next_hero($page, array('film' => 'technologies'));
+sovassa_next_hero($page, array('stage' => 'stack'));
 ?>
 <section class="nx-band nx-light" aria-labelledby="nx-matrix">
 	<div class="nx-wrap">
@@ -31,13 +31,12 @@ sovassa_next_hero($page, array('film' => 'technologies'));
 		</div>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-stack">
-	<div class="nx-wrap nx-split">
+<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-stack">
+	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Engineering tools chosen for longevity.', 'Every technology we select is battle-tested for high concurrency, security, and developer maintainability. No fragile dependencies. 100% IP ownership.', 'nx-stack'); ?>
-			<div class="nx-actions"><a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Estimate tech stack</a><a class="btn nx-btn nx-btn--glass" href="<?php echo esc_url(home_url('/work/')); ?>">See stack in action</a></div>
+			<div class="nx-actions"><a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Estimate tech stack</a><a class="btn nx-btn nx-btn--white" href="<?php echo esc_url(home_url('/work/')); ?>">See stack in action</a></div>
 		</div>
-		<?php sovassa_next_still('technologies', 'Interface tiles, connected blocks, screens, and a cloud joined as one system.'); ?>
 	</div>
 </section>
 <?php sovassa_next_end(); ?>

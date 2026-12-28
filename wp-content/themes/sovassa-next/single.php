@@ -15,7 +15,7 @@ while (have_posts()) :
 	$related    = sovassa_related_posts($article);
 	?>
 	<article class="nx-article" data-article>
-		<header class="nx-phero nx-phero--photo nx-article__head">
+		<header class="nx-phero nx-phero--photo nx-tint nx-tone nx-tone--pearl nx-article__head" data-lean>
 			<div class="nx-wrap nx-phero__grid">
 				<div class="nx-phero__copy">
 					<?php sovassa_breadcrumbs(); ?>
@@ -24,7 +24,7 @@ while (have_posts()) :
 					<?php if ($categories) : ?><p class="nx-article__topic" data-in><a class="nx-link" href="<?php echo esc_url(get_category_link($categories[0])); ?>"><?php echo esc_html($categories[0]->name); ?></a></p><?php endif; ?>
 					<?php sovassa_article_byline(); ?>
 				</div>
-				<div class="nx-phero__media"><img src="<?php echo esc_url(sovassa_home_image(sovassa_next_post_photo($article))); ?>" alt="" width="960" height="718" fetchpriority="high"></div>
+				<div class="nx-fan nx-fan--photo"><div><img src="<?php echo esc_url(sovassa_home_image(sovassa_next_post_photo($article))); ?>" alt="" width="960" height="718" fetchpriority="high"></div></div>
 			</div>
 		</header>
 		<div class="nx-band nx-light nx-article__sheet">
@@ -52,7 +52,7 @@ while (have_posts()) :
 		</div>
 	</article>
 	<?php if ($related) : ?>
-		<section class="nx-band nx-insights" aria-labelledby="nx-related">
+		<section class="nx-band nx-light nx-tone nx-tone--mist nx-insights" aria-labelledby="nx-related">
 			<div class="nx-wrap">
 				<?php sovassa_next_head('Related insights', '', 'nx-related'); ?>
 				<?php sovassa_next_posts($related, 'nx-posts--even'); ?>

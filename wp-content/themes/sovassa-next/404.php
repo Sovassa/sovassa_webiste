@@ -13,6 +13,6 @@ sovassa_next_hero(
 		'primary_cta'   => array('label' => 'Go to the homepage', 'url' => 'home'),
 		'secondary_cta' => array('label' => 'Back to services', 'url' => 'services'),
 	),
-	array('film' => 'solutions')
+	array('stage' => 'mark')
 );
 get_footer();

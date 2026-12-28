@@ -38,13 +38,24 @@ function sovassa_next_photo($slug) {
 }
 
 /**
- * Background film. The script loads it only when it is near the screen.
+ * 3D model for a service page. Models live in assets/js/src/stage.js.
  *
- * @param string $name File name in the parent's assets/videos/.
+ * @param string $slug Page address.
+ * @return string
  */
-function sovassa_next_film($name) {
-	$base = get_template_directory_uri() . '/assets/videos/' . $name;
-	echo '<div class="nx-film" aria-hidden="true"><video muted loop playsinline preload="none" poster="' . esc_url($base . '-poster.webp') . '" data-film="' . esc_url($base . '.mp4') . '"></video></div>';
+function sovassa_next_model($slug) {
+	$map = array(
+		'web-development'        => 'browser',
+		'mobile-app-development' => 'app',
+		'ai-automation'          => 'nodes',
+		'ui-ux-design'           => 'layers',
+		'seo'                    => 'rank',
+		'digital-marketing'      => 'rise',
+		'social-media-marketing' => 'tiles',
+		'google-ads'             => 'target',
+		'content-marketing'      => 'pages',
+	);
+	return isset($map[$slug]) ? $map[$slug] : 'mark';
 }
 
 /**
@@ -59,18 +70,17 @@ function sovassa_next_scene($name) {
 }
 
 /**
- * Page hero. With a film it fills the screen; with a photo or scene it splits; otherwise it stays short.
+ * Page hero in the pearl studio: words on one side, a 3D model on the other.
  *
- * @param array<string, mixed>  $page Page definition: title, intro, and optional buttons.
- * @param array<string, string> $with One of film, photo, scene, or map.
+ * @param array<string, mixed> $page Page definition: title, intro, and optional buttons.
+ * @param array<string, mixed> $with stage (model name) and, for that model, photos, labels, and notes.
  */
 function sovassa_next_hero($page, $with = array()) {
 	$primary   = isset($page['primary_cta']) ? $page['primary_cta'] : array('label' => 'Get a free consultation', 'url' => 'get-a-quote');
 	$secondary = isset($page['secondary_cta']) ? $page['secondary_cta'] : array('label' => 'Explore our services', 'url' => 'services');
-	$kind      = $with ? key($with) : 'plain';
+	$stage     = isset($with['stage']) ? $with['stage'] : '';
 	?>
-	<section class="nx-phero nx-phero--<?php echo esc_attr('scene' === $kind ? 'photo' : $kind); ?>">
-		<?php if ('film' === $kind) { sovassa_next_film($with['film']); } ?>
+	<section class="nx-phero nx-phero--<?php echo $stage ? 'stage' : 'plain'; ?> nx-tint" data-studio>
 		<div class="nx-wrap nx-phero__grid">
 			<div class="nx-phero__copy">
 				<?php sovassa_breadcrumbs(); ?>
@@ -78,29 +88,15 @@ function sovassa_next_hero($page, $with = array()) {
 				<p class="nx-phero__intro" data-in><?php echo esc_html($page['intro']); ?></p>
 				<?php if ($primary) : ?>
 					<div class="nx-actions" data-in>
-						<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(sovassa_url($primary['url'])); ?>"><?php echo esc_html($primary['label']); ?></a>
-						<a class="btn nx-btn nx-btn--glass" href="<?php echo esc_url(sovassa_url($secondary['url'])); ?>"><?php echo esc_html($secondary['label']); ?></a>
+						<a class="btn nx-btn" href="<?php echo esc_url(sovassa_url($primary['url'])); ?>"><?php echo esc_html($primary['label']); ?></a>
+						<a class="btn nx-btn nx-btn--white" href="<?php echo esc_url(sovassa_url($secondary['url'])); ?>"><?php echo esc_html($secondary['label']); ?></a>
 					</div>
 				<?php endif; ?>
 			</div>
-			<?php if ('photo' === $kind) : ?>
-				<div class="nx-phero__media"><img src="<?php echo esc_url(sovassa_home_image($with['photo'])); ?>" alt="" width="960" height="718" fetchpriority="high"></div>
-			<?php elseif ('scene' === $kind) : ?>
-				<div class="nx-phero__media nx-tile--scene nx-tile--<?php echo esc_attr($with['scene']); ?>"><?php sovassa_next_scene($with['scene']); ?></div>
-			<?php endif; ?>
+			<?php if ($stage) { sovassa_next_stage($stage, 'trade' === $stage && 1 === count($with['photos']) ? 'trade-' . $with['photos'][0] : $stage, 'eager', array_intersect_key($with, array_flip(array('photos', 'labels', 'notes')))); } ?>
 		</div>
 	</section>
 	<?php
-}
-
-/**
- * Illustration from the parent's assets/images/.
- *
- * @param string $name File name without extension.
- * @param string $alt  Description.
- */
-function sovassa_next_still($name, $alt) {
-	echo '<img class="nx-still" src="' . esc_url(get_template_directory_uri() . '/assets/images/' . $name . '.webp') . '" alt="' . esc_attr($alt) . '" width="1024" height="575" loading="lazy" data-shutter>';
 }
 
 /**
@@ -146,25 +142,24 @@ function sovassa_next_line($steps) {
 }
 
 /**
- * Linked photo or scene tiles for services.
+ * Linked service tiles, each with its own working drawing. Other pages get a photo.
  *
  * @param array<int, string> $slugs Page slugs.
  */
 function sovassa_next_tiles($slugs) {
-	$scenes = array('mobile-app-development', 'ai-automation', 'seo', 'google-ads');
-	$slugs  = array_values(array_filter($slugs, 'sovassa_page'));
-	echo '<ul class="nx-tiles nx-tiles--' . count($slugs) . '">';
+	$slugs = array_values(array_filter($slugs, 'sovassa_page'));
+	echo '<ul class="nx-wall nx-wall--' . count($slugs) . '">';
 	foreach ($slugs as $slug) {
 		$item  = sovassa_page($slug);
-		$photo = sovassa_next_photo($slug);
-		$drawn = in_array($slug, $scenes, true);
-		echo '<li><a class="nx-tile' . ($drawn ? ' nx-tile--scene nx-tile--' . esc_attr($photo) : '') . '" href="' . esc_url(sovassa_url($slug)) . '">';
+		$photo = 'digital-marketing' === $slug ? 'digital' : sovassa_next_photo($slug);
+		$drawn = (bool) locate_template('template-parts/home/scene-' . $photo . '.php');
+		echo '<li class="nx-brick nx-brick--' . esc_attr($drawn ? $photo : 'photo') . '">';
 		if ($drawn) {
 			sovassa_next_scene($photo);
 		} else {
-			echo '<img src="' . esc_url(sovassa_home_image($photo)) . '" alt="" width="960" height="718" loading="lazy">';
+			echo '<img class="nx-brick__photo" src="' . esc_url(sovassa_home_image($photo)) . '" alt="" width="960" height="718" loading="lazy">';
 		}
-		echo '<span class="nx-tile__copy"><strong>' . esc_html($item['nav_label']) . '</strong><span class="nx-tile__text">' . esc_html(isset($item['card']) ? $item['card'] : $item['intro']) . '</span></span></a></li>';
+		echo '<div class="nx-brick__copy"><h3><a href="' . esc_url(sovassa_url($slug)) . '">' . esc_html($item['nav_label']) . '</a></h3><p>' . esc_html(isset($item['card']) ? $item['card'] : $item['intro']) . '</p></div></li>';
 	}
 	echo '</ul>';
 }
@@ -233,13 +228,12 @@ function sovassa_next_faq($items) {
  */
 function sovassa_next_end() {
 	?>
-	<section class="nx-end" aria-labelledby="nx-end-title">
-		<?php sovassa_next_film('together'); ?>
+	<section class="nx-end nx-tint" aria-labelledby="nx-end-title">
 		<div class="nx-wrap">
 			<h2 id="nx-end-title">Tell us what you want to build or grow.</h2>
 			<div class="nx-actions">
-				<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Get a free consultation</a>
-				<button type="button" class="nx-btn nx-btn--glass" data-open-modal="booking">Book a 15-minute call</button>
+				<a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Get a free consultation</a>
+				<button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Book a 15-minute call</button>
 			</div>
 		</div>
 	</section>
@@ -247,31 +241,44 @@ function sovassa_next_end() {
 }
 
 /**
- * One case panel with its full story.
+ * Name of the living scene for a case.
+ *
+ * @param array<string, mixed> $item Case from the work page.
+ * @return string
+ */
+function sovassa_next_world($item) {
+	$worlds = array('healthcare' => 'health', 'taxi' => 'taxi', 'marketplace' => 'market');
+	return isset($item['id'], $worlds[$item['id']]) ? $worlds[$item['id']] : 'taxi';
+}
+
+/**
+ * One case as a living product with its full story beside it.
  *
  * @param array<string, mixed> $item Case from the work page.
  * @param bool                 $link Link to the work page instead of carrying the anchor.
  */
 function sovassa_next_case($item, $link = false) {
-	$themes = array('healthcare' => 'health', 'taxi' => 'taxi', 'marketplace' => 'market');
-	$tags   = $item['service'] . '|' . $item['industry'] . '|' . $item['technology'];
+	$world = sovassa_next_world($item);
+	$tags  = array($item['service'], $item['industry'], $item['technology']);
 	?>
-	<article class="nx-case nx-case--full nx-case--<?php echo esc_attr(isset($themes[$item['id']]) ? $themes[$item['id']] : 'taxi'); ?>" id="<?php echo esc_attr($item['id']); ?>" data-tags="<?php echo esc_attr($tags); ?>">
-		<div class="nx-case__copy">
-			<h2><?php echo esc_html($item['title']); ?></h2>
-			<p><strong>Challenge.</strong> <?php echo esc_html($item['challenge']); ?></p>
-			<p><strong>Solution.</strong> <?php echo esc_html($item['solution']); ?></p>
-			<?php if (!empty($item['result'])) : ?><p><strong>Result.</strong> <?php echo esc_html($item['result']); ?></p><?php endif; ?>
-		</div>
-		<div class="nx-case__side">
-			<div class="nx-case__shot"><img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/' . $item['image']); ?>" alt="<?php echo esc_attr($item['title']); ?>" width="1376" height="768" loading="lazy"></div>
-			<?php if (!empty($item['metrics'])) : ?>
-				<dl class="nx-case__metrics"><?php foreach ($item['metrics'] as $metric) : ?><div><dt><?php echo esc_html($metric[1]); ?></dt><dd><?php echo esc_html($metric[0]); ?></dd></div><?php endforeach; ?></dl>
-			<?php endif; ?>
-			<ul class="nx-tags"><li><?php echo esc_html($item['service']); ?></li><li><?php echo esc_html($item['industry']); ?></li><li><?php echo esc_html($item['technology']); ?></li></ul>
-			<div class="nx-actions">
-				<?php if ($link) : ?><a class="btn nx-btn nx-btn--white" href="<?php echo esc_url(home_url('/work/#' . $item['id'])); ?>">View the full case study</a><?php endif; ?>
-				<a class="btn nx-btn nx-btn--<?php echo $link ? 'glass' : 'white'; ?>" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>"><?php echo $link ? 'Estimate a similar scope' : 'Discuss a project like this'; ?></a>
+	<article class="w-world w-world--<?php echo esc_attr($world); ?> nx-story nx-tint s1 s2 s3" id="<?php echo esc_attr($item['id']); ?>" data-world="0.22,0.46,0.7" data-tags="<?php echo esc_attr(implode('|', $tags)); ?>">
+		<?php get_template_part('template-parts/worlds/' . $world); ?>
+		<div class="nx-wrap nx-story__words">
+			<div>
+				<h2><?php echo esc_html($item['title']); ?></h2>
+				<?php if (!empty($item['metrics'])) : ?>
+					<dl class="nx-facts"><?php foreach ($item['metrics'] as $metric) : ?><div><dt><?php echo esc_html($metric[1]); ?></dt><dd><?php echo esc_html($metric[0]); ?></dd></div><?php endforeach; ?></dl>
+				<?php endif; ?>
+				<div class="nx-story__text">
+					<p><strong>Challenge.</strong> <?php echo esc_html($item['challenge']); ?></p>
+					<p><strong>Solution.</strong> <?php echo esc_html($item['solution']); ?></p>
+					<?php if (!empty($item['result'])) : ?><p><strong>Result.</strong> <?php echo esc_html($item['result']); ?></p><?php endif; ?>
+				</div>
+				<ul class="nx-tags"><?php foreach ($tags as $tag) : ?><li><?php echo esc_html($tag); ?></li><?php endforeach; ?></ul>
+				<div class="nx-actions">
+					<?php if ($link) : ?><a class="btn nx-btn" href="<?php echo esc_url(home_url('/work/#' . $item['id'])); ?>">View the full case study</a><?php endif; ?>
+					<a class="btn nx-btn<?php echo $link ? ' nx-btn--white' : ''; ?>" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>"><?php echo $link ? 'Estimate a similar scope' : 'Discuss a project like this'; ?></a>
+				</div>
 			</div>
 		</div>
 	</article>
@@ -279,7 +286,7 @@ function sovassa_next_case($item, $link = false) {
 }
 
 /**
- * Work examples as linked panels, used on pages that point to the work page.
+ * The three products as small living cards, used on pages that point to the work page.
  *
  * @param string $title Heading.
  * @param string $note  Supporting line.
@@ -288,12 +295,15 @@ function sovassa_next_work($title, $note) {
 	?>
 	<section class="nx-band nx-light" aria-labelledby="nx-work-title">
 		<div class="nx-wrap">
-			<div class="nx-insights__head"><?php sovassa_next_head($title, $note, 'nx-work-title'); ?><a class="nx-link" href="<?php echo esc_url(home_url('/work/')); ?>">View all work types</a></div>
-			<div class="nx-shapes">
+			<div class="nx-insights__head"><?php sovassa_next_head($title, $note, 'nx-work-title'); ?><a class="nx-link" href="<?php echo esc_url(home_url('/work/')); ?>">See all work</a></div>
+			<div class="nx-minis">
 				<?php foreach (array_slice(sovassa_page('work')['items'], 0, 3) as $item) : ?>
-					<article><img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/' . $item['image']); ?>" alt="" width="1376" height="768" loading="lazy">
-						<h3><?php echo esc_html($item['title']); ?></h3><p><strong>Challenge.</strong> <?php echo esc_html($item['challenge']); ?></p><p><strong>Solution.</strong> <?php echo esc_html($item['solution']); ?></p>
-						<ul class="nx-tags"><li><?php echo esc_html($item['service']); ?></li></ul></article>
+					<?php $world = sovassa_next_world($item); ?>
+					<article class="w-world w-world--<?php echo esc_attr($world); ?> nx-mini s1 s2 s3">
+						<div class="nx-mini__art"><?php get_template_part('template-parts/worlds/' . $world); ?></div>
+						<h3><a href="<?php echo esc_url(home_url('/work/#' . $item['id'])); ?>"><?php echo esc_html($item['title']); ?></a></h3>
+						<p><strong><?php echo esc_html($item['metrics'][0][0]); ?></strong> <?php echo esc_html($item['metrics'][0][1]); ?></p>
+					</article>
 				<?php endforeach; ?>
 			</div>
 		</div>

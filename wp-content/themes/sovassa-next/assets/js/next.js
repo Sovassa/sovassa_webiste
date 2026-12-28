@@ -90,29 +90,8 @@
     var seenOnce = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("is-waiting"); seenOnce.unobserve(e.target); } });
     }, { threshold: 0.45 });
-    $$(".nx-tile--scene").forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
+    $$(".nx-tile--scene, .nx-brick .nx-scene").filter(function (el) { return !el.closest("[data-ring]"); }).forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
   }
-
-  // Services: hovering or focusing a name puts it on the stage.
-  $$("[data-services]").forEach(function (root) {
-    var items = $$(".nx-svc__item", root), stage = window.matchMedia("(min-width: 1001px) and (hover: hover)");
-    function show(item) {
-      if (!stage.matches || item.classList.contains("is-on")) return;
-      root.classList.add("is-used");
-      items.forEach(function (li) {
-        li.classList.toggle("was-on", li.classList.contains("is-on"));
-        li.classList.toggle("is-on", li === item);
-      });
-      var scene = $(".nx-scene", item);
-      if (!scene || still) return;
-      scene.classList.add("is-waiting");
-      requestAnimationFrame(function () { requestAnimationFrame(function () { scene.classList.remove("is-waiting"); }); });
-    }
-    items.forEach(function (li) {
-      li.firstElementChild.addEventListener("pointerenter", function () { show(li); });
-      li.addEventListener("focusin", function () { show(li); });
-    });
-  });
 
   // Industries: a photo follows the pointer.
   if (hover) $$("[data-peek]").forEach(function (root) {
@@ -132,8 +111,29 @@
     });
   });
 
+  // Header: one highlight glides between the links, one sheet of glass sits behind both menus,
+  // and the picture follows the item being pointed at.
+  (function () {
+    var nav = $(".nx-nav"), glide = document.createElement("span"), sheet = document.createElement("span"), drops = $$(".nav-drop", nav);
+    if (!nav) return;
+    glide.className = "nx-glide"; sheet.className = "nx-sheet";
+    nav.appendChild(glide); nav.appendChild(sheet);
+    function to(el) { glide.style.width = el.offsetWidth + "px"; glide.style.transform = "translateX(" + (el.getBoundingClientRect().left - nav.getBoundingClientRect().left) + "px)"; glide.style.opacity = 1; }
+    $$(".nx-nav > a, .nav-drop > button").forEach(function (el) { el.addEventListener("pointerenter", function () { to(el); }); el.addEventListener("focus", function () { to(el); }); });
+    function rest() { var open = $(".nav-drop.is-open > button", nav); if (open) to(open); else glide.style.opacity = 0; }
+    nav.addEventListener("pointerleave", rest);
+    drops.forEach(function (d) {
+      new MutationObserver(function () { if (d.classList.contains("is-open")) sheet.style.height = $(".nav-panel", d).offsetHeight + "px"; rest(); }).observe(d, { attributes: true, attributeFilter: ["class"] });
+      var img = $(".nx-mega__view img", d);
+      $$("[data-view]", d).forEach(function (a) {
+        function look() { var url = a.getAttribute("data-view"); if (img.getAttribute("src") === url) return; var next = img.cloneNode(); next.removeAttribute("loading"); next.src = url; img.replaceWith(next); img = next; }
+        a.addEventListener("pointerenter", look); a.addEventListener("focus", look);
+      });
+    });
+  })();
+
   // The header takes its colours from the section underneath it.
-  var header = $(".nx-header"), lights = $$(".nx-light");
+  var header = $(".nx-header"), lights = $$(".nx-light:not(.nx-tone--night), .nx-tint, [data-studio]");
   function tone() {
     var y = header.offsetHeight / 2;
     header.classList.toggle("on-light", lights.some(function (el) { var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
@@ -142,28 +142,20 @@
   window.addEventListener("resize", tone);
   tone();
 
+  // The studio behind the page: pearl while a light scene can be seen through, navy after the last one.
+  var studio = $$("[data-studio]").pop();
+  function night() { document.documentElement.classList.toggle("is-night", !!studio && studio.getBoundingClientRect().bottom < 0); }
+  window.addEventListener("scroll", night, { passive: true });
+  night();
+
   // Header leaves on the way down and returns on the way up.
   var lastY = window.scrollY;
   window.addEventListener("scroll", function () {
     var y = window.scrollY;
     if (Math.abs(y - lastY) < 6) return;
-    document.body.classList.toggle("is-down", y > lastY && y > 500);
+    document.body.classList.toggle("is-down", y > lastY && y > 300);
     lastY = y;
   }, { passive: true });
-
-  // Background films load only when close, and only play while on screen.
-  if (!still && !saveData && "IntersectionObserver" in window) {
-    var films = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var v = entry.target;
-        if (!entry.isIntersecting) { v.pause(); return; }
-        if (!v.src) v.src = v.getAttribute("data-film");
-        var p = v.play();
-        if (p) p.catch(function () {});
-      });
-    }, { rootMargin: "200px" });
-    window.addEventListener("load", function () { $$("[data-film]").forEach(function (v) { films.observe(v); }); });
-  }
 
   // Keep the floating buttons away from the first screen and the form.
   if ("IntersectionObserver" in window) {
@@ -172,7 +164,7 @@
       entries.forEach(function (e) { calm[e.target.className] = e.isIntersecting; });
       document.body.classList.toggle("is-calm", Object.keys(calm).some(function (k) { return calm[k]; }));
     });
-    $$(".nx-show, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
+    $$(".nx-part--hero, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
   }
 
   if (!canMove) return;
@@ -199,6 +191,13 @@
   }
   function scrollTo(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: "smooth" }); }
 
+  // Drawings lean a few degrees towards the pointer.
+  function lean(root) {
+    if (hover) root.addEventListener("pointermove", function (e) {
+      gsap.to(root, { "--rx": (e.clientX / window.innerWidth - 0.5) * 8 + "deg", "--ry": (0.5 - e.clientY / window.innerHeight) * 6 + "deg", duration: 1.2, ease: "power3.out", overwrite: "auto" });
+    }, { passive: true });
+  }
+
   // Hero entrance, then depth on scroll and pointer.
   var title = $("[data-split]");
   if (title && window.SplitText) {
@@ -219,8 +218,12 @@
     gsap.from(el, { clipPath: "inset(100% 0% 0% 0% round 22px)", duration: 1.3, delay: i * 0.12, ease: "power4.out", clearProps: "clipPath", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
   });
 
-  $$("[data-word]").forEach(function (el) {
-    gsap.fromTo(el, { yPercent: 55 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true } });
+  // Main buttons lean towards the pointer.
+  if (hover) $$("[data-pull]").forEach(function (el) {
+    var x = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3" }), y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3" });
+    el.style.transitionProperty = "color";
+    el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.35); });
+    el.addEventListener("pointerleave", function () { x(0); y(0); });
   });
 
   // Statement lights up word by word.
@@ -236,21 +239,39 @@
     });
   }
 
-  // The founders come together around the statement.
-  $$("[data-people]").forEach(function (root) {
-    $$(".nx-founder", root).forEach(function (el, i) {
-      gsap.fromTo(el, { x: function () { return (i ? 1 : -1) * window.innerWidth * (window.innerWidth > 1000 ? 0.16 : 0.06); } }, { x: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 90%", end: "top 12%", scrub: 0.5, invalidateOnRefresh: true } });
+  // The founders stand at different depths and come together as the statement lights up.
+  $$("[data-people] .nx-founder__photo").forEach(function (el, i) {
+    gsap.fromTo(el, { rotateY: i ? -32 : 26, z: i ? -420 : 160, xPercent: i ? 26 : -14 }, { rotateY: 0, z: 0, xPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 } });
+    gsap.fromTo($("img", el), { yPercent: -9 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top bottom", end: "bottom top", scrub: true } });
+  });
+  // Section headings rise line by line.
+  if (window.SplitText) document.fonts.ready.then(function () {
+    $$(".nx-services h2, .nx-make h2, .nx-contact__copy h2, .nx-head h2, .nx-facing h2, .nx-end h2, .nx-group__word").forEach(function (h) {
+      window.SplitText.create(h, { type: "lines", mask: "lines", linesClass: "nx-line", autoSplit: true, onSplit: function (self) { return gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, scrollTrigger: { trigger: h, start: "top 88%", once: true } }); } });
     });
   });
-  // The services stage grows as it arrives.
-  $$("[data-services]").forEach(function (root) {
-    gsap.fromTo(root, { "--grow": 0.8 }, { "--grow": 1, ease: "none", scrollTrigger: { trigger: root, start: "top 95%", end: "top 30%", scrub: 0.4 } });
+  $$(".nx-footer__tagline span").forEach(function (el, i) {
+    gsap.from(el, { yPercent: 70, rotateX: -60, opacity: 0, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-footer", start: "top " + (92 - i * 9) + "%", end: "top " + (62 - i * 9) + "%", scrub: 0.5 } });
   });
-
-  // Inner pages: hero media settles, step lines fill, articles show reading progress.
-  gsap.from(".nx-phero__media", { clipPath: "inset(0% 0% 100% 0% round 28px)", duration: 1.4, ease: "power4.inOut", clearProps: "clipPath" });
-  $$(".nx-phero .nx-film video, .nx-end .nx-film video").forEach(function (v) {
-    gsap.fromTo(v, { scale: 1.02 }, { scale: 1.16, ease: "none", scrollTrigger: { trigger: v.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
+  // Inner pages: hero cards are dealt in and lean with the pointer, step lines fill, articles show reading progress.
+  $$("[data-lean]").forEach(function (root) {
+    $$(".nx-fan > *", root).forEach(function (el, i) {
+      gsap.from(el, { y: 160, opacity: 0, duration: 1.3, delay: 0.15 + i * 0.12, ease: "power4.out", clearProps: "opacity,transform" });
+    });
+    lean(root);
+  });
+  // Cards swing up from the floor as they arrive, and catch the light where the pointer is.
+  $$(".nx-cells, .nx-offers, .nx-markets, .nx-answers, .nx-trio, .nx-patterns, .nx-models__grid, .nx-aims, .nx-tier ul, .nx-minis, .nx-posts").forEach(function (grid) {
+    grid.style.perspective = "1600px"; grid.style.position = "relative";
+    [].slice.call(grid.children).forEach(function (el) {
+      gsap.from(el, { y: 90, rotateX: -26, z: -160, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: grid, start: function () { return "top+=" + el.offsetTop + " 104%"; }, end: function () { return "top+=" + el.offsetTop + " 74%"; }, scrub: 0.5 } });
+      if (!hover) return;
+      el.classList.add("nx-shine");
+      el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); });
+    });
+  });
+  $$(".nx-rows > li, .nx-faq details").forEach(function (el) {
+    gsap.from(el, { y: 46, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
   });
   $$("[data-line]").forEach(function (el) {
     gsap.fromTo(el, { "--p": 0 }, { "--p": 1, ease: "none", scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 55%", scrub: 0.4 } });
@@ -259,131 +280,151 @@
     gsap.fromTo(el, { "--read": 0 }, { "--read": 1, ease: "none", scrollTrigger: { trigger: $(".article__body", el), start: "top 60%", end: "bottom bottom", scrub: true } });
   });
 
-  var mm = gsap.matchMedia();
-
-  // Opening shot: the product screens stand behind the headline, the camera pushes in,
-  // and each one docks into its case study.
-  mm.add("(min-width: 1001px) and (min-height: 600px)", function () {
-    var root = $("[data-show]"), cases = root ? $$(".nx-case", root) : [];
-    if (cases.length < 3) return;
-    var pin = $(".nx-show__pin", root), intro = $(".nx-show__intro", root), film = $(".nx-show__film", root), head = $(".nx-cases__head", root), tabs = $$("[data-case]", root);
-    var shots = cases.map(function (c) { return $(".nx-case__shot", c); }), images = shots.map(function (el) { return $("img", el); });
-    var scenes = cases.map(function (c) { return getComputedStyle(c).backgroundColor; }), current = null;
-    var rest = [1.2, 2.15, 3.1], total = 3.3;
-    root.classList.add("is-live");
-
-    // Where a docked screen has to move to stand in the opening arrangement. Side: -1 left, 0 centre, 1 right.
-    function stand(i, side) {
-      var el = shots[i], x = 0, y = 0, w = el.offsetWidth, h = el.offsetHeight, W = window.innerWidth, H = window.innerHeight;
-      for (var n = el; n && n !== pin; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-      var width = Math.min(W * 0.6, H * 1.12, 1150), scale = width / w * (side ? 0.84 : 1);
-      var top = Math.max(intro.offsetTop + intro.offsetHeight + 34, H * 0.5);
-      return { x: W / 2 + side * width * 0.66 - (x + w / 2), y: top + width * h / w / 2 - (y + h / 2), scale: scale, rotationY: side * -34 };
-    }
-    function from(i, side, key) { return function () { return stand(i, side)[key]; }; }
-    function mark(i) {
-      if (i === current) return;
-      current = i;
-      if (i < 0) pin.style.removeProperty("--scene"); else pin.style.setProperty("--scene", scenes[i]);
-      cases.forEach(function (c, j) { c.classList.toggle("is-current", i === j); });
-      tabs.forEach(function (t, j) { if (j === Math.max(i, 0)) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
-    }
-    var copies = cases.map(function (c) { return $$(".nx-case__copy > *", c); });
-    gsap.set(shots, { transformPerspective: 1600 });
-    gsap.set([head].concat(copies[0], copies[1], copies[2]), { opacity: 0 });
-
-    var tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true }, onUpdate: function () { var t = tl.time(); mark(t < 0.5 ? -1 : t < 1.6 ? 0 : t < 2.55 ? 1 : 2); } });
-    tl.fromTo(intro, { yPercent: 0, opacity: 1 }, { yPercent: -45, opacity: 0, duration: 0.42 }, 0.04)
-      .fromTo(film, { scale: 1, opacity: 1 }, { scale: 1.5, opacity: 0, duration: 0.8 }, 0)
-      .fromTo(shots[0], { x: from(0, 0, "x"), y: from(0, 0, "y"), scale: from(0, 0, "scale"), rotationY: 0 }, { x: 0, y: 0, scale: 1, rotationY: 0, duration: 0.95, ease: "power2.inOut" }, 0.02)
-      .fromTo([head].concat(copies[0]), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.03, ease: "power2.out", immediateRender: false }, 0.64);
-    [[1, -1], [2, 1]].forEach(function (s) {
-      var i = s[0], side = s[1];
-      tl.fromTo(shots[i], { x: from(i, side, "x"), y: from(i, side, "y"), scale: from(i, side, "scale"), rotationY: side * -34, opacity: 1 },
-        { x: function () { return stand(i, side).x + side * window.innerWidth * 0.55; }, y: from(i, side, "y"), scale: function () { return stand(i, side).scale * 1.7; }, rotationY: side * -52, opacity: 0, duration: 0.55, ease: "power1.in" }, 0.02);
-    });
-    for (var i = 1; i < 3; i++) {
-      var at = rest[i] - 0.7;
-      tl.fromTo(copies[i - 1], { opacity: 1, y: 0 }, { opacity: 0, y: -50, duration: 0.2, stagger: 0.015, ease: "power1.in", immediateRender: false }, at)
-        .fromTo(shots[i - 1], { x: 0, y: 0, scale: 1, rotationY: 0, opacity: 1 }, { x: function () { return window.innerWidth * 0.5; }, y: 0, scale: 1.55, rotationY: -38, opacity: 0, duration: 0.42, ease: "power2.in", immediateRender: false }, at)
-        .fromTo(shots[i], { x: function () { return -window.innerWidth * 0.14; }, y: 60, scale: 0.55, rotationY: 34, opacity: 0 }, { x: 0, y: 0, scale: 1, rotationY: 0, opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at + 0.14)
-        .fromTo(copies[i], { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.03, ease: "power2.out", immediateRender: false }, at + 0.36);
-    }
-    tl.to({}, { duration: 0.01 }, total - 0.01);
-    mark(-1);
-
-    var rise = gsap.fromTo([images[0], images[1], images[2]], { "--lift": "70vh" }, { "--lift": "0vh", duration: 1.7, ease: "power4.out", stagger: 0.14, delay: 0.25 });
-    var aim = { x: 0, y: 0 };
-    function lean(e) {
-      gsap.to(aim, { x: (e.clientX / window.innerWidth - 0.5) * 9, y: (0.5 - e.clientY / window.innerHeight) * 6, duration: 1.2, ease: "power3.out", overwrite: true, onUpdate: function () { pin.style.setProperty("--rx", aim.x + "deg"); pin.style.setProperty("--ry", aim.y + "deg"); } });
-    }
-    if (hover) pin.addEventListener("pointermove", lean, { passive: true });
-
-    function goTo(n) {
-      var r = root.getBoundingClientRect();
-      scrollTo(window.scrollY + r.top + (n < 0 ? 0 : (r.height - window.innerHeight) * rest[n] / total));
-    }
-    function click(e) {
-      var tab = e.target.closest("[data-case]"), jump = e.target.closest("[data-to-work]");
-      if (!tab && !jump) return;
-      e.preventDefault();
-      e.stopPropagation();
-      goTo(tab ? tabs.indexOf(tab) : 0);
-    }
-    // Keyboard users bring each part into view by reaching it.
-    function focus(e) {
-      if (!e.target.matches(":focus-visible")) return;
-      pin.scrollTop = 0;
-      var c = e.target.closest(".nx-case");
-      if (c) { if (cases.indexOf(c) !== current) goTo(cases.indexOf(c)); }
-      else if (intro.contains(e.target)) { if (current !== -1) goTo(-1); }
-      else if (current === -1) goTo(0);
-    }
-    root.addEventListener("click", click);
-    root.addEventListener("focusin", focus);
-    return function () {
-      root.classList.remove("is-live");
-      root.removeEventListener("click", click);
-      root.removeEventListener("focusin", focus);
-      pin.removeEventListener("pointermove", lean);
-      rise.kill();
-      images.forEach(function (img) { img.style.removeProperty("--lift"); });
-      gsap.set([intro, film, head].concat(shots, copies[0], copies[1], copies[2]), { clearProps: "all" });
+  // Living products. Scrolling moves each story on: s1, s2, and s3 switch as thresholds pass,
+  // --t is the story's progress, and cars follow their route.
+  function world(root) {
+    var at = root.getAttribute("data-world").split(",").map(Number), first = root.classList.contains("nx-world--first");
+    var routes = $$("[data-route]", root).map(function (svg) { var path = $(".w-route", svg); return { path: path, car: $(".w-car", svg), length: path.getTotalLength() }; });
+    var me = { root: root, first: first, p: 0, intro: first ? 0 : 1 };
+    me.apply = function () {
+      at.forEach(function (t, i) { root.classList.toggle("s" + (i + 1), me.p >= t); });
+      root.style.setProperty("--t", me.p.toFixed(4));
+      if (!routes.length) return;
+      var drive = clamp(0.3 * me.intro + me.p / at[2] * 0.7, 0, 1);
+      root.style.setProperty("--drive", drive.toFixed(4));
+      routes.forEach(function (r) {
+        var a = r.path.getPointAtLength(r.length * Math.max(0, drive - 0.012)), b = r.path.getPointAtLength(r.length * drive), c = r.path.getPointAtLength(r.length * Math.min(1, drive + 0.012));
+        r.car.style.transform = "translate(" + b.x + "px," + b.y + "px) rotate(" + Math.atan2(c.y - a.y, c.x - a.x) * 180 / Math.PI + "deg)";
+      });
     };
-  });
+    me.play = function (trigger) {
+      me.apply();
+      gsap.fromTo(me, { p: 0 }, { p: 1, ease: "none", onUpdate: me.apply, scrollTrigger: Object.assign({ scrub: 0.5 }, trigger) });
+    };
+    if (first) gsap.fromTo(me, { intro: 0 }, { intro: 1, duration: 2.2, delay: 0.5, ease: "power2.inOut", onUpdate: me.apply });
+    new IntersectionObserver(function (en) { root.classList.toggle("is-playing", en[0].isIntersecting); }).observe(root);
+    lean(root);
+    setTimeout(function () { root.classList.add("is-set"); }, 120);
+    return me;
+  }
+  var mm = gsap.matchMedia(), wide = "(min-width: 1001px) and (min-height: 560px)", small = "(max-width: 1000px), (max-height: 559px)";
 
-  // Process: scrolling assembles the product, frame by frame.
-  $$("[data-process]").forEach(function (root) {
-    if (saveData) return;
-    var canvas = $("canvas", root), ctx = canvas.getContext("2d"), base = canvas.getAttribute("data-frames"), total = +canvas.getAttribute("data-count");
-    var steps = $$(".nx-steps li", root), frames = [], wanted = 0;
-    root.classList.add("is-live");
-    function draw() {
-      for (var i = wanted; i >= 0; i--) {
-        if (frames[i] && frames[i].complete && frames[i].naturalWidth) { ctx.drawImage(frames[i], 0, 0, canvas.width, canvas.height); canvas.classList.add("is-ready"); return; }
-      }
+  // The opening and the work share one pinned screen. The 3D object (stage.js) reads the same scroll.
+  $$("[data-show]").forEach(function (wrap) {
+    var parts = $$(".nx-part", wrap), dots = $$(".nx-dots li", wrap), on = -1, live = false;
+    var from = [-1, 0.19, 0.515, 0.765], rest = [0, 0.3, 0.63, 0.9];
+    function set(p) {
+      var n = 0;
+      from.forEach(function (v, i) { if (p >= v) n = i; });
+      // The headline leaves before the first piece of work arrives.
+      if (p > 0.04) wrap.classList.add("is-moved");
+      wrap.classList.toggle("is-turning", p > 0.075 && p < 0.19);
+      dots.forEach(function (d, i) { d.style.setProperty("--p", clamp((p - from[i + 1]) / ((from[i + 2] || 1) - from[i + 1]), 0, 1).toFixed(3)); });
+      if (n === on) return;
+      on = n;
+      parts.forEach(function (el, i) { el.classList.toggle("is-on", i === n); el.classList.toggle("is-past", i < n); });
     }
-    ScrollTrigger.create({
-      trigger: root, start: "top 200%", once: true,
-      onEnter: function () {
-        for (var i = 0; i < total; i++) {
-          frames[i] = new Image();
-          frames[i].onload = draw;
-          frames[i].src = base + ("0" + i).slice(-2) + ".webp";
-        }
-      }
+    function reveal(i) { scrollTo(wrap.getBoundingClientRect().top + window.scrollY + (wrap.offsetHeight - window.innerHeight) * rest[i]); }
+    mm.add(wide, function () {
+      var state = { p: 0 };
+      live = true; on = -1;
+      wrap.classList.add("is-pinned");
+      set(0);
+      gsap.to(state, { p: 1, ease: "none", onUpdate: function () { set(state.p); }, scrollTrigger: { trigger: wrap, start: "top top", end: "bottom bottom", scrub: 0.3 } });
+      return function () { live = false; wrap.classList.remove("is-pinned", "is-turning"); };
     });
-    ScrollTrigger.create({
-      trigger: root, start: "top top", end: "bottom bottom", scrub: true,
-      onUpdate: function (st) {
-        wanted = Math.round(clamp(st.progress * 1.06, 0, 1) * (total - 1));
-        draw();
-        var on = Math.min(steps.length - 1, Math.floor(st.progress * steps.length));
-        steps.forEach(function (el, i) { el.classList.toggle("is-on", i === on); });
-        steps[0].parentNode.style.setProperty("--p", st.progress);
-      }
+    wrap.addEventListener("click", function (e) { if (live && e.target.closest('a[href="#work"]')) { e.preventDefault(); e.stopPropagation(); reveal(1); } });
+    // Keyboard: Tab moves on to the next part's link, so none is out of reach.
+    wrap.addEventListener("keydown", function (e) {
+      if (!live || e.key !== "Tab") return;
+      var links = parts.map(function (p, i) { return i ? $(".nx-btn", p) : $$("a", p).pop(); }), here = links.indexOf(document.activeElement);
+      var next = here < 0 ? -1 : here + (e.shiftKey ? -1 : 1);
+      if (next < 0 || next > 3 || (here === 0 && e.shiftKey)) return;
+      e.preventDefault();
+      reveal(next);
+      // Shown at once, because a part that is still fading in cannot take focus.
+      var part = links[next];
+      parts[next].classList.add("is-on");
+      while (part.parentNode !== parts[next] && !part.parentNode.matches(".nx-case3, .nx-hero")) part = part.parentNode;
+      part.style.transition = "none"; part.style.visibility = "visible";
+      links[next].focus({ preventScroll: true });
+      setTimeout(function () { part.style.transition = part.style.visibility = ""; }, 1600);
+    });
+  });
+  // Services: the row turns with the scroll. Buttons, Tab, and arrow keys move it too.
+  $$("[data-ring]").forEach(function (ring) {
+    var items = $$(".nx-brick", ring), move = $(".nx-ring__move", ring), last = items.length - 1, live = false, now = 0;
+    function set(pos) {
+      now = Math.round(pos);
+      items.forEach(function (el, i) {
+        var d = i - pos;
+        el.style.setProperty("--d", clamp(d, -2.5, 2.5).toFixed(4));
+        el.classList.toggle("is-near", Math.abs(d) < 1.9);
+        el.style.zIndex = 20 - Math.round(Math.abs(d) * 4);
+        var scene = $(".nx-scene", el);
+        if (scene) scene.classList.toggle("is-waiting", Math.abs(d) > 0.62);
+      });
+    }
+    function go(i) { i = clamp(i, 0, last); scrollTo(ring.getBoundingClientRect().top + window.scrollY + (ring.offsetHeight - window.innerHeight) * i / last); }
+    mm.add(wide, function () {
+      var state = { p: 0 };
+      live = true;
+      ring.classList.add("is-ring");
+      move.hidden = false;
+      set(0);
+      gsap.to(state, { p: last, ease: "none", onUpdate: function () { var n = Math.round(state.p), f = state.p - n; set(n + f * Math.abs(f) * 2); }, scrollTrigger: { trigger: ring, start: "top top", end: "bottom bottom", scrub: 0.5 } });
+      return function () { live = false; ring.classList.remove("is-ring"); move.hidden = true; items.forEach(function (el) { el.style.zIndex = ""; }); };
+    });
+    $$("[data-ring-go]", ring).forEach(function (b) { b.addEventListener("click", function () { go(now + Number(b.getAttribute("data-ring-go"))); }); });
+    ring.addEventListener("focusin", function (e) {
+      var i = items.findIndex(function (el) { return el.contains(e.target); });
+      // After the browser has made its own jump to the link.
+      if (live && i > -1 && e.target.matches(":focus-visible")) setTimeout(function () { go(i); }, 60);
+    });
+    ring.addEventListener("keydown", function (e) {
+      if (!live) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(now + (e.key === "ArrowRight" ? 1 : -1)); return; }
+      var here = items.findIndex(function (el) { return el.contains(document.activeElement); });
+      if (e.key !== "Tab" || here < 0) return;
+      var stops = $$("a, button", items[here]), at = stops.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+      if (stops[at]) return;
+      var next = items[here + (e.shiftKey ? -1 : 1)];
+      if (!next) return;
+      e.preventDefault();
+      next.classList.add("is-near");
+      stops = $$("a, button", next);
+      stops[e.shiftKey ? stops.length - 1 : 0].focus({ preventScroll: true });
+      go(items.indexOf(next));
+    });
+  });
+  $$(".nx-make[data-world]").forEach(function (root) {
+    var w = world(root);
+    mm.add(wide, function () {
+      root.classList.add("is-live");
+      w.play({ trigger: root, start: "top top", end: "bottom bottom" });
+      return function () { root.classList.remove("is-live"); };
+    });
+    mm.add(small, function () { w.play({ trigger: $(".nx-slot", root), start: "top 82%", end: "bottom 62%" }); });
+  });
+  // Work stories play as they cross the screen.
+  $$(".nx-story[data-world]").forEach(function (root) {
+    var w = world(root);
+    mm.add(wide, function () { w.play({ trigger: root, start: "top 62%", end: "bottom 98%" }); });
+    mm.add(small, function () { w.play({ trigger: $(".w-stage", root), start: "top 82%", end: "bottom 62%" }); });
+  });
+  $$(".nx-wall:not(.nx-ring__row)").forEach(function (wall) {
+    $$(".nx-brick", wall).forEach(function (el) {
+      gsap.from(el, { y: 90, scale: 0.94, ease: "none", scrollTrigger: { trigger: el, start: "top 105%", end: "top 72%", scrub: 0.4 } });
     });
   });
 
-  window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+  // The 3D stage arrives after the words, and only where it can run well.
+  function stage() {
+    var c = window.SovassaStage;
+    if (!c || saveData || !$("[data-stage]")) return;
+    var s = document.createElement("script");
+    s.src = c.src; s.async = true;
+    document.head.appendChild(s);
+  }
+  window.addEventListener("load", function () { ScrollTrigger.refresh(); setTimeout(stage, 60); });
 })();

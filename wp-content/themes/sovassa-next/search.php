@@ -7,7 +7,7 @@
 
 get_header();
 $query = get_search_query(false);
-sovassa_next_hero(array('title' => '' !== $query ? 'Results for “' . $query . '”' : 'Search the site', 'intro' => 'Pages and insights.', 'primary_cta' => false));
+sovassa_next_hero(array('title' => '' !== $query ? 'Results for “' . $query . '”' : 'Search the site', 'intro' => 'Pages and insights.', 'primary_cta' => false), array());
 ?>
 <section class="nx-band nx-light" aria-label="Results">
 	<div class="nx-wrap">

@@ -20,6 +20,10 @@ $service_groups = array(
 		'links' => array('digital-marketing', 'seo', 'content-marketing', 'social-media-marketing', 'google-ads'),
 	),
 );
+$service_photos = array(
+	'web-development' => 'web', 'mobile-app-development' => 'app', 'ui-ux-design' => 'ux', 'ai-automation' => 'ai', 'digital-marketing' => 'grow',
+	'seo' => 'seo', 'content-marketing' => 'content', 'social-media-marketing' => 'social', 'google-ads' => 'ads',
+);
 $industry_items = array();
 foreach (sovassa_page('industries')['items'] as $industry) {
 	$industry_items[$industry['title']] = $industry;
@@ -29,6 +33,8 @@ $industry_groups = array(
 	array('label' => 'Organisations', 'text' => 'Teams that sell expertise or a service.', 'titles' => array('Professional services', 'Healthcare', 'Education', 'Real estate')),
 	array('label' => 'Commerce', 'text' => 'Stores and products that handle money.', 'titles' => array('Ecommerce', 'Fintech')),
 );
+$home          = sovassa_page('home');
+$market_photos = $home && !empty($home['industries']['images']) ? $home['industries']['images'] : array();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -40,12 +46,13 @@ $industry_groups = array(
 <body <?php body_class('nx'); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header nx-header">
+<header class="site-header nx-header on-light">
 	<div class="nx-header__inner">
 		<a class="nx-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Sovassa Technologies, home">
 			<?php
 			// Inline so its colour can follow the section underneath.
-			readfile(get_stylesheet_directory() . '/assets/images/logo-header.svg'); // phpcs:ignore
+			readfile(get_stylesheet_directory() . '/assets/images/logo-symbol.svg'); // phpcs:ignore
+			readfile(get_stylesheet_directory() . '/assets/images/logo-word.svg'); // phpcs:ignore
 			?>
 		</a>
 		<nav id="site-menu" class="nx-nav" aria-label="Primary">
@@ -64,11 +71,12 @@ $industry_groups = array(
 										continue;
 									}
 									?>
-									<a class="nx-mega__link" href="<?php echo esc_url(sovassa_url($slug)); ?>"><strong><?php echo esc_html($item['nav_label']); ?></strong><span><?php echo esc_html($item['card']); ?></span></a>
+									<a class="nx-mega__link" href="<?php echo esc_url(sovassa_url($slug)); ?>" data-view="<?php echo esc_url(sovassa_home_image(isset($service_photos[$slug]) ? $service_photos[$slug] : 'team')); ?>"><strong><?php echo esc_html($item['nav_label']); ?></strong><span><?php echo esc_html($item['card']); ?></span></a>
 								<?php endforeach; ?>
 							</div>
 						<?php endforeach; ?>
 						<div class="nx-mega__aside">
+							<span class="nx-mega__view" aria-hidden="true"><img src="<?php echo esc_url(sovassa_home_image('ind-pro')); ?>" alt="" width="720" height="539" loading="lazy"></span>
 							<p>Tell us the outcome. We will recommend the mix.</p>
 							<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Start a Project</a>
 							<a class="nx-link" href="<?php echo esc_url(home_url('/services/')); ?>">View all services</a>
@@ -92,11 +100,12 @@ $industry_groups = array(
 										continue;
 									}
 									?>
-									<a class="nx-mega__link" href="<?php echo esc_url(sovassa_url($industry_items[$title]['slug'])); ?>"><strong><?php echo esc_html($title); ?></strong></a>
+									<a class="nx-mega__link" href="<?php echo esc_url(sovassa_url($industry_items[$title]['slug'])); ?>" data-view="<?php echo esc_url(sovassa_home_image(isset($market_photos[$industry_items[$title]['slug']]) ? $market_photos[$industry_items[$title]['slug']] : 'team')); ?>"><strong><?php echo esc_html($title); ?></strong></a>
 								<?php endforeach; ?>
 							</div>
 						<?php endforeach; ?>
 						<div class="nx-mega__aside">
+							<span class="nx-mega__view" aria-hidden="true"><img src="<?php echo esc_url(sovassa_home_image('ind-pro')); ?>" alt="" width="720" height="539" loading="lazy"></span>
 							<p>The same capabilities, shaped around how a market buys.</p>
 							<a class="nx-link" href="<?php echo esc_url(home_url('/industries/')); ?>">View all industries</a>
 						</div>
@@ -109,7 +118,7 @@ $industry_groups = array(
 		</nav>
 		<div class="nx-header__actions">
 			<button type="button" class="nx-search" id="cmd-k-trigger" aria-label="Open search and command palette" title="Press ⌘K to search"><?php sovassa_icon('search'); ?></button>
-			<a class="btn nx-btn nx-btn--teal nx-btn--sm" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Start a Project</a>
+			<a class="btn nx-btn nx-btn--teal nx-btn--sm" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
 			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
 				<span class="nx-bars" aria-hidden="true"><i></i><i></i></span>
 				<span class="menu-toggle__label">Menu</span>

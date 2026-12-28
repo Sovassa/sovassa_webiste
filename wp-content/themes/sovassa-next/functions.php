@@ -8,7 +8,7 @@
  * @package SovassaNext
  */
 
-define('SOVASSA_NEXT_VERSION', '5.0.0');
+define('SOVASSA_NEXT_VERSION', '6.0.0');
 
 require get_stylesheet_directory() . '/inc/inner.php';
 
@@ -35,7 +35,7 @@ function sovassa_next_assets() {
 	wp_dequeue_style('sovassa-home');
 	wp_dequeue_script('sovassa-home');
 
-	foreach (is_front_page() ? array('components', 'next', 'home') : array('components', 'next', 'inner') as $name) {
+	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage') : array('components', 'next', 'worlds', 'inner', 'stage') as $name) {
 		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
 		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
 	}
@@ -54,6 +54,46 @@ function sovassa_next_assets() {
 	}
 }
 add_action('wp_enqueue_scripts', 'sovassa_next_assets', 20);
+
+/**
+ * Where the 3D stage finds its files. next.js loads the stage after the page has settled.
+ */
+function sovassa_next_stage_config() {
+	list($url, $version) = sovassa_next_asset('js/stage.min.js');
+	wp_add_inline_script(
+		'sovassa-next-main',
+		'window.SovassaStage=' . wp_json_encode(array(
+			'src'    => $url . '?ver=' . $version,
+			'world'  => get_stylesheet_directory_uri() . '/assets/images/world.svg',
+			'map'    => get_stylesheet_directory_uri() . '/assets/images/map.svg',
+			'images' => get_template_directory_uri() . '/assets/images/home/',
+		)) . ';',
+		'before'
+	);
+}
+add_action('wp_enqueue_scripts', 'sovassa_next_stage_config', 21);
+
+/**
+ * A place for a 3D model, holding a still picture of it until the stage is ready.
+ *
+ * @param string $kind    Model name in assets/js/src/stage.js.
+ * @param string $poster  Still picture in assets/images/stage/, without extension.
+ * @param string $loading Image loading attribute.
+ * @param array<string, array<int, string>> $data What the model shows: photos, labels, notes.
+ */
+function sovassa_next_stage($kind, $poster, $loading = 'lazy', $data = array()) {
+	$file = 'images/stage/' . $poster . '.webp';
+	echo '<div class="nx-slot nx-slot--' . esc_attr($poster) . '" data-stage="' . esc_attr($kind) . '"';
+	foreach ($data as $name => $values) {
+		echo ' data-' . esc_attr($name) . '="' . esc_attr(implode('|', $values)) . '"';
+	}
+	echo ' aria-hidden="true">';
+	if (file_exists(get_stylesheet_directory() . '/assets/' . $file)) {
+		list($url, $version) = sovassa_next_asset($file);
+		echo '<img src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="' . esc_attr($loading) . '"' . ('eager' === $loading ? ' fetchpriority="high"' : '') . '>';
+	}
+	echo '</div>';
+}
 
 /**
  * The headline font paints the first screen, so fetch it early.

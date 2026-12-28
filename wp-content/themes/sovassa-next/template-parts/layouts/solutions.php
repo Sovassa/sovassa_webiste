@@ -8,36 +8,32 @@
  */
 
 $page = $args['page'];
-$photos = array('team', 'ind-shop', 'grow', 'ai', 'design', 'ind-rocket', 'app', 'ind-saas', 'web', 'ux', 'discover', 'build');
-sovassa_next_hero($page, array('film' => 'solutions'));
+$looks = array('ux', 'ads', 'seo', 'ai', 'web', 'app', 'content', 'social');
+sovassa_next_hero($page, array('stage' => 'cubes'));
 ?>
-<section class="nx-band nx-light">
-	<div class="nx-wrap nx-guide" data-spy>
-		<nav class="nx-guide__nav" aria-label="Problems on this page">
-			<ul><?php foreach ($page['items'] as $item) : ?><li><a href="#<?php echo esc_attr(sanitize_title($item['title'])); ?>"><?php echo esc_html($item['title']); ?></a></li><?php endforeach; ?></ul>
+<section class="nx-band nx-light" aria-label="Problems and how we approach them">
+	<div class="nx-wrap">
+		<nav class="nx-filters" aria-label="Problems on this page">
+			<?php foreach ($page['items'] as $item) : ?><a href="#<?php echo esc_attr(sanitize_title($item['title'])); ?>"><?php echo esc_html($item['title']); ?></a><?php endforeach; ?>
 		</nav>
-		<div class="nx-guide__list">
+		<div class="nx-answers">
 			<?php foreach ($page['items'] as $i => $item) : ?>
-				<article class="nx-answer" id="<?php echo esc_attr(sanitize_title($item['title'])); ?>">
-					<div>
-						<h2><?php echo esc_html($item['title']); ?></h2>
-						<p class="nx-answer__problem"><?php echo esc_html($item['problem']); ?></p>
-						<p class="nx-answer__how"><strong>How Sovassa approaches it.</strong> <?php echo esc_html($item['solution']); ?></p>
-						<ul class="nx-tags"><?php foreach ($item['services'] as $service) : ?><li><?php echo esc_html($service); ?></li><?php endforeach; ?></ul>
-					</div>
-					<img src="<?php echo esc_url(sovassa_home_image($photos[$i % count($photos)])); ?>" alt="" width="960" height="718" loading="lazy">
+				<article class="nx-answer nx-brick--<?php echo esc_attr($looks[$i % count($looks)]); ?>" id="<?php echo esc_attr(sanitize_title($item['title'])); ?>">
+					<h2><?php echo esc_html($item['title']); ?></h2>
+					<p class="nx-answer__problem"><?php echo esc_html($item['problem']); ?></p>
+					<p class="nx-answer__how"><strong>How Sovassa approaches it.</strong> <?php echo esc_html($item['solution']); ?></p>
+					<ul class="nx-tags"><?php foreach ($item['services'] as $service) : ?><li><?php echo esc_html($service); ?></li><?php endforeach; ?></ul>
 				</article>
 			<?php endforeach; ?>
 		</div>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-one">
-	<div class="nx-wrap nx-split">
+<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-one">
+	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Services stay visible inside the package.', $page['combine'], 'nx-one'); ?>
-			<div class="nx-actions"><a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Get a free consultation</a><a class="btn nx-btn nx-btn--glass" href="<?php echo esc_url(home_url('/services/')); ?>">Review services</a></div>
+			<div class="nx-actions"><a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Get a free consultation</a><a class="btn nx-btn nx-btn--white" href="<?php echo esc_url(home_url('/services/')); ?>">Review services</a></div>
 		</div>
-		<?php sovassa_next_still('solutions', 'A product interface, marketing channels, and a growth loop joined as one package.'); ?>
 	</div>
 </section>
 <?php sovassa_next_end(); ?>

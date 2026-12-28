@@ -15,16 +15,16 @@ foreach ($page['items'] as $item) {
 }
 $cases  = array_filter($page['items'], static function ($item) { return !empty($item['image']); });
 $shapes = array_filter($page['items'], static function ($item) { return empty($item['image']); });
-sovassa_next_hero($page, array('film' => 'work'));
+sovassa_next_hero($page, array('stage' => 'trio'));
 ?>
-<section class="nx-band nx-work">
+<section class="nx-light nx-work" aria-label="Case studies">
 	<div class="nx-wrap">
 		<div class="nx-filters" data-filter-group role="group" aria-label="Filter case studies">
 			<button type="button" data-filter="all" class="is-active">All</button>
 			<?php foreach (array_keys($filters) as $filter) : ?><button type="button" data-filter="<?php echo esc_attr($filter); ?>"><?php echo esc_html($filter); ?></button><?php endforeach; ?>
 		</div>
-		<div class="nx-work__cases"><?php foreach ($cases as $item) { sovassa_next_case($item); } ?></div>
 	</div>
+	<div class="nx-work__cases"><?php foreach ($cases as $item) { sovassa_next_case($item); } ?></div>
 </section>
 <section class="nx-band nx-light" aria-labelledby="nx-more">
 	<div class="nx-wrap">
@@ -35,20 +35,19 @@ sovassa_next_hero($page, array('film' => 'work'));
 					<h3><?php echo esc_html($item['title']); ?></h3>
 					<p><strong>Challenge.</strong> <?php echo esc_html($item['challenge']); ?></p>
 					<p><strong>Solution.</strong> <?php echo esc_html($item['solution']); ?></p>
-					<?php if (!empty($item['result']) && !str_starts_with($item['result'], 'A measured result will be published')) : ?><p><strong>Result.</strong> <?php echo esc_html($item['result']); ?></p><?php endif; ?>
+					<?php if (!empty($item['result'])) : ?><p><strong>Result.</strong> <?php echo esc_html($item['result']); ?></p><?php endif; ?>
 					<ul class="nx-tags"><li><?php echo esc_html($item['service']); ?></li><li><?php echo esc_html($item['industry']); ?></li><li><?php echo esc_html($item['technology']); ?></li></ul>
 				</article>
 			<?php endforeach; ?>
 		</div>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-milestones">
-	<div class="nx-wrap nx-split">
+<section class="nx-band nx-light nx-tone nx-tone--pearl" aria-labelledby="nx-milestones">
+	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Built around your delivery milestones.', 'Whether launching a greenfield product from scratch or scaling an existing enterprise stack, Sovassa works with full transparency, zero bloat, and weekly demos.', 'nx-milestones'); ?>
-			<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Calculate project scope &amp; timeline</a>
+			<a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Calculate project scope &amp; timeline</a>
 		</div>
-		<?php sovassa_next_still('work', 'A product interface connected to a small set of marketing nodes.'); ?>
 	</div>
 </section>
 <?php sovassa_next_end(); ?>

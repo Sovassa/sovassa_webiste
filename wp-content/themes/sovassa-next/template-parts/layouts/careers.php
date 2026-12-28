@@ -8,7 +8,7 @@
  */
 
 $page = $args['page'];
-sovassa_next_hero($page, array('film' => 'careers'));
+sovassa_next_hero($page, array('stage' => 'tiles', 'photos' => array('team', 'ind-pro', 'ux', 'discover', 'social', 'content', 'app', 'design', 'web')));
 ?>
 <section class="nx-band nx-light" aria-label="Why work here"><div class="nx-wrap"><?php sovassa_next_cells($page['why']); ?></div></section>
 <section class="nx-band nx-light" aria-labelledby="nx-teams">
@@ -20,14 +20,13 @@ sovassa_next_hero($page, array('film' => 'careers'));
 		<?php sovassa_next_rows($page['teams']); ?>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-roles">
-	<div class="nx-wrap nx-split">
+<section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-roles">
+	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('No open roles are listed yet.', 'There is no active vacancy on this page. A general introduction is welcome if your work fits the teams above.', 'nx-roles'); ?>
 			<p class="nx-note">We will replace this note with specific roles, locations, and closing dates when a hire is actually open.</p>
-			<a class="btn nx-btn nx-btn--teal" href="#apply">Introduce yourself</a>
+			<a class="btn nx-btn" href="#apply">Introduce yourself</a>
 		</div>
-		<?php sovassa_next_still('careers', 'Glowing interface panels linked into one piece of work.'); ?>
 	</div>
 </section>
 <section class="nx-band nx-light" aria-labelledby="nx-culture">
@@ -48,10 +47,10 @@ sovassa_next_hero($page, array('film' => 'careers'));
 		<?php sovassa_next_line($page['process']); ?>
 	</div>
 </section>
-<section class="nx-band nx-ask" id="apply" aria-labelledby="nx-apply">
+<section class="nx-band nx-light nx-tone nx-tone--night nx-ask" id="apply" aria-labelledby="nx-apply">
 	<div class="nx-wrap nx-split nx-split--top">
 		<?php sovassa_next_head('A short note is enough.', 'Tell us the work you want to do. We will reply if there is a conversation worth having.', 'nx-apply'); ?>
-		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<h3>Introduce yourself</h3>
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('application'); ?>

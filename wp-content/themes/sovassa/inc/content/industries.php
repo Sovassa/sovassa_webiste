@@ -30,7 +30,7 @@ return array(
 		'services'         => array('web-development', 'content-marketing', 'seo'),
 		'faq'              => array(
 			array('q' => 'Do you write the service pages?', 'a' => 'Yes, when content is part of the engagement. We draft from how the firm already sells, and your team approves anything that describes the work.'),
-			array('q' => 'Will you publish client names?', 'a' => 'Only when the firm is comfortable sharing them. Until then the page describes the offer, not a borrowed result.'),
+			array('q' => 'Will you publish client names?', 'a' => 'Only when the firm is comfortable sharing them. We ask before we name anyone.'),
 		),
 	),
 	'industries/ecommerce' => array(
@@ -183,7 +183,7 @@ return array(
 		'services'         => array('web-development', 'ui-ux-design', 'content-marketing'),
 		'faq'              => array(
 			array('q' => 'Do you build the SaaS product itself?', 'a' => 'When the engagement includes product development. This page is also for teams that already have a product and need the site, onboarding, and explanation to catch up.'),
-			array('q' => 'Will you invent usage numbers?', 'a' => 'No. Proof on the site comes from a result the company can share. Until then the page describes the workflow, not a metric we made up.'),
+			array('q' => 'Will you invent usage numbers?', 'a' => 'No. Proof on the site comes from a result your company can measure and is happy to share.'),
 		),
 	),
 	'industries/startups' => array(

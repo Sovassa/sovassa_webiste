@@ -14,17 +14,16 @@ $config   = sovassa_config();
 $capture  = $args['page']['capture'];
 $contact  = sovassa_page('contact');
 $services = ($contact && !empty($contact['services'])) ? $contact['services'] : array();
-$media    = get_template_directory_uri() . '/assets/videos/solutions';
 ?>
 <section class="nx-contact" id="contact" aria-labelledby="nx-contact-title">
-	<div class="nx-film" aria-hidden="true"><video muted loop playsinline preload="none" poster="<?php echo esc_url($media . '-poster.webp'); ?>" data-film="<?php echo esc_url($media . '.mp4'); ?>"></video></div>
+	<?php sovassa_next_stage('foot', 'night'); ?>
 	<div class="nx-wrap nx-contact__grid">
 		<div class="nx-contact__copy">
 			<h2 id="nx-contact-title"><?php echo esc_html($copy['title']); ?></h2>
 			<p><?php echo esc_html($copy['text']); ?></p>
 			<p class="nx-contact__lines"><a href="<?php echo esc_url('mailto:' . $config['email']); ?>"><?php echo esc_html($config['email']); ?></a><a href="<?php echo esc_url('tel:' . $config['phone']); ?>"><?php echo esc_html($config['phone_display']); ?></a><a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
 		</div>
-		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<h3><?php echo esc_html($args['page']['contact']['form']); ?></h3>
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('contact'); ?>
@@ -41,7 +40,7 @@ $media    = get_template_directory_uri() . '/assets/videos/solutions';
 			<?php sovassa_consent_field(); ?>
 			<button class="nx-btn" type="submit">Send my request</button>
 		</form>
-		<div class="nx-faq" id="faq">
+		<div class="nx-asks" id="faq">
 			<h2><?php echo esc_html($copy['faq']); ?></h2>
 			<?php foreach ($args['page']['faq'] as $item) : ?>
 				<details name="nx-faq">
@@ -56,7 +55,7 @@ $media    = get_template_directory_uri() . '/assets/videos/solutions';
 				<label for="nx-capture-input"><?php echo esc_html($capture['placeholder']); ?></label>
 				<div class="nx-capture__row">
 					<input id="nx-capture-input" type="text" name="brief" autocomplete="url">
-					<button class="nx-btn nx-btn--teal" type="submit"><?php echo esc_html($capture['button']); ?></button>
+					<button class="nx-btn" type="submit"><?php echo esc_html($capture['button']); ?></button>
 				</div>
 				<p>Free. <?php echo esc_html($capture['note']); ?></p>
 			</div>

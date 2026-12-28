@@ -6,7 +6,7 @@
  */
 
 get_header();
-sovassa_next_hero(array('title' => wp_strip_all_tags(get_the_archive_title()), 'intro' => 'Writing filed under this topic.', 'primary_cta' => false));
+sovassa_next_hero(array('title' => wp_strip_all_tags(get_the_archive_title()), 'intro' => 'Writing filed under this topic.', 'primary_cta' => false), array());
 ?>
 <section class="nx-band nx-light nx-insights" aria-label="Articles">
 	<div class="nx-wrap">

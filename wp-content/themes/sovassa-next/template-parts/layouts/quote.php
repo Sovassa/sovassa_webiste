@@ -32,7 +32,7 @@ $horizons = array(
 	'planning'   => 'Exploring ahead',
 );
 $brief = isset($_GET['brief']) ? sanitize_text_field(wp_unslash($_GET['brief'])) : '';
-sovassa_next_hero($page);
+sovassa_next_hero($page, array());
 ?>
 <section class="nx-light nx-quote" id="quote" aria-labelledby="nx-quote">
 	<div class="nx-wrap nx-quote__grid quote-estimator-layout">
@@ -99,7 +99,7 @@ sovassa_next_hero($page);
 		</aside>
 	</div>
 </section>
-<section class="nx-band" aria-labelledby="nx-after">
+<section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-after">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('What happens next.', 'We read the brief before we suggest a meeting.', 'nx-after'); ?>
 		<?php sovassa_next_line($page['after']); ?>
