@@ -168,10 +168,10 @@ const pieces = {
     const cards = [["What it costs", 0.24, white], ["How long it takes", -0.02, ice], ["Who owns it", -0.28, teal]].map(([w, z, mat]) => { const g = group(slab(1.48, 0.95, 0.09, 0.05, mat, 0.015), at(face(1.48, 0.95, (k) => { words(k, w, 0.1, 0.18, 0.158); }), 0, 0, 0.028)); g.z = z; return g; });
     return { size: [1, 1], view: [0.3, -0.42, 0], parts: group(tray, ...cards), play(t) { cards.forEach((c, i) => { const m = step(t, 0.08 + (2 - i) * 0.2, 0.42 + (2 - i) * 0.2); c.position.set(0, mix(0.32, 0.58 + i * 0.36, m) + 0.08 * sin(PI * m), c.z); c.rotation.x = -0.08; }); } };
   },
-  // Contact: "A few lines are enough. You get a rough cost range and the next step."
+  // Contact: "A few lines are enough. We reply with a clear next step and a written estimate."
   estimate() {
     const w = 1.9, h = 1.2, back = at(slab(w, h, 0.09, 0.06, teal, 0.02), 0, 0, -0.1), front = cut(soft([[-w / 2, h / 2 - 0.04], [0, -0.08], [w / 2, h / 2 - 0.04], [w / 2, -h / 2], [-w / 2, -h / 2]], 0.08), 0.03, navy, 0.015), lid = group(cut(soft([[-w / 2 + 0.02, 0], [w / 2 - 0.02, 0], [0, 0.68]], 0.1), 0.02, navy, 0.015)); front.position.z = 0.12; lid.position.set(0, h / 2 - 0.03, -0.06);
-    const sheet = group(slab(1.6, 1.35, 0.08, 0.04, white, 0.012), at(face(1.6, 1.35, (k) => { words(k, "Cost range", 0.13, 0.2, 0.15); pill(k, 0.13, 0.34, 1.3, 0.1, 0.05, "#d8e4ea"); pill(k, 0.5, 0.34, 0.55, 0.1, 0.05, AQUA); words(k, "Next step", 0.13, 0.64, 0.15); pill(k, 0.13, 0.78, 0.95, 0.07, 0.035, LINE); }), 0, 0, 0.024));
+    const sheet = group(slab(1.6, 1.35, 0.08, 0.04, white, 0.012), at(face(1.6, 1.35, (k) => { words(k, "Your estimate", 0.13, 0.2, 0.15); pill(k, 0.13, 0.34, 1.3, 0.1, 0.05, "#d8e4ea"); pill(k, 0.5, 0.34, 0.55, 0.1, 0.05, AQUA); words(k, "Next step", 0.13, 0.64, 0.15); pill(k, 0.13, 0.78, 0.95, 0.07, 0.035, LINE); }), 0, 0, 0.024));
     const ok = tick(); ok.scale.setScalar(1.5);
     return { size: [1, 1], view: [0.16, -0.42, 0.05], parts: group(back, lid, sheet, front, ok), play(t) { lid.rotation.x = mix(PI - 0.06, -0.2, step(t, 0.05, 0.35)); lid.position.z = mix(0.17, -0.1, step(t, 0.05, 0.35)); sheet.position.set(0, mix(-0.02, 0.62, step(t, 0.32, 0.78)), 0.02); sheet.visible = t > 0.03; ok.scale.setScalar(1.6 * pop(t, 0.8, 0.98)); ok.position.set(0.78, 1.15, 0.12); } };
   },

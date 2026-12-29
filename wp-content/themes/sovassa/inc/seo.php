@@ -547,7 +547,7 @@ function sovassa_legacy_redirect_map() {
 		'services/ai-automation'             => '/ai-automation/',
 		'privacy-policy'                     => '/privacy/',
 		'request-quote'                      => '/get-a-quote/',
-		'website-conversion-optimisation-2'  => '/website-conversion-optimisation/',
+		'website-conversion-optimisation-2'  => '/why-websites-do-not-generate-leads/',
 	);
 }
 
@@ -561,6 +561,12 @@ function sovassa_legacy_redirect_target($path) {
 	$map = sovassa_legacy_redirect_map();
 	if (isset($map[$path])) {
 		return $map[$path];
+	}
+	// A merged article forwards only while it is not public, so one that is still published keeps its own address.
+	$merged = sovassa_merged_articles();
+	if (isset($merged[$path])) {
+		$post = get_page_by_path($path, OBJECT, 'post');
+		return $post instanceof WP_Post && 'publish' === $post->post_status ? '' : '/' . $merged[$path] . '/';
 	}
 	if (str_starts_with($path, 'solutions/') && !sovassa_page($path)) {
 		return '/solutions/';

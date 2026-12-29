@@ -62,7 +62,7 @@ return array(
 	),
 	'closing'  => array(
 		'title' => 'Tell us what you want to build or grow.',
-		'text'  => 'A few lines are enough. You get a rough cost range and the next step.',
+		'text'  => 'A few lines are enough. We reply with a clear next step and, after we talk, a written estimate.',
 		'faq'   => 'Questions people ask first',
 		'plan'  => 'Already have a website?',
 	),

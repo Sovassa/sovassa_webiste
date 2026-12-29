@@ -23,9 +23,9 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 				<li><a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('whatsapp'); ?><span><small>WhatsApp</small><?php echo esc_html($config['phone_display']); ?></span></a></li>
 			</ul>
 			<div class="nx-fast">
-				<h3>Prefer a 15-minute direct engineering call?</h3>
-				<p>Book a slot directly with our senior solutions engineering team.</p>
-				<button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Schedule discovery call</button>
+				<h3>Would you rather talk?</h3>
+				<p>Choose a day and time for a 15-minute Google Meet call.</p>
+				<button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Book a call</button>
 			</div>
 		</div>
 		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">

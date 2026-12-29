@@ -197,7 +197,7 @@ return array(
 		'meta_title'       => 'Startup Websites and First Releases | Sovassa Technologies',
 		'meta_description' => 'An MVP or launch site, a plain offer, and a way to learn from first enquiries, for startups that cannot wait until the brand feels finished enough to launch.',
 		'crumb_parent'     => $industry_parent,
-		'secondary_cta'    => array('label' => 'All industries', 'url' => 'industries'),
+		'secondary_cta'    => array('label' => 'Build your first app', 'url' => 'first-app'),
 		'featured_case_id' => 'taxi',
 		'challenge'        => 'The idea is larger than the first release, and the company is waiting to look finished before it talks to buyers. The site, when it exists, describes a vision instead of a job someone can try.',
 		'support'          => 'We cut the first version to one job, ship a launch site that explains it, and leave a way to hear from the first enquiries. The brand can stay plain until the offer is real.',

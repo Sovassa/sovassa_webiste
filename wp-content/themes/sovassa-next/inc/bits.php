@@ -39,6 +39,7 @@ function sovassa_next_topic($slug) {
 		'work/ride-hailing'                => array('', 'taxi'),
 		'work/marketplace'                 => array('', 'escrow'),
 		'solutions'                        => array('bundle'),
+		'first-app'                        => array('first'),
 		'about'                            => array('room'),
 		'contact'                          => array('estimate'),
 	);

@@ -30,7 +30,7 @@
 .is-pinned .nx-part > .nx-bits { opacity: calc(var(--in) * (1 - var(--out))); transform: translateY(calc((1 - var(--in)) * 90px - var(--out) * 120px)); }
 .is-pinned .nx-part:not(.is-on) > .nx-bits { visibility: hidden; }
 
-@media (max-width: 1000px) { .nx-bit--under { left: auto; right: 0; top: calc(50% - var(--h) / 2); } .nx-bit { --h: calc(104px * var(--s)); } .nx-bit ~ .nx-bit, .nx-part > .nx-bits { display: none; } }
+@media (max-width: 1000px) { .nx-bit.nx-bit--under { left: auto; right: 0; top: calc(50% - var(--h) / 2); } .nx-bit { --h: calc(104px * var(--s)); left: min(calc(var(--x) * 1% - var(--w) / 2), calc(100% - var(--w))); } .nx-bit ~ .nx-bit, .nx-part > .nx-bits { display: none; } }
 /* Small screens: one small scene, beside or just above the heading. */
 @media (max-width: 680px) {
   .nx-bits:is(.nx-bits--services, .nx-bits--process, .nx-bits--faq, .nx-bits--contact, .nx-bits--hero, .nx-bits--end) .nx-bit { --h: 72px; left: auto; right: var(--gutter); top: 0; }

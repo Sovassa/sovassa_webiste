@@ -22,6 +22,7 @@ function sovassa_next_photo($slug) {
 		'social-media-marketing'           => 'social',
 		'google-ads'                       => 'ads',
 		'content-marketing'                => 'content',
+		'first-app'                        => 'app',
 		'solutions'                        => 'discover',
 		'industries'                       => 'ind-shop',
 		'industries/professional-services' => 'ind-pro',
@@ -187,6 +188,20 @@ function sovassa_next_post_photo($post) {
 	$services = sovassa_services_for_post($post);
 	$photos   = $services && isset($pool[$services[0]]) ? $pool[$services[0]] : array('hero', 'team', 'discover');
 	return $photos[$post->ID % count($photos)];
+}
+
+/**
+ * Links to the pages for each market.
+ *
+ * @param array<int, string> $names Page names under where-we-work.
+ */
+function sovassa_next_markets($names) {
+	$items = array();
+	foreach ($names as $name) {
+		$place   = sovassa_page('where-we-work/' . $name);
+		$items[] = array('title' => $place['nav_label'], 'text' => $place['card'], 'slug' => 'where-we-work/' . $name);
+	}
+	sovassa_next_rows($items);
 }
 
 /**

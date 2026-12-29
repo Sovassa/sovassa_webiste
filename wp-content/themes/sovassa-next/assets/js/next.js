@@ -19,6 +19,20 @@
 
   /* ---------- Works with or without motion ---------- */
 
+  // The time right now in each city, on the pages for each market.
+  var clocks = $$("[data-zone]");
+  function tick() {
+    clocks.forEach(function (el) {
+      try {
+        var time = new Date().toLocaleTimeString("en-US", { timeZone: el.getAttribute("data-zone"), hour: "numeric", minute: "2-digit" }).split(/\s/);
+        el.textContent = time[0];
+        el.appendChild(document.createElement("small")).textContent = time[1] + " now";
+        el.hidden = false;
+      } catch (ignore) {}
+    });
+  }
+  if (clocks.length) { tick(); setInterval(tick, 10000); }
+
   // AI example: steps run in order, then wait for the visitor to approve.
   $$("[data-flow]").forEach(function (list) {
     var items = $$("li", list), ok = $("[data-approve]", list), ask = ok.textContent, status = list.parentNode.querySelector("[data-flow-status]");

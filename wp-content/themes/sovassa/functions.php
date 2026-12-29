@@ -5,8 +5,8 @@
  * @package Sovassa
  */
 
-define('SOVASSA_VERSION', '2.4.0');
-define('SOVASSA_SEED_VERSION', '6');
+define('SOVASSA_VERSION', '2.5.0');
+define('SOVASSA_SEED_VERSION', '7');
 
 require get_template_directory() . '/inc/config.php';
 require get_template_directory() . '/inc/content.php';

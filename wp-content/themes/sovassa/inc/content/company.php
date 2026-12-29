@@ -254,7 +254,7 @@ return array(
 		'contact'          => array(
 			'eyebrow' => 'Start a project',
 			'title'   => 'Have something worth building? Let’s talk.',
-			'text'    => 'Tell us what you want to change. We reply with whether we can help, a rough range, and the next step.',
+			'text'    => 'Tell us what you want to change. We reply with whether we can help, what it involves, and the next step.',
 			'form'    => 'Get a free consultation',
 		),
 	),

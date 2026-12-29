@@ -15,6 +15,7 @@ $footer_columns = array(
 		'links' => array(
 			array('Web Development', 'web-development'),
 			array('Mobile Apps', 'mobile-app-development'),
+			array('Your First App', 'first-app'),
 			array('UI/UX Design', 'ui-ux-design'),
 			array('AI & Automation', 'ai-automation'),
 			array('SEO', 'seo'),
@@ -40,6 +41,7 @@ $footer_columns = array(
 		'links' => array(
 			array('About Us', 'about'),
 			array('Work', 'work'),
+			array('Where We Work', 'where-we-work'),
 			array('Insights', 'insights'),
 			array('Technologies', 'technologies'),
 			array('Careers', 'careers'),

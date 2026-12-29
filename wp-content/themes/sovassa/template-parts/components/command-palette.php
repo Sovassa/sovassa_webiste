@@ -110,7 +110,7 @@
 				<a href="<?php echo esc_url(home_url('/telemedicine-app-development-guide/')); ?>" class="cmd-item" data-title="Telemedicine App Development Guide HIPAA WebRTC EHR">
 					<span class="cmd-item__icon"><?php sovassa_icon('shield'); ?></span>
 					<span class="cmd-item__body">
-						<strong>Telemedicine App Development: Architecture &amp; HIPAA</strong>
+						<strong>How to build a telemedicine app</strong>
 						<small>WebRTC encrypted audio/video, FHIR/HL7 EHR &amp; cost breakdown</small>
 					</span>
 					<span class="cmd-item__tag">Guide</span>
@@ -118,7 +118,7 @@
 				<a href="<?php echo esc_url(home_url('/how-to-build-a-taxi-booking-app/')); ?>" class="cmd-item" data-title="How to Build a Taxi Booking App Driver Dispatch Geolocation">
 					<span class="cmd-item__icon"><?php sovassa_icon('globe'); ?></span>
 					<span class="cmd-item__body">
-						<strong>How to Build an On-Demand Taxi Booking &amp; Dispatch App</strong>
+						<strong>How to build a taxi booking app</strong>
 						<small>Redis Geospatial, WebSocket driver telemetry &amp; surge pricing</small>
 					</span>
 					<span class="cmd-item__tag">Guide</span>
@@ -126,7 +126,7 @@
 				<a href="<?php echo esc_url(home_url('/multi-vendor-marketplace-development-guide/')); ?>" class="cmd-item" data-title="Multi-Vendor Marketplace Development Guide Escrow Stripe Connect">
 					<span class="cmd-item__icon"><?php sovassa_icon('layers'); ?></span>
 					<span class="cmd-item__body">
-						<strong>Custom Multi-Vendor Marketplace Development Guide</strong>
+						<strong>How to build a multi-vendor marketplace</strong>
 						<small>Vendor onboarding, automated split escrow via Stripe Connect</small>
 					</span>
 					<span class="cmd-item__tag">Guide</span>
