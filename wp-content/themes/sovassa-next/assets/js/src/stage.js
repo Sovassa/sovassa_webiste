@@ -29,7 +29,12 @@ function start() {
   canvas.setAttribute("aria-hidden", "true");
   try { gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); } catch (e) { return; }
   const small = innerWidth < 1001;
-  let ratio = min(devicePixelRatio || 1, small ? 1.75 : 2);
+  // Phone screens pack in up to three pixels per point, and anything much below that looks blurry in the hand.
+  const touch = matchMedia("(hover: none) and (pointer: coarse)").matches, dense = devicePixelRatio || 1;
+  let ratio = min(dense, touch ? 3 : small ? 1.75 : 2);
+  // Battery savers hold phones at 30 frames a second (33 ms each). That is not a slow phone, so only longer frames
+  // count there, and the picture never gets softer than two pixels per point.
+  const softest = touch ? min(dense, 2) : 0.75, lag = touch ? 42 : 26;
   gl.setPixelRatio(ratio);
   gl.toneMapping = NeutralToneMapping;
   gl.toneMappingExposure = 1.02;
@@ -568,7 +573,7 @@ function start() {
       if (show < 0.05) return;
       const home = layer.getBoundingClientRect();
       tags.forEach((t, i) => {
-        const [x, y] = find(i); t.style.transform = "translate(" + (x - home.left).toFixed(1) + "px," + (y - home.top).toFixed(1) + "px)";
+        const [x, wy] = find(i), y = wy - (slot.shift || 0); t.style.transform = "translate(" + (x - home.left).toFixed(1) + "px," + (y - home.top).toFixed(1) + "px)";
         // The open card slides sideways when it would leave the free space.
         if (i === now) { const half = t.lastElementChild.offsetWidth / 2 + 14, lo = slot.left + half, hi = min(vw, slot.left + slot.width) - half; t.style.setProperty("--slide", (max(lo, min(hi, x)) - x).toFixed(1) + "px"); }
       });
@@ -909,12 +914,34 @@ function start() {
   views.forEach((v) => { v.group.visible = false; scene.add(v.group); });
   document.body.prepend(canvas);
 
-  let vw = 0, vh = 0, unit = 1;
+  // Phones scroll the page without waiting for script, so a drawing on a fixed canvas falls behind its
+  // place. There, each place gets its own canvas that scrolls with the page, and the models are copied into it.
+  const narrow = matchMedia("(max-width: 1000px), (max-height: 559px)");
+  const PAD = 48, sheets = new Map();
+  let flow = false, vw = 0, vh = 0, unit = 1, made = "";
   function size() {
-    vw = root.clientWidth; vh = canvas.clientHeight || innerHeight;
-    gl.setPixelRatio(ratio); gl.setSize(vw, vh, false);
+    const next = touch && narrow.matches && !still, w = root.clientWidth;
+    // Showing or hiding the browser's toolbar is not a new size.
+    if (next && flow && w === vw && made === "flow" + w + "/" + ratio + "/" + tallest()) return;
+    if (!canvas.isConnected) document.body.prepend(canvas);
+    flow = next; vw = w; vh = canvas.clientHeight || innerHeight;
+    const high = flow ? tallest() : vh, now = (flow ? "flow" : "page") + vw + "/" + ratio + "/" + high;
+    if (now !== made) { made = now; gl.setPixelRatio(ratio); gl.setSize(vw, high, false); }
+    if (flow) canvas.remove(); else { sheets.forEach((c) => c.remove()); sheets.clear(); }
     camera.aspect = vw / vh; camera.updateProjectionMatrix();
     unit = 2 * DIST * Math.tan(camera.fov * PI / 360) / vh;
+  }
+  function tallest() { return Math.ceil(max(...places.map((e) => e.offsetHeight))) + PAD * 2; }
+  function sheet(el, r) {
+    let c = sheets.get(el);
+    if (!c) { c = document.createElement("canvas"); c.className = "nx-stage-sheet"; c.setAttribute("aria-hidden", "true"); el.append(c); sheets.set(el, c); }
+    // A new size empties a canvas, so it only changes here, right before the model is drawn again.
+    const h = Math.ceil(r.height) + PAD * 2, fit = vw + "/" + h + "/" + ratio + "/" + r.left;
+    if (c.fit !== fit) {
+      c.fit = fit; c.width = Math.floor(vw * ratio); c.height = Math.floor(h * ratio);
+      c.style.cssText = "left:" + -r.left + "px;top:" + -PAD + "px;width:" + vw + "px;height:" + h + "px";
+    }
+    return c;
   }
   size();
   addEventListener("resize", size);
@@ -929,14 +956,21 @@ function start() {
 
   function frame(dt) {
     px += (mx - px) * min(1, dt * 4); py += (my - py) * min(1, dt * 4);
-    gl.clear();
-    let drew = false;
+    if (!flow) gl.clear();
+    let drew = false, early = false;
     views.forEach((v) => {
       const pinned = v.els.length > 1 && v.els[0].closest(".is-pinned");
       (pinned ? [v.els[0].closest("[data-show]")] : v.els).forEach((el) => {
-        const r = el.getBoundingClientRect();
+        let r = el.getBoundingClientRect();
         if (!pinned && !r.width) return;
-        if (r.bottom < -60 || r.top > vh + 60) return;
+        const near = r.bottom >= -60 && r.top <= vh + 60;
+        if (!near) {
+          // Phones: draw one coming place ahead of time, so it is never empty when it scrolls in.
+          if (!flow || early || clock < 2.5 || sheets.has(el)) return;
+          early = true;
+          const top = clamp(r.top, -r.height, vh);
+          r = { left: r.left, top, width: r.width, height: r.height, bottom: top + r.height, shift: top - r.top };
+        }
         const slot = v.tick(dt, { el, rect: r });
         if (!slot || !slot.width) return;
         // Pinned scenes leave with their section.
@@ -947,7 +981,13 @@ function start() {
         if (v.group.position.z) v.group.position.z = 0;
         views.forEach((o) => { o.group.visible = o === v; });
         
-        gl.clearDepth(); gl.render(scene, camera); drew = true; if (v.after) v.after();
+        if (flow) {
+          const c = sheet(el, r), k2 = c.getContext("2d");
+          camera.setViewOffset(vw, vh, 0, r.top - PAD, vw, canvas.height / ratio);
+          gl.clear(); gl.render(scene, camera); camera.clearViewOffset();
+          k2.globalCompositeOperation = "copy"; k2.drawImage(canvas, 0, 0);
+        } else { gl.clearDepth(); gl.render(scene, camera); }
+        drew = true; if (v.after) v.after();
         v.group.position.set(0, 0, 0);
       });
     });
@@ -967,7 +1007,9 @@ function start() {
   };
   window.SovassaStage.info = () => ({ ratio, calls: gl.info.render.calls, tris: gl.info.render.triangles, slow });
 
-  let last = 0, slow = 0, seen = 0, stopped = false;
+  // On phones the picture never changes its sharpness while the page is moving.
+  let last = 0, slow = 0, seen = 0, stopped = false, moved = 0;
+  addEventListener("scroll", () => { moved = performance.now(); }, { passive: true });
   function loop(now) {
     if (stopped) return;
     requestAnimationFrame(loop);
@@ -978,9 +1020,9 @@ function start() {
       // Slow computers get a softer picture first, then the still one.
       seen++;
       if (seen > 30 && real < 400) slow = slow * 0.96 + real * 0.04;
-      if (base.keep) return;
-      if (seen > 120 && slow > 26 && ratio > 0.8) { ratio = max(0.75, ratio * 0.72); slow = 16; seen = 60; size(); }
-      else if (seen > 240 && slow > 60) { stopped = true; root.classList.remove("has-stage"); canvas.remove(); }
+      if (base.keep || (flow && now - moved < 400)) return;
+      if (seen > 120 && slow > lag && ratio > softest + 0.05) { ratio = max(softest, ratio * 0.72); slow = 16; seen = 60; size(); }
+      else if (seen > 240 && slow > 60) { stopped = true; root.classList.remove("has-stage"); canvas.remove(); sheets.forEach((c) => c.remove()); }
     }
   }
   document.fonts.load("600 40px 'Host Grotesk'").then(() => {

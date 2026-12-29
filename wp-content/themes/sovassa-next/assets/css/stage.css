@@ -4,6 +4,11 @@
 html { background: var(--pearl) radial-gradient(90vmax 70vmax at 68% 38%, #fbfcfd 0%, #eef2f5 42%, #dbe2e8 100%) no-repeat fixed; }
 .nx-stage { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 0.7s; }
 .has-stage .nx-stage { opacity: 1; }
+/* Phones: each model has its own canvas, which scrolls with the page behind the words. */
+.nx-stage-sheet { position: absolute; z-index: -1; max-width: none; pointer-events: none; }
+/* iPhones and iPads have no fixed page background: Safari repaints it as the page moves, which leaves a seam.
+   This is the same picture without "fixed", over the gradient's own outer colour. */
+@supports (-webkit-touch-callout: none) { html { background-color: #dbe2e8; background-attachment: scroll; } }
 .nx main { position: relative; z-index: 1; }
 .nx-footer { position: relative; z-index: 1; }
 

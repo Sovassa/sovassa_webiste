@@ -10,6 +10,8 @@
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hover = window.matchMedia("(hover: hover)").matches;
+  // Phones and tablets scroll the page themselves, without waiting for script.
+  var touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   var saveData = navigator.connection && navigator.connection.saveData;
   var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
   var canMove = !still && gsap && ScrollTrigger;
@@ -112,11 +114,16 @@
     main.classList.remove("is-measure");
   }
   if (bits.length) {
-    var again;
+    var again, wideWas = window.innerWidth;
     clear();
     if (document.fonts) document.fonts.ready.then(clear);
     window.addEventListener("load", function () { setTimeout(clear, 300); });
-    window.addEventListener("resize", function () { clearTimeout(again); again = setTimeout(clear, 200); });
+    window.addEventListener("resize", function () {
+      // On phones the toolbar coming and going also counts as a resize. Nothing has moved then.
+      if (touch && window.innerWidth === wideWas) return;
+      wideWas = window.innerWidth;
+      clearTimeout(again); again = setTimeout(clear, 200);
+    });
   }
 
   // Small drawings wait until they are seen.
@@ -203,7 +210,8 @@
   gsap.registerPlugin(ScrollTrigger);
   gsap.config({ nullTargetWarn: false });
 
-  if (window.Lenis) {
+  // Not on touch screens: its touch listeners make the browser wait for script before it may scroll.
+  if (window.Lenis && !touch) {
     lenis = new window.Lenis({
       lerp: 0.085,
       wheelMultiplier: 0.85,
@@ -219,7 +227,31 @@
       if (locked) lenis.stop(); else lenis.start();
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
+  // Touch screens: hold the page still behind an open menu or window. The listener exists only while one is open.
+  if (touch) (function () {
+    var held = false;
+    function hold(e) {
+      if (e.touches.length > 1) return;
+      // Menus and windows that are longer than the screen still scroll.
+      for (var el = e.target; el && el !== document.body; el = el.parentElement) {
+        if ((el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) || el.type === "range") return;
+      }
+      e.preventDefault();
+    }
+    new MutationObserver(function () {
+      var locked = document.body.classList.contains("modal-open") || document.body.classList.contains("nav-open");
+      if (locked === held) return;
+      held = locked;
+      document[held ? "addEventListener" : "removeEventListener"]("touchmove", hold, { passive: false });
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  })();
   function scrollTo(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: "smooth" }); }
+
+  // Movement that follows the scroll. On touch screens it would trail behind the finger, so the same
+  // movement plays once, smoothly, when the element arrives.
+  function follow(trigger) {
+    return touch ? { duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: trigger.trigger, start: trigger.start, once: true } } : { ease: "none", scrollTrigger: trigger };
+  }
 
   // Drawings lean a few degrees towards the pointer.
   function lean(root) {
@@ -321,7 +353,7 @@
 
   // The founders stand at different depths and come together as the statement lights up.
   $$("[data-people] .nx-founder__photo").forEach(function (el, i) {
-    gsap.fromTo(el, { rotateY: i ? -32 : 26, z: i ? -420 : 160, xPercent: i ? 26 : -14 }, { rotateY: 0, z: 0, xPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 } });
+    gsap.fromTo(el, { rotateY: i ? -32 : 26, z: i ? -420 : 160, xPercent: i ? 26 : -14 }, Object.assign({ rotateY: 0, z: 0, xPercent: 0 }, follow({ trigger: touch ? el.parentNode : "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 })));
     gsap.fromTo($("img", el), { yPercent: -9 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top bottom", end: "bottom top", scrub: true } });
   });
   // Section headings rise line by line.
@@ -331,7 +363,7 @@
     });
   });
   $$(".nx-footer__tagline span").forEach(function (el, i) {
-    gsap.from(el, { yPercent: 70, rotateX: -60, opacity: 0, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-footer", start: "top " + (92 - i * 9) + "%", end: "top " + (62 - i * 9) + "%", scrub: 0.5 } });
+    gsap.from(el, Object.assign({ yPercent: 70, rotateX: -60, opacity: 0, transformOrigin: "50% 100%" }, follow({ trigger: ".nx-footer", start: "top " + (92 - i * 9) + "%", end: "top " + (62 - i * 9) + "%", scrub: 0.5 })));
   });
   // Inner pages: hero cards are dealt in and lean with the pointer, step lines fill, articles show reading progress.
   $$("[data-lean]").forEach(function (root) {
@@ -344,14 +376,14 @@
   $$(".nx-cells, .nx-offers, .nx-markets, .nx-answers, .nx-trio, .nx-patterns, .nx-models__grid, .nx-aims, .nx-tier ul, .nx-minis, .nx-posts").forEach(function (grid) {
     grid.style.perspective = "1600px"; grid.style.position = "relative";
     [].slice.call(grid.children).forEach(function (el) {
-      gsap.from(el, { y: 90, rotateX: -26, z: -160, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: grid, start: function () { return "top+=" + el.offsetTop + " 104%"; }, end: function () { return "top+=" + el.offsetTop + " 74%"; }, scrub: 0.5 } });
+      gsap.from(el, Object.assign({ y: 90, rotateX: -26, z: -160, transformOrigin: "50% 100%" }, follow({ trigger: grid, start: function () { return "top+=" + el.offsetTop + " 104%"; }, end: function () { return "top+=" + el.offsetTop + " 74%"; }, scrub: 0.5 })));
       if (!hover) return;
       el.classList.add("nx-shine");
       el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); });
     });
   });
   $$(".nx-desk").forEach(function (el) {
-    gsap.from(el, { y: 120, rotateX: -16, scale: 0.94, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".nx-contact", start: "top 96%", end: "top 42%", scrub: 0.5 } });
+    gsap.from(el, Object.assign({ y: 120, rotateX: -16, scale: 0.94, transformOrigin: "50% 100%" }, follow({ trigger: ".nx-contact", start: "top 96%", end: "top 42%", scrub: 0.5 })));
   });
   $$(".nx-rows > li, .nx-faq details, .nx-asks details").forEach(function (el) {
     gsap.from(el, { y: 46, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
@@ -494,7 +526,7 @@
   });
   $$(".nx-wall:not(.nx-ring__row)").forEach(function (wall) {
     $$(".nx-brick", wall).forEach(function (el) {
-      gsap.from(el, { y: 90, scale: 0.94, ease: "none", scrollTrigger: { trigger: el, start: "top 105%", end: "top 72%", scrub: 0.4 } });
+      gsap.from(el, Object.assign({ y: 90, scale: 0.94 }, follow({ trigger: el, start: "top 105%", end: "top 72%", scrub: 0.4 })));
     });
   });
 

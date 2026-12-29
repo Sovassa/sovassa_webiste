@@ -25,10 +25,10 @@
 
 ## The 3D stage
 - Source: `assets/js/src/stage.js` (Three.js 0.188, models built in code). Never edit `assets/js/stage.min.js`; run `sh assets/js/src/build.sh` from the theme folder.
-- One fixed canvas sits behind the page. `sovassa_next_stage($kind, $poster)` prints a place for a model, and the canvas draws it there. Mark a see-through light section with `data-studio`; other sections cover the canvas.
+- One fixed canvas sits behind the page. `sovassa_next_stage($kind, $poster)` prints a place for a model, and the canvas draws it there. Mark a see-through light section with `data-studio`; other sections cover the canvas. On phones the page scrolls without waiting for script, so there each place gets its own canvas inside it that scrolls along. Do not tie phone movement to the scroll position: use `follow()` in `next.js`.
 - Models: `show` and `make` (homepage), `mark`, and one per inner page: `browser app nodes layers rank rise tiles target pages orbit cubes stack globe trade trio`.
 - Each place holds a still picture from `assets/images/stage/`, shown until the stage is ready, (`open` has a wide version and an `open-small` one for small screens), and always with reduced motion, data saver, or no 3D support. After changing a model, make its still again: `SovassaStage.still(kind, progress, fill)` in the browser console returns a PNG.
-- It loads after the page. On slow computers it lowers its sharpness, then switches to the stills.
+- It loads after the page. On slow computers it lowers its sharpness, then switches to the stills. Phones draw at their full screen sharpness (up to 3x) and never go below 2x: 30 frames a second is normal there in battery saver, not a sign of a slow phone.
 
 ## Section scenes
 - Small 3D scenes stand in the empty parts of a section. Each one shows what that section says: the taxi section has a car driving to its pin, the marketplace a safe paying three shops, healthcare a signpost for patients and referrers. The owner rejected generic objects (stars, hearts, question marks) on 2026-12-28. Read the section first, then pick or build the scene.
