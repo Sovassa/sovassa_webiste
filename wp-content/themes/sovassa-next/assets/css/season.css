@@ -1,0 +1,87 @@
+/* New Year pop-up. The numbers are pictures of 3D models (assets/js/src/offer.js); this file places and moves them. */
+.ny { position: fixed; inset: 0; width: min(920px, calc(100vw - 32px)); max-width: none; max-height: none; height: fit-content; margin: auto; padding: 0; border: 0; overflow: visible; background: none; color: var(--text); font-family: var(--font); opacity: 0; transform: translateY(36px) scale(0.97); transition: opacity 0.35s, transform 0.7s var(--out), overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+.ny[open].is-in { opacity: 1; transform: none; }
+.ny::backdrop { background: rgba(5, 13, 26, 0.62); backdrop-filter: blur(10px); opacity: 0; transition: opacity 0.35s, overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+.ny[open].is-in::backdrop { opacity: 1; }
+.ny__card { position: relative; padding: 0 clamp(20px, 5vw, 64px) clamp(24px, 4vw, 40px); border-radius: 36px; background: radial-gradient(90% 60% at 50% 12%, #fff, transparent 70%), linear-gradient(180deg, #eef3f6, #d9e8ed); box-shadow: inset 0 1px 0 #fff, 0 50px 120px rgba(5, 13, 26, 0.45); text-align: center; }
+
+/* The art is wider than the card, so the ribbons reach over its edge. */
+.ny__art { position: relative; width: calc(100% + 2 * clamp(20px, 5vw, 64px) + 40px); aspect-ratio: 1620 / 610; margin: 0 calc(-20px - clamp(20px, 5vw, 64px)); translate: 0 -30px; margin-bottom: -34px; pointer-events: none; }
+.ny-part { position: absolute; translate: calc(var(--mx, 0) * var(--far, 0) * 1px) calc(var(--my, 0) * var(--far, 0) * 1px); transition: translate 0.5s var(--out); }
+.ny-part img, .ny-part i { display: block; width: 100%; height: auto; }
+.ny-part--back { --far: -8; left: 1.605%; top: 5.41%; width: 92.531%; }
+.ny-part--front { --far: 20; left: 1.852%; top: 5.902%; width: 93.889%; }
+.ny-part--d2 { --far: 3; left: 12.099%; top: 21.148%; width: 17.099%; }
+.ny-part--d0 { --far: 5; left: 30.556%; top: 24.098%; width: 18.272%; }
+.ny-part--n2, .ny-part--t2 { --far: 8; left: 51.605%; top: 20.82%; width: 16.543%; }
+.ny-part--turn { --far: 10; left: 64.198%; top: -3.279%; width: 32.099%; }
+.ny-part--turn i { aspect-ratio: 520 / 680; background: var(--turn) 0 0 / 500% 400% no-repeat; }
+.ny-part--tag { --far: 15; left: 69.877%; top: 66.721%; width: 23.457%; }
+.ny__still { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* 2026 lands, the 6 turns into a 7, the 27 becomes teal, and the tag is hung on it. */
+.ny .ny-part > * { opacity: 0; }
+.ny.is-in .ny-part > * { animation: ny-drop 0.9s var(--out) both; }
+.ny.is-in .ny-part--d2 > * { animation-delay: 0.1s; }
+.ny.is-in .ny-part--d0 > * { animation-delay: 0.19s; }
+.ny.is-in .ny-part--n2 > * { animation-delay: 0.28s; }
+.ny.is-in .ny-part--turn > * { animation-delay: 0.37s; }
+.ny.is-in .ny-part--t2 > * { animation: ny-fade 0.6s 1.65s both; }
+.ny.is-in .ny-part--back > * { animation: ny-burst 1s var(--out) 1.9s both; }
+.ny.is-in .ny-part--front > * { animation: ny-burst 1.1s var(--out) 1.95s both; }
+.ny.is-in .ny-part--tag > * { transform-origin: 14% 58%; animation: ny-hang 1.3s 2.1s both; }
+@keyframes ny-drop { from { opacity: 0; transform: translateY(-46%) rotate(-7deg); } to { opacity: 1; transform: none; } }
+@keyframes ny-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ny-burst { from { opacity: 0; transform: scale(0.55); } to { opacity: 1; transform: none; } }
+@keyframes ny-hang { 0% { opacity: 0; transform: translateY(-50%) rotate(-38deg); } 28% { opacity: 1; transform: rotate(15deg); } 50% { transform: rotate(-9deg); } 70% { transform: rotate(5deg); } 86% { transform: rotate(-2deg); } 100% { opacity: 1; transform: none; } }
+
+.ny__body { position: relative; }
+.ny h2 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.25rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.nx .ny h2:focus, .nx .ny h2:focus-visible { outline: 0; }
+.ny__body > p { max-width: 46ch; margin: 12px auto 0; color: var(--soft); text-wrap: balance; }
+.ny__both { display: block; margin-top: 24px; padding: 20px 24px 18px; border-radius: 24px; background: var(--navy); text-decoration: none; transition: background 0.3s, transform 0.5s var(--out); }
+.ny .ny__both { color: var(--white); }
+.ny__both:hover { background: #10294a; transform: translateY(-2px); }
+.ny__sum { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
+.ny__sum b { color: var(--teal); font-size: 1.4rem; line-height: 1; }
+.ny__chip { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.11); line-height: 1.2; }
+.ny__chip .icon { flex: none; width: 21px; height: 21px; }
+.ny__chip--gift { background: var(--teal); color: var(--night); }
+.ny__why { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--white); font-size: 0.9375rem; font-weight: 600; line-height: 1.45; }
+.ny__why .icon { flex: none; width: 18px; height: 18px; color: var(--teal); transition: transform 0.4s var(--out); }
+.ny__both:hover .ny__why .icon { transform: translateX(4px); }
+.ny__do { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.ny__do .nx-btn .icon { width: 20px; height: 20px; margin-right: 8px; }
+.ny__close { position: absolute; right: 16px; top: 16px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--white); color: var(--navy); cursor: pointer; transition: transform 0.4s var(--out); }
+.ny__close:hover { transform: rotate(90deg); }
+.ny__close .icon { width: 22px; height: 22px; }
+.ny :is(a, button):focus-visible { outline: 3px solid var(--teal-ink); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .ny__card { padding: 8px 18px 18px; border-radius: 28px; }
+  .ny__art { width: calc(100% + 60px); margin: 30px -30px 2px; translate: 0 -6px; }
+  .ny h2 { font-size: clamp(1.75rem, 8.6vw, 2.25rem); }
+  .ny__body > p { margin-top: 8px; font-size: 1rem; line-height: 1.45; }
+  .ny__both { margin-top: 16px; padding: 14px 12px 12px; border-radius: 20px; }
+  .ny__sum { flex-wrap: wrap; gap: 8px; font-size: 0.9375rem; }
+  .ny__chip { min-height: 40px; padding: 7px 13px; gap: 7px; }
+  .ny__sum b:last-of-type { display: none; }
+  .ny__why { margin-top: 8px; font-size: 0.9375rem; }
+  .ny__do { flex-direction: column; gap: 8px; margin-top: 14px; }
+  .ny__do .nx-btn { min-height: 50px; }
+  .ny__close { right: 10px; top: 10px; }
+}
+/* Short screens: the art gets smaller first, then the card scrolls. */
+@media (max-height: 720px) { .ny__art { width: 74%; margin: 0 auto -4px; translate: 0 -10px; } .ny__both { margin-top: 14px; padding-block: 14px 12px; } .ny__do { margin-top: 14px; } }
+@media (max-height: 620px) { .ny__card { max-height: calc(100dvh - 24px); overflow: auto; } .ny__art { width: min(74%, 340px); translate: none; margin: 14px auto 6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ny, .ny::backdrop, .ny-part, .ny__both, .ny__close { transition: none; }
+  .ny { transform: none; }
+  .ny-part { display: none; }
+  .ny__still { display: block; }
+}
+
+.nx-season { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--teal-ink); font-weight: 600; text-underline-offset: 4px; }
+.nx-added { display: flex; gap: 12px; margin: 0 0 24px; padding: 16px 18px; border-radius: 18px; background: #d8f3f3; color: var(--navy); line-height: 1.45; }
+.nx-added[hidden] { display: none; }
+.nx-added .icon { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--teal-ink); }

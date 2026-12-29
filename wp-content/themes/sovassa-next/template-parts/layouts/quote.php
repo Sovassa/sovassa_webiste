@@ -12,6 +12,7 @@ $page   = $args['page'];
 $tracks = array(
 	'web'    => array('Website', 'A company site, landing pages, or an online shop', 'code'),
 	'app'    => array('Mobile or web app', 'For phones, browsers, or both', 'layers'),
+	'both'   => array('Website and app', 'Planned and built together', 'globe'),
 	'ai'     => array('AI and automation', 'Assistants, and less copying and pasting', 'spark'),
 	'ux'     => array('Design', 'Screens and a prototype, before any building', 'pen'),
 	'growth' => array('Marketing and SEO', 'Search, content, social media, and ads', 'growth'),
@@ -32,6 +33,7 @@ $horizons = array(
 	'enterprise' => 'Later than that',
 	'planning'   => 'Just exploring',
 );
+$offer = sovassa_season();
 $brief = isset($_GET['brief']) ? sanitize_text_field(wp_unslash($_GET['brief'])) : '';
 sovassa_next_hero($page, array());
 ?>
@@ -41,6 +43,7 @@ sovassa_next_hero($page, array());
 			<h2 id="nx-quote" class="nx-quote__title">Your project</h2>
 			<p class="nx-quote__at nx-needs-js" aria-live="polite">Step <span data-step-now>1</span> of 3</p>
 			<span class="nx-quote__bar nx-needs-js" aria-hidden="true"><i></i></span>
+			<?php if ($offer) : ?><p class="nx-added" data-offer-added="<?php echo esc_attr($offer['id']); ?>" data-until="<?php echo esc_attr($offer['until']); ?>" hidden><?php sovassa_icon('check'); ?><span><?php echo esc_html($offer['added']); ?></span></p><?php endif; ?>
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('quote'); ?>
 			<input type="hidden" name="timeline" id="quote-timeline-input" value="">

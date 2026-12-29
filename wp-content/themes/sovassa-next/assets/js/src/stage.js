@@ -934,7 +934,7 @@ async function start() {
 
   // Phones scroll the page without waiting for script, so a drawing on a fixed canvas falls behind its
   // place. There, each place gets its own canvas that scrolls with the page, and the models are copied into it.
-  const narrow = matchMedia("(max-width: 1000px), (max-height: 559px)");
+  const narrow = matchMedia("(max-width: 1000px), (max-height: 559px), (max-aspect-ratio: 9999/10000)");
   const PAD = 48, sheets = new Map();
   let flow = false, vw = 0, vh = 0, unit = 1, made = "";
   function size() {

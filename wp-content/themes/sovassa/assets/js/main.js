@@ -739,7 +739,14 @@ document.querySelectorAll(".article__body table").forEach(function (table) {
   remember();
   window.addEventListener("surecookie_gcm_updated", remember);
 
-  if (location.pathname.indexOf("/thank-you") === 0) store(DRAFT, null);
+  // The visitor chose the seasonal offer: from its pop-up, or by opening a link with ?offer=. The server checks that it still runs.
+  var OFFER = "sovassa_offer", asked = new URLSearchParams(location.search).get("offer");
+  if (asked && /^[a-z0-9-]{1,40}$/.test(asked)) store(OFFER, asked);
+  document.querySelectorAll("[data-offer-added]").forEach(function (note) {
+    note.hidden = store(OFFER) !== note.getAttribute("data-offer-added") || Date.now() > Number(note.getAttribute("data-until")) * 1000;
+  });
+
+  if (location.pathname.indexOf("/thank-you") === 0) { store(DRAFT, null); store(OFFER, null); }
 
   function typed(form) {
     return Array.prototype.filter.call(form.elements, function (field) {
@@ -751,6 +758,7 @@ document.querySelectorAll(".article__body table").forEach(function (table) {
     form.addEventListener("submit", function () {
       form.elements.sovassa_seconds.value = ((Date.now() - opened) / 1000).toFixed(1);
       form.elements.sovassa_campaign.value = here || (allowed() && store(CAMPAIGN)) || "";
+      if (form.elements.sovassa_offer) form.elements.sovassa_offer.value = store(OFFER) || asked || "";
       store(DRAFT, JSON.stringify({ form: index, path: location.pathname, values: typed(form).map(function (field) {
         return [field.name, /^(radio|checkbox)$/.test(field.type) ? field.checked : field.value];
       }) }));

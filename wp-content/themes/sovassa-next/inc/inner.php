@@ -157,8 +157,8 @@ function sovassa_next_tiles($slugs) {
 		$item  = sovassa_page($slug);
 		$photo = 'digital-marketing' === $slug ? 'digital' : sovassa_next_photo($slug);
 		$drawn = (bool) locate_template('template-parts/home/scene-' . $photo . '.php');
-		// Products we have built show the still picture of their own 3D model.
-		$model = isset($item['layout'], $item['case']) && 'product' === $item['layout'] ? sovassa_next_world(array('id' => $item['case'])) : '';
+		// Products we have built, and offers, show the still picture of their own 3D model.
+		$model = isset($item['layout'], $item['case']) && 'product' === $item['layout'] ? sovassa_next_world(array('id' => $item['case'])) : (isset($item['stage']) ? $item['stage'] : '');
 		echo '<li class="nx-brick nx-brick--' . esc_attr($model ? 'model' : ($drawn ? $photo : 'photo')) . '">';
 		if ($model) {
 			list($url, $version) = sovassa_next_asset('images/stage/' . $model . '.webp');

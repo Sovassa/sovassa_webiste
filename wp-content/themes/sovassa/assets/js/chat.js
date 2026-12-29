@@ -24,7 +24,10 @@
 	var TOPICS = [
 		{ id: 'hello', test: /^(hi+|hello|hey|hola|namaste|good (morning|afternoon|evening))\b[\s!.,]*(there|sovassa)?[\s!.,]*$/, text: 'Hello! Ask me about our services, how long a project takes, or our past work.', next: ['What do you do?', 'How long does it take?', 'Can I see your work?'] },
 		{ id: 'thanks', test: /^(thanks?|thank you|thx|great|ok(ay)?|perfect|cool)\b[\s\w!.,]{0,20}$/, text: 'You are welcome. Is there anything else you would like to know?', actions: [CALL, QUOTE] },
+		{ id: 'whatsapp-auto', test: /\bwhats ?app\b.*\b(automat\w*|bots?|chat ?bots?|replies|api|for my|business)\b|\b(automate|bot|chat ?bot)\b.*\bwhats ?app\b/, text: 'Yes. We set up instant replies, bookings, and order updates on WhatsApp, and a person takes over when needed.', actions: [{ label: 'WhatsApp automation', url: '/whatsapp-automation/' }, QUOTE] },
 		{ id: 'human', test: /\b(human|real person|someone|agent|representative|whats ?app|phone number|email address|contact (you|details|info)|talk to|speak (to|with))\b/, text: 'Of course. Message us on WhatsApp, or choose a time and we will send you a Google Meet link. We reply within one working day.', actions: [CALL, { label: 'WhatsApp', whatsapp: true }, { label: 'Contact page', url: '/contact/' }] },
+		{ id: 'hire', test: /\bhire\b.*\b(developers?|designers?|programmers?|engineers?|testers?|team|coders?)\b|\bdedicated (team|developers?)\b|\bstaff augmentation\b/, text: 'Yes. You can add developers, designers, or testers to your team, month by month. You meet them first, and you own the code.', actions: [{ label: 'Hire developers', url: '/hire-developers/' }, CALL] },
+		{ id: 'care', test: /\b(maintenance|maintain|look after|support plan|after launch|amc)\b/, text: 'Bug fixes are free for 30 days after we launch. After that we can look after your website or app each month, even if another company built it.', actions: [{ label: 'Website and app care', url: '/website-app-maintenance/' }, QUOTE] },
 		{ id: 'call', test: /\b(book|schedule|arrange|set up)\b.*\b(call|meeting|meet|demo|time|slot)\b|\b(google meet|video call|appointment with you|meeting)\b/, text: 'Choose a day and time that suits you. The call takes 15 minutes, and we send you the Google Meet link.', actions: [CALL] },
 		{ id: 'price', test: /\b(cost|costs|price|prices|pricing|quote|budget|how much|charge|charges|rates?|fees?|expensive|cheap|estimate)\b/, not: /cost per lead|ads? account/, text: 'It depends on what you need built. Tell us a little about it and we send a written estimate with a fixed scope, so you know the full cost before work starts. The first call is free.', actions: [QUOTE, CALL] },
 		{ id: 'time', test: /\b(how long|how soon|timelines?|deadline|how fast|how quickly|(how many|in \d+) (days|weeks|months)|duration)\b/, not: /\bseo\b|ranking/, text: 'A website takes about 2 months. For mobile apps, AI tools, and larger web apps, the time depends on the features you choose. You get a written timeline before any work starts.', actions: [QUOTE], next: ['How does a project run?', 'What happens after launch?'] },
@@ -33,7 +36,7 @@
 		{ id: 'reviews', test: /\b(reviews?|testimonials?|ratings?|references?|clutch|goodfirms)\b/, text: 'You can find us on Clutch, GoodFirms, and Google, linked from our homepage. Our case studies show what we built and what changed.', actions: [WORK] },
 		{ id: 'work', test: /\b(portfolio|case stud(y|ies)|past work|your work|previous (work|projects)|examples?|clients?\b.*\bworked)\b/, not: /taxi|ride|health|doctor|clinic|market ?place|vendor/, text: 'We can show you three products: a health platform with video visits, a taxi app that finds a driver in under 3 seconds, and a marketplace that splits payments between vendors.', actions: [{ label: 'Health', url: '/work/healthcare/' }, { label: 'Taxi', url: '/work/ride-hailing/' }, { label: 'Marketplace', url: '/work/marketplace/' }] },
 		{ id: 'review', test: /\b(audit|review my|check my|(web ?)?site check|test my (web ?)?site|second opinion|slow (web)?site)\b/, text: 'A senior engineer can look at your website, app, or plan and tell you what to fix first. It is free and takes 15 minutes. You can also check a homepage yourself in under a minute.', actions: [{ label: 'Check my website', url: '/website-check/' }, REVIEW] },
-		{ id: 'jobs', test: /\b(jobs?|career|careers|hiring|intern(ship)?|vacanc(y|ies))\b/, text: 'You can see how we hire, and introduce yourself, on our careers page.', actions: [{ label: 'Careers', url: '/careers/' }] },
+		{ id: 'jobs', test: /\b(jobs?|career|careers|hiring|interns?|internships?|vacanc(y|ies))\b/, text: 'You can see how we hire, and introduce yourself, on our careers page.', actions: [{ label: 'Careers', url: '/careers/' }] },
 		{ id: 'services', test: /\b(what (do|can) you (do|offer|build)|(your|which|what|all) services|offer)\b/, text: 'We build websites, mobile apps, and AI tools, and we bring customers to them with SEO, content, social media, and ads. You can hire us for one job or for everything together.', actions: [{ label: 'All services', url: '/services/' }], next: ['I need a website', 'I need a mobile app', 'I want more customers'] },
 		{ id: 'places', test: /\b(uk|united kingdom|britain|england|london|usa|america|united states|canada|toronto|uae|dubai|abu dhabi|saudi|riyadh|qatar|kuwait|gulf|middle east|australia|sydney|melbourne|perth|countr(y|ies)|time ?zones?|abroad|overseas|zirakpur|chandigarh)\b/, text: 'Yes, we work with clients in different countries. Our office is in Zirakpur, India, and we plan video calls around your day.', actions: [{ label: 'Find your country', url: '/where-we-work/' }, CALL] },
 		{ id: 'mvp', test: /^what(s| is| does) (an? )?mvp\b/, text: 'An MVP is the smallest version of a product that lets real people finish one useful job. You learn from it before you build the rest.', actions: [{ label: 'MVP vs full product', url: '/mvp-vs-full-product/' }, { label: 'Build your first app', url: '/first-app/' }] },
@@ -108,9 +111,15 @@
 		}).filter(function (r) { return r.score > 0.42; }).sort(function (a, b) { return b.score - a.score; }).map(function (r) { return r.item; });
 	}
 
+	// The seasonal offer comes from inc/season.php and answers only while it runs.
+	var season = setup.offer;
+	if (season) {
+		TOPICS.splice(2, 0, { id: 'offer', test: /\b(discounts?|coupons?|promo(tion)?s?|deals?|new year|special offers?|(any|the|your|this|an) offers?|on offer)\b|\b27 ?(%|percent)/, not: /\bservices? (do )?you offer\b/, text: season.text, actions: [{ label: 'Get 27% off', url: season.url }, CALL] });
+	}
+
 	function reply(text) {
 		var plain = text.toLowerCase().replace(/[’']/g, '').trim();
-		var topic = TOPICS.filter(function (t) { return t.test.test(plain) && !(t.not && t.not.test(plain)); })[0];
+		var topic = TOPICS.filter(function (t) { return !(t.id === 'offer' && Date.now() > season.until * 1000) && t.test.test(plain) && !(t.not && t.not.test(plain)); })[0];
 		if (topic) return topic;
 		var found = search(text);
 		if (found.length) {

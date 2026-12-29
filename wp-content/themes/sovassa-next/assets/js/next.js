@@ -436,7 +436,7 @@
     setTimeout(function () { root.classList.add("is-set"); }, 120);
     return me;
   }
-  var mm = gsap.matchMedia(), wide = "(min-width: 1001px) and (min-height: 560px)", small = "(max-width: 1000px), (max-height: 559px)";
+  var mm = gsap.matchMedia(), wide = "(min-width: 1001px) and (min-height: 560px) and (min-aspect-ratio: 1/1)", small = "(max-width: 1000px), (max-height: 559px), (max-aspect-ratio: 9999/10000)";
 
   // The opening and the work share one pinned screen. The 3D object (stage.js) reads the same scroll.
   $$("[data-show]").forEach(function (wrap) {

@@ -89,7 +89,7 @@ return array(
 			array('title' => 'Web applications', 'text' => 'Logged-in tools, portals, and workflows with a defined set of users.'),
 			array('title' => 'Landing pages', 'text' => 'A page written for one campaign or one offer, with a single next step.'),
 			array('title' => 'Website redesign', 'text' => 'A new structure and interface for a site that no longer matches the business.'),
-			array('title' => 'Website maintenance', 'text' => 'Updates, fixes, and small improvements after the site is live.'),
+			array('title' => 'Website maintenance', 'text' => 'Updates, fixes, and small improvements after the site is live.', 'slug' => 'website-app-maintenance'),
 		),
 		'process' => array(
 			array('title' => 'Discover', 'text' => 'Map the audience, the pages that matter, and the systems the site must talk to.'),
@@ -148,7 +148,7 @@ return array(
 			array('title' => 'Telemedicine apps', 'text' => 'Booking, private video visits, and patient records in one place.', 'slug' => 'telemedicine-app-development'),
 			array('title' => 'Enterprise apps', 'text' => 'Apps with roles, permissions, and the systems a larger organisation already runs.'),
 			array('title' => 'App UI/UX', 'text' => 'Research, journeys, and interface design before or alongside the build.'),
-			array('title' => 'App maintenance', 'text' => 'Fixes, store updates, and the first months after release.'),
+			array('title' => 'App maintenance', 'text' => 'Fixes, store updates, and the first months after release.', 'slug' => 'website-app-maintenance'),
 			array('title' => 'App modernization', 'text' => 'A planned rebuild or upgrade of an app that is hard to change or no longer fits the platform.'),
 		),
 		'process' => array(
@@ -205,7 +205,7 @@ return array(
 			array('title' => 'Review before you expand', 'text' => 'Keep it only if the people doing the job trust it.'),
 		),
 		'quality' => 'Responsible implementation here means a named owner, a data boundary, and a way to turn the workflow off. We do not ship an assistant that nobody is accountable for.',
-		'related' => array('web-development', 'digital-marketing', 'solutions'),
+		'related' => array('whatsapp-automation', 'web-development', 'digital-marketing', 'solutions'),
 		'faq' => array(
 			array('q' => 'What is AI automation, in a project rather than a slogan?', 'a' => 'A repeated step the team can already describe, moved into a workflow with a human check and a way to undo it. If the process is still changing every week, that workflow waits.'),
 			array('q' => 'Do you train custom models?', 'a' => 'Not as a default. Most useful work is a workflow, a retrieval boundary, or a product feature on top of an existing model. Custom training is a different project and we will say if it is unnecessary.'),

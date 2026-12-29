@@ -20,7 +20,7 @@ function sovassa_assistant_answers() {
 			// "About" lets a question that says "this service" be found by the name of the service.
 			$answers[] = array('q' => $item['q'], 'a' => $item['a'], 'about' => 'home' === $slug ? '' : $label, 'url' => 'home' === $slug ? '' : $url, 'link' => $label);
 		}
-		if (isset($page['layout']) && in_array($page['layout'], array('service', 'industry', 'product', 'local'), true)) {
+		if (isset($page['layout']) && in_array($page['layout'], array('service', 'industry', 'product', 'local', 'offer'), true)) {
 			$answers[] = array('q' => $label, 'a' => isset($page['card']) ? $page['card'] : $page['intro'], 'about' => $label . ' ' . str_replace(array('-', '/'), ' ', $slug), 'url' => $url, 'link' => $label);
 		}
 	}
@@ -53,13 +53,23 @@ function sovassa_assistant_route() {
 add_action('rest_api_init', 'sovassa_assistant_route');
 
 /**
+ * What the chat says about the seasonal offer, while one runs.
+ *
+ * @return array<string, mixed>
+ */
+function sovassa_assistant_offer() {
+	$offer = sovassa_season();
+	return $offer ? array('offer' => array('text' => $offer['chat'], 'url' => sovassa_season_url(), 'until' => $offer['until'])) : array();
+}
+
+/**
  * Load the chat after the page.
  */
 function sovassa_assistant_script() {
 	wp_enqueue_script('sovassa-chat', get_template_directory_uri() . '/assets/js/chat.js', array(), SOVASSA_VERSION, array('in_footer' => true, 'strategy' => 'defer'));
 	wp_add_inline_script(
 		'sovassa-chat',
-		'window.SovassaChat=' . wp_json_encode(array('answers' => rest_url('sovassa/v1/answers'), 'home' => home_url(), 'whatsapp' => sovassa_whatsapp_url())) . ';',
+		'window.SovassaChat=' . wp_json_encode(sovassa_assistant_offer() + array('answers' => rest_url('sovassa/v1/answers'), 'home' => home_url(), 'whatsapp' => sovassa_whatsapp_url())) . ';',
 		'before'
 	);
 }

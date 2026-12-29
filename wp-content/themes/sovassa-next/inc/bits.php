@@ -43,6 +43,9 @@ function sovassa_next_topic($slug) {
 		'taxi-app-development'             => array('taxi'),
 		'telemedicine-app-development'     => array('records'),
 		'marketplace-development'          => array('escrow'),
+		'hire-developers'                  => array('seat'),
+		'whatsapp-automation'              => array('chat'),
+		'website-app-maintenance'          => array('dashboard'),
 		'about'                            => array('room'),
 		'contact'                          => array('estimate'),
 	);

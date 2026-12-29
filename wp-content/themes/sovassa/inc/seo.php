@@ -92,7 +92,7 @@ function sovassa_seo_head() {
 	}
 
 	$page = sovassa_current_page();
-	if ($page && isset($page['layout']) && in_array($page['layout'], array('service', 'product'), true)) {
+	if ($page && isset($page['layout']) && in_array($page['layout'], array('service', 'product', 'offer'), true)) {
 		$graph['@graph'][] = array(
 			'@type'       => 'Service',
 			'name'        => isset($page['wp_title']) ? $page['wp_title'] : $page['title'],

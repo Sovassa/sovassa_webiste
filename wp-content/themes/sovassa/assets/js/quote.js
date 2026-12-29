@@ -15,6 +15,7 @@
 	var tracks = {
 		web: { name: 'Website', services: ['Web development'], time: 'About 2 months', build: true, note: 'A working version to test at each milestone.' },
 		app: { name: 'Mobile or web app', services: ['Mobile or web app'], build: true, note: 'A version to test yourself at each milestone.' },
+		both: { name: 'Website and mobile app', services: ['Web development', 'Mobile app'], build: true, note: 'One plan for both, and a version to test at each milestone.' },
 		ai: { name: 'AI and automation', services: ['AI and automation'], build: true, note: 'Tested and connected to your tools step by step.' },
 		ux: { name: 'Design', services: ['UI/UX design'], note: 'A prototype you can click at each milestone.' },
 		growth: { name: 'Marketing and SEO', services: ['SEO', 'Digital marketing'], note: 'Monthly work with a clear report.' }
@@ -143,6 +144,10 @@
 		});
 		go(0, true);
 	}
+
+	// A link can choose the project type, as the New Year pop-up does.
+	var need = new URLSearchParams(location.search).get('need');
+	if (need && Object.prototype.hasOwnProperty.call(tracks, need)) state.track = need;
 
 	// After an error the choices come back, and the step that needs attention opens. main.js brings back the text.
 	var error = new URLSearchParams(location.search).get('form_error');

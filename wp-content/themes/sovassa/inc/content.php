@@ -20,7 +20,8 @@ function sovassa_pages() {
 			require __DIR__ . '/content/industries.php',
 			require __DIR__ . '/content/places.php',
 			require __DIR__ . '/content/products.php',
-			require __DIR__ . '/content/check.php'
+			require __DIR__ . '/content/check.php',
+			require __DIR__ . '/content/offers.php'
 		);
 	}
 	return $pages;

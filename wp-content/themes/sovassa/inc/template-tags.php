@@ -72,11 +72,12 @@ function sovassa_nav_current($slug) {
 /**
  * WhatsApp chat link for the public phone number.
  *
+ * @param string $message First message, already written for the visitor.
  * @return string
  */
-function sovassa_whatsapp_url() {
+function sovassa_whatsapp_url($message = 'Hello Sovassa Technologies, I would like to talk about a project.') {
 	$digits = preg_replace('/\D+/', '', sovassa_config()['phone']);
-	$text   = rawurlencode('Hello Sovassa Technologies, I would like to talk about a project.');
+	$text   = rawurlencode($message);
 	return 'https://wa.me/' . $digits . '?text=' . $text;
 }
 
@@ -408,9 +409,10 @@ function sovassa_form_notice() {
  * @param string $type Enquiry type.
  */
 function sovassa_form_hidden($type) {
-	// Pages are cached, so nothing here may expire or belong to one visitor. main.js fills the two empty fields.
+	// Pages are cached, so nothing here may expire or belong to one visitor. main.js fills the three empty fields.
 	echo '<input type="hidden" name="sovassa_seconds" value="">';
 	echo '<input type="hidden" name="sovassa_campaign" value="">';
+	echo '<input type="hidden" name="sovassa_offer" value="">';
 	echo '<input type="hidden" name="action" value="sovassa_enquiry">';
 	echo '<input type="hidden" name="enquiry_type" value="' . esc_attr($type) . '">';
 	echo '<p class="hp-field"><label>Company website<input type="text" name="sovassa_company_website" tabindex="-1" autocomplete="off"></label></p>';

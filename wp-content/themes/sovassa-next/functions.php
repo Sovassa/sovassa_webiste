@@ -36,7 +36,7 @@ function sovassa_next_assets() {
 	wp_dequeue_style('sovassa-home');
 	wp_dequeue_script('sovassa-home');
 
-	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage', 'bits') : array('components', 'next', 'worlds', 'inner', 'stage', 'bits') as $name) {
+	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage', 'bits', 'tablet') : array('components', 'next', 'worlds', 'inner', 'stage', 'bits', 'tablet') as $name) {
 		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
 		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
 	}
@@ -55,6 +55,20 @@ function sovassa_next_assets() {
 	}
 }
 add_action('wp_enqueue_scripts', 'sovassa_next_assets', 20);
+
+/**
+ * Files for the seasonal offer, only while it runs.
+ */
+function sovassa_next_season_assets() {
+	if (!sovassa_season()) {
+		return;
+	}
+	list($url, $version) = sovassa_next_asset('css/season.css');
+	wp_enqueue_style('sovassa-next-season', $url, array('sovassa-next-next'), $version);
+	list($url, $version) = sovassa_next_asset('js/season.js');
+	wp_enqueue_script('sovassa-next-season', $url, array(), $version, array('in_footer' => true, 'strategy' => 'defer'));
+}
+add_action('wp_enqueue_scripts', 'sovassa_next_season_assets', 21);
 
 /**
  * Where the 3D stage finds its files. next.js loads the stage after the page has settled.
@@ -109,7 +123,7 @@ function sovassa_next_stage($kind, $poster, $loading = 'lazy', $data = array()) 
  * @param string $class Class that assets/js/next.js also uses for the scene.
  */
 function sovassa_next_early($class) {
-	echo '<script>if(matchMedia("(min-width: 1001px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)").matches)document.currentScript.parentNode.classList.add("' . esc_js($class) . '")</script>';
+	echo '<script>if(matchMedia("(min-width: 1001px) and (min-height: 560px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)").matches)document.currentScript.parentNode.classList.add("' . esc_js($class) . '")</script>';
 }
 
 /**

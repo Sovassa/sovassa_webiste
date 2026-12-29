@@ -269,6 +269,11 @@ function sovassa_handle_enquiry() {
 		$lines[] = 'To confirm, open this link, check that Google Meet is added, and press Save. Google then emails the invite:';
 		$lines[] = $call['invite'];
 	}
+	$offer = sovassa_season();
+	if ($offer && isset($_POST['sovassa_offer']) && $offer['id'] === $_POST['sovassa_offer'] && 'application' !== $type && 'newsletter' !== $type) {
+		$lines[] = '';
+		$lines[] = 'Offer asked for: ' . $offer['email'];
+	}
 	if ('' !== $page || '' !== $campaign) {
 		$lines[] = '';
 	}

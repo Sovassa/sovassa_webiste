@@ -5,10 +5,11 @@
  * @package Sovassa
  */
 
-define('SOVASSA_VERSION', '2.7.0');
-define('SOVASSA_SEED_VERSION', '9');
+define('SOVASSA_VERSION', '2.9.0');
+define('SOVASSA_SEED_VERSION', '10');
 
 require get_template_directory() . '/inc/config.php';
+require get_template_directory() . '/inc/season.php';
 require get_template_directory() . '/inc/content.php';
 require get_template_directory() . '/inc/template-tags.php';
 require get_template_directory() . '/inc/content/insights-posts.php';

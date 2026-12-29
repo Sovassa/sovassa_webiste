@@ -26,6 +26,9 @@ $footer_columns = array(
 			array('Social Media', 'social-media-marketing'),
 			array('Google Ads', 'google-ads'),
 			array('Content Marketing', 'content-marketing'),
+			array('WhatsApp Automation', 'whatsapp-automation'),
+			array('Hire Developers', 'hire-developers'),
+			array('Website and App Care', 'website-app-maintenance'),
 		),
 	),
 	array(
@@ -78,6 +81,7 @@ $badges = array(
 		<div class="nx-footer__say">
 			<p class="nx-footer__tagline"><?php foreach (explode(' ', $config['tagline']) as $word) : ?><span><?php echo esc_html($word); ?></span> <?php endforeach; ?></p>
 			<a class="btn nx-btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>" data-pull>Start a Project</a>
+			<?php if (sovassa_season()) : ?><a class="nx-season" href="<?php echo esc_url(sovassa_season_url()); ?>" data-season-open>New Year offer: 27% off</a><?php endif; ?>
 			<a class="nx-footer__up" href="#top" data-top>Back to top<?php sovassa_icon('arrow'); ?></a>
 		</div>
 		<div class="nx-footer__cols">
@@ -154,6 +158,7 @@ get_template_part('template-parts/components/audit-modal');
 get_template_part('template-parts/components/ai-copilot');
 get_template_part('template-parts/components/booking-modal');
 get_template_part('template-parts/components/command-palette');
+get_template_part('template-parts/season');
 wp_footer();
 ?>
 </body>

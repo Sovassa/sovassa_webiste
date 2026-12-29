@@ -131,6 +131,11 @@ def main():
     check("browser that hides where it came from is accepted", len(saved(m)) == 1)
     m = f"from{RUN}"; send(message=m, sovassa_campaign="utm_source=google&utm_campaign=apps", headers={"Referer": SITE + "/seo/"}); row = saved(m)
     check("page and campaign recorded", bool(row) and row[0]["meta"].get("_sovassa_page") == "/seo/" and "utm_campaign=apps" in row[0]["meta"].get("_sovassa_campaign", ""), row)
+    if php("echo '@@'.json_encode(!!sovassa_season());"):
+        m = f"offer{RUN}"; mails(); send(message=m, sovassa_offer="new-year-2027"); row = saved(m); mail = mails()
+        check("offer: named in the saved enquiry and the email", bool(row) and "Offer asked for: New Year 2027" in row[0]["text"] and any("Offer asked for: New Year 2027" in x["message"] for x in mail), row)
+        m = f"fake{RUN}"; send(message=m, sovassa_offer="99-percent-off"); row = saved(m)
+        check("offer: made-up offers are ignored", bool(row) and "Offer" not in row[0]["text"] and "99-percent" not in row[0]["text"], row)
     m = f"slash{RUN}"; send(message=m + r" C:\new \"quoted\" <b>x</b>"); row = saved(m)
     check("backslashes and quotes survive", bool(row) and r'C:\new' in row[0]["text"], row)
     for field, code in (("email", "email"), ("name", "name"), ("message", "message"), ("consent", "consent")):

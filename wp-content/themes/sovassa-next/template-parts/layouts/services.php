@@ -32,6 +32,12 @@ sovassa_next_hero($page, array('stage' => 'orbit', 'labels' => array('Web', 'Mob
 		<?php sovassa_next_tiles(array('taxi-app-development', 'telemedicine-app-development', 'marketplace-development')); ?>
 	</div>
 </section>
+<section class="nx-band nx-light" aria-labelledby="nx-beyond">
+	<div class="nx-wrap">
+		<?php sovassa_next_head('When you need more than a project.', 'Add people, answer customers faster, or have someone look after what you already have.', 'nx-beyond'); ?>
+		<?php sovassa_next_tiles(array('hire-developers', 'whatsapp-automation', 'website-app-maintenance')); ?>
+	</div>
+</section>
 <section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-together">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
