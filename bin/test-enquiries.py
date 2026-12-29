@@ -82,6 +82,25 @@ def main():
     check("call: a broken date still saves the enquiry", len(saved(mark)) == 1 and "calendar.google" not in saved(mark)[0]["text"])
     mails()
 
+    def ask(site, ip="10.7." + ".".join(str(b) for b in uuid.uuid4().bytes[:2]), origin=SITE):
+        req = urllib.request.Request(SITE + "/wp-admin/admin-post.php", urllib.parse.urlencode({"action": "sovassa_check", "address": site}).encode(), {"Origin": origin, "X-Forwarded-For": ip})
+        try:
+            return urllib.request.build_opener(Stay).open(req).headers.get("Location", "")
+        except urllib.error.HTTPError as e:
+            return e.headers.get("Location", "")
+    key = re.search(r"result=([a-f0-9]{32})", ask("example.com"))
+    mark = f"check{RUN}"
+    send(enquiry_type="audit", message=mark, website="https://example.com/", service="Website check", sovassa_check=key.group(1) if key else "")
+    check("website check: the findings reach the inbox", any(mark in m["message"] and "Website check of https://example.com/" in m["message"] and "- To fix:" in m["message"] for m in mails()))
+    mark = f"oldcheck{RUN}"
+    send(enquiry_type="audit", message=mark, sovassa_check="f" * 32)
+    check("website check: an old result still saves the enquiry", len(saved(mark)) == 1)
+    check("website check: another website cannot use it", "check_error=invalid" in ask("example.com", origin="https://evil.example"))
+    check("website check: private addresses are refused", all("check_error=address" in ask(s) for s in ("localhost", "127.0.0.1", "http://wordpress/", "localtest.me")))
+    many = [ask(f"no-such-{RUN}-{i}.com", ip="10.7.7." + str(int(RUN[:2], 16))) for i in range(11)]
+    check("website check: ten an hour for each visitor", "check_error=address" in many[9] and "check_error=many" in many[10], many[-2:])
+    mails()
+
     m = f"ok{RUN}"; send(message=m, email="client@example.org"); box_ = mails(); row = saved(m)
     check("alert goes to the company", any("sovassa.com" in str(x["to"]) and m in x["message"] for x in box_), box_)
     reply = [x for x in box_ if "client@example.org" in str(x["to"])]

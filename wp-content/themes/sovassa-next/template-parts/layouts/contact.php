@@ -56,6 +56,7 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 			<h2 id="nx-office">Headquarters</h2>
 			<address><strong><?php echo esc_html($config['name']); ?></strong><?php echo esc_html($config['office']); ?></address>
 			<a class="btn nx-btn" href="<?php echo esc_url($config['maps_url']); ?>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+			<p class="nx-office__near"><a class="nx-link" href="<?php echo esc_url(home_url('/zirakpur-chandigarh-mohali/')); ?>">For businesses near our office</a></p>
 			<?php if ($social) : ?><ul class="nx-social"><?php foreach ($social as $label => $url) : ?><li><a class="nx-link" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($label); ?></a></li><?php endforeach; ?></ul><?php endif; ?>
 		</div>
 		<iframe src="<?php echo esc_url($config['maps_embed_url']); ?>" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Sovassa Technologies location map"></iframe>

@@ -74,7 +74,7 @@ function sovassa_next_scene($name) {
  * Page hero in the pearl studio: words on one side, a 3D model on the other.
  *
  * @param array<string, mixed> $page Page definition: title, intro, and optional buttons.
- * @param array<string, mixed> $with stage (model name), poster (its still picture), facts (result figures), and, for that model, photos, labels, and notes.
+ * @param array<string, mixed> $with form (template part under the introduction), stage (model name), poster (its still picture), facts (result figures), and, for that model, photos, labels, and notes.
  */
 function sovassa_next_hero($page, $with = array()) {
 	$primary   = isset($page['primary_cta']) ? $page['primary_cta'] : array('label' => 'Get a free consultation', 'url' => 'get-a-quote');
@@ -89,6 +89,7 @@ function sovassa_next_hero($page, $with = array()) {
 				<h1 data-split><?php echo esc_html($page['title']); ?></h1>
 				<p class="nx-phero__intro" data-in><?php echo esc_html($page['intro']); ?></p>
 				<?php if (!empty($with['facts'])) { sovassa_next_facts($with['facts']); } ?>
+				<?php if (!empty($with['form'])) { get_template_part($with['form']); } ?>
 				<?php if ($primary) : ?>
 					<div class="nx-actions" data-in>
 						<a class="btn nx-btn" href="<?php echo esc_url(sovassa_url($primary['url'])); ?>"><?php echo esc_html($primary['label']); ?></a>
@@ -156,8 +157,13 @@ function sovassa_next_tiles($slugs) {
 		$item  = sovassa_page($slug);
 		$photo = 'digital-marketing' === $slug ? 'digital' : sovassa_next_photo($slug);
 		$drawn = (bool) locate_template('template-parts/home/scene-' . $photo . '.php');
-		echo '<li class="nx-brick nx-brick--' . esc_attr($drawn ? $photo : 'photo') . '">';
-		if ($drawn) {
+		// Products we have built show the still picture of their own 3D model.
+		$model = isset($item['layout'], $item['case']) && 'product' === $item['layout'] ? sovassa_next_world(array('id' => $item['case'])) : '';
+		echo '<li class="nx-brick nx-brick--' . esc_attr($model ? 'model' : ($drawn ? $photo : 'photo')) . '">';
+		if ($model) {
+			list($url, $version) = sovassa_next_asset('images/stage/' . $model . '.webp');
+			echo '<img class="nx-brick__model" src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="lazy">';
+		} elseif ($drawn) {
 			sovassa_next_scene($photo);
 		} else {
 			echo '<img class="nx-brick__photo" src="' . esc_url(sovassa_home_image($photo)) . '" alt="" width="960" height="718" loading="lazy">';

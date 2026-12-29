@@ -28,7 +28,8 @@ return array(
 		 *
 		 * 'stats'        => array( array( 'value' => '50', 'suffix' => '+', 'label' => 'Projects delivered' ), ... )
 		 * 'clients'      => array( array( 'name' => 'Client name', 'logo' => 'home/logos/client.svg' ), ... )
-		 * 'badges'       => array( array( 'name' => 'Clutch', 'text' => '5.0 rating', 'url' => 'https://...' ), ... )
+		 * A rating such as '4.8★ from 12 reviews' may only be written here when the public profile shows it today.
+		 * 'badges'       => array( array( 'name' => 'Clutch', 'text' => 'See our profile', 'url' => 'https://...' ), ... )
 		 * 'cases'        => array( array( 'tab' => 'Healthcare app', 'tag' => 'Healthcare · Mobile app', 'title' => '...', 'text' => '...', 'image' => 'home/cases/x.webp', 'metrics' => array( array( '3x', 'online bookings' ) ), 'url' => '' ), ... )
 		 * 'testimonials' => array( array( 'quote' => '...', 'name' => 'Full name', 'role' => 'Role, Company', 'photo' => '', 'for' => array( 'work/healthcare', 'web-development' ) ), ... )
 		 *                   The homepage shows the first three. "for" lists the other pages that show the quote. Real, approved quotes only.
@@ -42,9 +43,9 @@ return array(
 			),
 			'clients'      => array(),
 			'badges'       => array(
-				array('name' => 'Clutch', 'text' => '5.0★ Verified Client Rating', 'url' => 'https://clutch.co/profile/sovassa-technologies'),
-				array('name' => 'GoodFirms', 'text' => 'Top App & Web Developers', 'url' => 'https://www.goodfirms.co/company/sovassa-technologies'),
-				array('name' => 'Google Verified', 'text' => '5.0★ Verified Business', 'url' => 'https://www.google.com/maps/place/Sovassa+Technologies/data=!4m2!3m1!1s0x0:0x7d8217d45bfc667d?sa=X&ved=1t:2428&ictx=111'),
+				array('name' => 'Clutch', 'text' => 'See our profile', 'url' => 'https://clutch.co/profile/sovassa-technologies'),
+				array('name' => 'GoodFirms', 'text' => 'See our profile', 'url' => 'https://www.goodfirms.co/company/sovassa-technologies'),
+				array('name' => 'Google', 'text' => 'See us on the map', 'url' => 'https://www.google.com/maps/place/Sovassa+Technologies/data=!4m2!3m1!1s0x0:0x7d8217d45bfc667d?sa=X&ved=1t:2428&ictx=111'),
 			),
 			'cases'        => array(
 				array(
@@ -262,11 +263,11 @@ return array(
 		'layout'           => 'about',
 		'wp_title'         => 'About Us',
 		'nav_label'        => 'About Us',
-		'title'            => 'One team to build it and bring the customers.',
+		'title'            => 'A web, app, and marketing team in one company',
 		'eyebrow'          => 'About Sovassa',
 		'intro'            => 'We make websites, apps, and AI tools, then help the right people find them. You talk to one team from the first idea to the first customers.',
-		'meta_title'       => 'About Our Web and Marketing Team | Sovassa Technologies',
-		'meta_description' => 'Sovassa Technologies is a digital product and marketing company for clients worldwide. One team builds products and markets them under one Build, Market, Grow model.',
+		'meta_title'       => 'About Us: Web, App and Marketing Team | Sovassa',
+		'meta_description' => 'Meet Sovassa Technologies, one team that builds websites, apps, and AI tools, then helps the right people find them. Based in India, working worldwide.',
 		'story'            => array(
 			'Many businesses hire one team to build and another to promote. Then they spend the year explaining one to the other.',
 			'We do both. The people who plan your search, content, and ads sit with the people who build your website or app, so nothing gets lost in between.',
@@ -468,7 +469,7 @@ return array(
 		'meta_description' => 'How Sovassa Technologies collects, uses, and stores information submitted through forms, analytics cookies, and email on the sovassa.com website pages.',
 		'sections'         => array(
 			array('title' => 'Who we are', 'text' => 'Sovassa Technologies publishes this website. Questions about this policy go to admin@sovassa.com.'),
-			array('title' => 'What we collect', 'text' => 'If you submit a form, we store the fields you completed: typically your name, email, company, and the project note. We also keep the page you sent it from and, if you accepted optional cookies, the campaign link that brought you here. Consultation forms may also include timeline, budget range, and website address. Careers notes and insight subscriptions use the same kind of form record. The site also receives routine technical data from your browser, such as the address of the page you requested, so the server can respond.'),
+			array('title' => 'What we collect', 'text' => 'If you submit a form, we store the fields you completed: typically your name, email, company, and the project note. We also keep the page you sent it from and, if you accepted optional cookies, the campaign link that brought you here. Consultation forms may also include timeline, budget range, and website address. If you use the free website check, we open the address you enter and save the result for one day. Careers notes and insight subscriptions use the same kind of form record. The site also receives routine technical data from your browser, such as the address of the page you requested, so the server can respond.'),
 			array('title' => 'Why we use it', 'text' => 'We use form details to reply to you. Careers notes are kept so we can respond if a role matches. Newsletter addresses are kept so we can send occasional insights, and only if you asked for that. Technical data is used to run and protect the site.'),
 			array('title' => 'Cookies', 'text' => 'Essential cookies keep the site working, including a cookie that remembers a choice you make in the cookie banner. Optional cookies, such as analytics or marketing cookies, stay off until you accept them. The Cookie Policy explains the categories and how to change your choice.'),
 			array('title' => 'Where it is stored', 'text' => 'Form submissions are stored as private entries in this website’s WordPress admin. They are not published. Access is limited to people who operate the site. The site is hosted so those records can be kept and so we can email you a reply.'),

@@ -16,6 +16,9 @@ $footer_columns = array(
 			array('Web Development', 'web-development'),
 			array('Mobile Apps', 'mobile-app-development'),
 			array('Your First App', 'first-app'),
+			array('Taxi Apps', 'taxi-app-development'),
+			array('Telemedicine Apps', 'telemedicine-app-development'),
+			array('Marketplaces', 'marketplace-development'),
 			array('UI/UX Design', 'ui-ux-design'),
 			array('AI & Automation', 'ai-automation'),
 			array('SEO', 'seo'),
@@ -42,7 +45,9 @@ $footer_columns = array(
 			array('About Us', 'about'),
 			array('Work', 'work'),
 			array('Where We Work', 'where-we-work'),
+			array('Zirakpur Office', 'zirakpur-chandigarh-mohali'),
 			array('Insights', 'insights'),
+			array('Free Website Check', 'website-check'),
 			array('Technologies', 'technologies'),
 			array('Careers', 'careers'),
 			array('Contact', 'contact'),
@@ -62,8 +67,8 @@ if ($industries_page && !empty($industries_page['items'])) {
 	}
 }
 $badges = array(
-	array($config['clutch_url'], 'Sovassa Technologies on Clutch', $images . 'badges/clutch-badge.svg?ver=' . SOVASSA_VERSION, 'Clutch 5.0 Star Verified Agency', ''),
-	array($config['goodfirms_url'], 'Sovassa Technologies on GoodFirms', $images . 'badges/goodfirms-badge.svg?ver=' . SOVASSA_VERSION, 'GoodFirms Top Rated Agency', ''),
+	array($config['clutch_url'], 'Sovassa Technologies on Clutch', $images . 'badges/clutch-badge.svg?ver=' . SOVASSA_VERSION, 'See Sovassa on Clutch', ''),
+	array($config['goodfirms_url'], 'Sovassa Technologies on GoodFirms', $images . 'badges/goodfirms-badge.svg?ver=' . SOVASSA_VERSION, 'See Sovassa on GoodFirms', ''),
 	array('https://www.dmca.com/Protection/Status.aspx?ID=174838c6-23a6-4eeb-9552-041177438471', 'DMCA.com Protection Status', 'https://images.dmca.com/Badges/dmca-badge-w250-2x1-02.png?ID=174838c6-23a6-4eeb-9552-041177438471', 'DMCA.com Protection Status', 'dmca-badge'),
 );
 ?>

@@ -53,6 +53,7 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 				<a class="btn nx-btn nx-btn--teal" href="<?php echo esc_url($config['maps_url']); ?>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
 				<button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Book a call</button>
 			</div>
+			<p><a class="nx-link" href="<?php echo esc_url(home_url('/zirakpur-chandigarh-mohali/')); ?>">Near Chandigarh or Mohali? See what we do for local businesses</a></p>
 		</div>
 	<?php endif; ?>
 	</div>

@@ -22,7 +22,10 @@ const base = window.SovassaStage || {};
 if (window.__keepStage) base.keep = true;
 const places = [...document.querySelectorAll("[data-stage]")];
 
-function start() {
+// The models are built in small steps, so a phone can still scroll and tap while they are made.
+const breathe = () => new Promise((go) => setTimeout(go));
+
+async function start() {
   let gl;
   const canvas = document.createElement("canvas");
   canvas.className = "nx-stage";
@@ -58,7 +61,9 @@ function start() {
     p.dispose();
     return t;
   }
+  await breathe();
   const day = studio(0x7f90a0, [[-5, 6, 9, 5, 3, 0xffffff, 7], [0, 11, 3, 16, 5, 0xffffff, 9], [-11, 2, 4, 3, 16, 0xffffff, 7], [11, 0, 1, 2.4, 16, 0xeaf6ff, 6], [3, -10, 5, 12, 2, 0xd9f7f7, 2.4], [-3, 3, 11, 5, 2.4, 0xffffff, 3]]);
+  await breathe();
   const key = new DirectionalLight(0xffffff, 1.5); key.position.set(-4, 7, 8); scene.add(key);
 
   /* ---------- Small helpers ---------- */
@@ -511,9 +516,11 @@ function start() {
 
   // The homepage opening: three phones run the three real products. On scroll the outer two leave,
   // and the middle one opens and becomes each piece of work in turn.
-  kinds.show = (els) => {
-    const g = new Group(), body = phone(true), floor = shade(), back = shade();
-    body.ring.set(1); g.add(body); const parts = { taxi: taxi(body), health: health(body), market: market(body) };
+  kinds.show = async (els) => {
+    const g = new Group(), body = phone(true), floor = shade(), back = shade(), parts = {};
+    body.ring.set(1); g.add(body);
+    for (const [name, make] of Object.entries({ taxi, health, market })) { await breathe(); parts[name] = make(body); }
+    await breathe();
     parts.taxiPanel = (a) => { const o = body.skins.taxi[1]; o.material.opacity = a; o.visible = a > 0.01; };
     g.add(floor, back);
     const names = ["taxi", "health", "market"], wrap = els[0].closest("[data-show]");
@@ -917,8 +924,10 @@ function start() {
 
   const views = [];
   const show = places.filter((e) => e.dataset.stage === "show");
-  if (show.length) views.push(kinds.show(show));
-  places.forEach((e) => { const kind = e.dataset.stage; if (kind !== "show" && kinds[kind]) views.push(kinds[kind]([e])); });
+  await breathe();
+  if (show.length) views.push(await kinds.show(show));
+  for (const e of places) { const kind = e.dataset.stage; if (kind !== "show" && kinds[kind]) { await breathe(); views.push(kinds[kind]([e])); } }
+  await breathe();
   if (!views.length) return;
   views.forEach((v) => { v.group.visible = false; scene.add(v.group); });
   document.body.prepend(canvas);
@@ -1034,7 +1043,7 @@ function start() {
       else if (seen > 240 && slow > 60) { stopped = true; root.classList.remove("has-stage"); canvas.remove(); sheets.forEach((c) => c.remove()); }
     }
   }
-  document.fonts.load("600 40px 'Host Grotesk'").then(() => {
+  document.fonts.load("600 40px 'Host Grotesk'").then(breathe).then(() => {
     frame(0.016);
     root.classList.add("has-stage");
     requestAnimationFrame(loop);

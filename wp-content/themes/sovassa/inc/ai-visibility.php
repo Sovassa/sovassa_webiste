@@ -132,6 +132,24 @@ function sovassa_extra_schema_head() {
 		);
 	}
 
+	// The page for local customers describes the office itself.
+	if ( $page && isset( $page['layout'] ) && 'local' === $page['layout'] ) {
+		$config            = sovassa_config();
+		$graph['@graph'][] = array(
+			'@type'              => 'ProfessionalService',
+			'@id'                => home_url( '/#office' ),
+			'name'               => $config['name'],
+			'url'                => $url,
+			'image'              => get_template_directory_uri() . '/assets/images/og-share.png',
+			'telephone'          => $config['phone'],
+			'email'              => $config['email'],
+			'address'            => array_merge( array( '@type' => 'PostalAddress' ), $config['office_parts'] ),
+			'hasMap'             => $config['maps_url'],
+			'areaServed'         => array( 'Zirakpur', 'Chandigarh', 'Mohali', 'Panchkula' ),
+			'parentOrganization' => array( '@id' => home_url( '/#organization' ) ),
+		);
+	}
+
 	// On the home page add a Product/service listing.
 	if ( is_front_page() ) {
 		$graph['@graph'][] = array(

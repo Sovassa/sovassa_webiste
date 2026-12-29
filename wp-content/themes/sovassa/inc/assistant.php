@@ -20,7 +20,7 @@ function sovassa_assistant_answers() {
 			// "About" lets a question that says "this service" be found by the name of the service.
 			$answers[] = array('q' => $item['q'], 'a' => $item['a'], 'about' => 'home' === $slug ? '' : $label, 'url' => 'home' === $slug ? '' : $url, 'link' => $label);
 		}
-		if (isset($page['layout']) && in_array($page['layout'], array('service', 'industry'), true)) {
+		if (isset($page['layout']) && in_array($page['layout'], array('service', 'industry', 'product', 'local'), true)) {
 			$answers[] = array('q' => $label, 'a' => isset($page['card']) ? $page['card'] : $page['intro'], 'about' => $label . ' ' . str_replace(array('-', '/'), ' ', $slug), 'url' => $url, 'link' => $label);
 		}
 	}

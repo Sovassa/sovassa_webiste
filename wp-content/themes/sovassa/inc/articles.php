@@ -73,19 +73,19 @@ function sovassa_articles() {
 			'excerpt' => 'Landing pages vs full websites compared: conversion mechanics, paid search efficiency, SEO implications, and how to choose the right destination for your traffic.',
 		),
 		'website-speed-and-conversion' => array(
-			'version' => 1,
+			'version' => 2,
 			'author'  => 'sukhwinder',
-			'excerpt' => 'How page speed impacts pipeline, conversion rates, and SEO ranking: Core Web Vitals thresholds, the latency tax on revenue, technical bottlenecks, and how to fix them.',
+			'excerpt' => 'How website speed affects enquiries and search, what Google measures, what usually makes a page slow, and what to fix first.',
 		),
 		'b2b-lead-generation' => array(
-			'version' => 1,
-			'author'  => 'simran',
-			'excerpt' => 'A practical framework for B2B inbound lead generation: defining qualified opportunities, aligning search intent with service pages, eliminating conversion leaks, and marketing-to-sales handoffs.',
-		),
-		'how-to-build-a-b2b-website' => array(
 			'version' => 2,
 			'author'  => 'simran',
-			'excerpt' => 'The step-by-step blueprint for building a high-converting B2B website: buyer persona navigation, service page architecture, objection handling, tech stack selection, and conversion paths.',
+			'excerpt' => 'How to get better B2B enquiries: decide what a good lead is, match pages to searches, fix weak forms, and follow up quickly.',
+		),
+		'how-to-build-a-b2b-website' => array(
+			'version' => 3,
+			'author'  => 'simran',
+			'excerpt' => 'How to plan and build a B2B website: who it is for, the pages you need, answering doubts, choosing a system, and a clear next step.',
 		),
 		'telemedicine-app-development-guide' => array(
 			'version' => 3,

@@ -19,6 +19,9 @@
 function sovassa_post_services() {
 	return array(
 		'how-much-does-it-cost-to-build-an-app'             => array('mobile-app-development'),
+		'how-to-build-a-taxi-booking-app'                   => array('taxi-app-development', 'mobile-app-development'),
+		'telemedicine-app-development-guide'                => array('telemedicine-app-development', 'mobile-app-development'),
+		'multi-vendor-marketplace-development-guide'        => array('marketplace-development', 'web-development'),
 		'how-long-does-app-development-take'                => array('mobile-app-development'),
 		'mvp-vs-full-product'                               => array('mobile-app-development', 'ui-ux-design'),
 		'native-vs-cross-platform'                          => array('mobile-app-development'),

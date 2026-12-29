@@ -141,14 +141,14 @@ if ($industries_page && !empty($industries_page['items'])) {
 				title="Sovassa Technologies on Clutch" target="_blank" rel="noopener noreferrer"
 				aria-label="Sovassa on Clutch">
 				<img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/badges/clutch-badge.svg?ver=' . SOVASSA_VERSION); ?>"
-					alt="Clutch 5.0 Star Verified Agency" width="88" height="44" loading="lazy">
+					alt="See Sovassa on Clutch" width="88" height="44" loading="lazy">
 			</a>
 			<a class="footer-badge-link"
 				href="<?php echo esc_url(!empty($config['goodfirms_url']) ? $config['goodfirms_url'] : 'https://www.goodfirms.co/'); ?>"
 				title="Sovassa Technologies on GoodFirms" target="_blank" rel="noopener noreferrer"
 				aria-label="Sovassa on GoodFirms">
 				<img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/badges/goodfirms-badge.svg?ver=' . SOVASSA_VERSION); ?>"
-					alt="GoodFirms Top Rated Agency" width="88" height="44" loading="lazy">
+					alt="See Sovassa on GoodFirms" width="88" height="44" loading="lazy">
 			</a>
 			<a class="dmca-badge"
 				href="https://www.dmca.com/Protection/Status.aspx?ID=174838c6-23a6-4eeb-9552-041177438471"

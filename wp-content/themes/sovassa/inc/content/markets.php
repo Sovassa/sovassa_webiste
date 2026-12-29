@@ -10,11 +10,11 @@ return array(
 		'layout'           => 'solutions',
 		'wp_title'         => 'Solutions',
 		'nav_label'        => 'Solutions',
-		'title'            => 'Start from the business problem, then choose the services.',
+		'title'            => 'Solutions for launching and growing a business',
 		'eyebrow'          => 'Grow',
-		'intro'            => 'Solutions package Build and Market work around an outcome. Use them when you know the result you need and want Sovassa to recommend the mix.',
-		'meta_title'       => 'Growth and Product Solutions | Sovassa Technologies',
-		'meta_description' => 'Sovassa solutions package web, product, and marketing work for pipeline growth, ecommerce, SaaS, automation, new launches, and enterprise software builds.',
+		'intro'            => 'Know the result you want, but not which services you need? Start with the goal, and we will suggest the right mix.',
+		'meta_title'       => 'Business Launch and Growth Solutions | Sovassa Technologies',
+		'meta_description' => 'Start with your goal, such as more leads, a first app, an online store, or less manual work, and see which Sovassa services fit together to reach it.',
 		'secondary_cta'    => array('label' => 'Browse services', 'url' => 'services'),
 		'items'            => array(
 			array(
@@ -96,10 +96,10 @@ return array(
 		'layout'           => 'industries',
 		'wp_title'         => 'Industries',
 		'nav_label'        => 'Industries',
-		'title'            => 'The same capabilities, shaped around how a market buys.',
+		'title'            => 'Websites, apps, and marketing by industry',
 		'eyebrow'          => 'Industries',
 		'intro'            => 'Sovassa does not pretend every industry is identical. These are the markets we know best. Each one has its own page, written from the problem we see and the work that solves it.',
-		'meta_title'       => 'Industries We Build and Market For | Sovassa Technologies',
+		'meta_title'       => 'Industries: Websites, Apps and Marketing | Sovassa',
 		'meta_description' => 'How Sovassa applies web, product, and marketing work in SaaS, startups, ecommerce, healthcare, education, real estate, fintech, and professional services.',
 		'secondary_cta'    => array('label' => 'See our work', 'url' => 'work'),
 		'items'            => array(
@@ -319,6 +319,7 @@ return array(
 		),
 		'services'         => array('web-development', 'mobile-app-development', 'ui-ux-design'),
 		'guide'            => 'telemedicine-app-development-guide',
+		'product'          => 'telemedicine-app-development',
 	),
 	'work/ride-hailing' => array(
 		'layout'           => 'case',
@@ -346,6 +347,7 @@ return array(
 		),
 		'services'         => array('mobile-app-development', 'ui-ux-design', 'web-development'),
 		'guide'            => 'how-to-build-a-taxi-booking-app',
+		'product'          => 'taxi-app-development',
 	),
 	'work/marketplace' => array(
 		'layout'           => 'case',
@@ -373,6 +375,7 @@ return array(
 		),
 		'services'         => array('web-development', 'ui-ux-design', 'seo'),
 		'guide'            => 'multi-vendor-marketplace-development-guide',
+		'product'          => 'marketplace-development',
 	),
 	'technologies' => array(
 		'layout'           => 'technologies',

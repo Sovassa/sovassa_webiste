@@ -42,7 +42,7 @@ sovassa_next_hero(
 			<?php sovassa_next_rows($page['built']); ?>
 			<p class="nx-made">Made with <?php echo esc_html($item['technology']); ?>. Services used:
 				<?php foreach ($page['services'] as $i => $slug) : ?><?php echo $i ? ', ' : ''; ?><a href="<?php echo esc_url(sovassa_url($slug)); ?>"><?php echo esc_html(sovassa_page($slug)['nav_label']); ?></a><?php endforeach; ?>.
-				<?php if ($guide instanceof WP_Post && 'publish' === $guide->post_status) : ?>Planning something similar? <a href="<?php echo esc_url(get_permalink($guide)); ?>">Read our guide to building one</a>.<?php endif; ?>
+				<?php if ($guide instanceof WP_Post && 'publish' === $guide->post_status) : ?>Planning something similar? See <a href="<?php echo esc_url(sovassa_url($page['product'])); ?>">how we build <?php echo esc_html(lcfirst(sovassa_page($page['product'])['nav_label'])); ?></a>, or <a href="<?php echo esc_url(get_permalink($guide)); ?>">read our guide to building one</a>.<?php endif; ?>
 			</p>
 		</div>
 	</div>

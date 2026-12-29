@@ -26,6 +26,12 @@ sovassa_next_hero($page, array('stage' => 'orbit', 'labels' => array('Web', 'Mob
 	</div>
 </section>
 <?php endforeach; ?>
+<section class="nx-band nx-light" aria-labelledby="nx-products">
+	<div class="nx-wrap">
+		<?php sovassa_next_head('Products we have built before.', 'If you need one of these, we already know the hard parts.', 'nx-products'); ?>
+		<?php sovassa_next_tiles(array('taxi-app-development', 'telemedicine-app-development', 'marketplace-development')); ?>
+	</div>
+</section>
 <section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-together">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">

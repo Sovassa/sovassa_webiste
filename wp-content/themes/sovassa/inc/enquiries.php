@@ -260,6 +260,10 @@ function sovassa_handle_enquiry() {
 		$lines[] = '';
 		$lines[] = $message;
 	}
+	$checked = isset($_POST['sovassa_check']) && is_string($_POST['sovassa_check']) ? sovassa_check_lines(sanitize_key(wp_unslash($_POST['sovassa_check']))) : array();
+	if ($checked) {
+		$lines = array_merge($lines, array(''), $checked);
+	}
 	if ('' !== $call['invite'] && '' === $suspect) {
 		$lines[] = '';
 		$lines[] = 'To confirm, open this link, check that Google Meet is added, and press Save. Google then emails the invite:';

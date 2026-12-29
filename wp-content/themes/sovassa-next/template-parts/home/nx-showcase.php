@@ -31,7 +31,7 @@ $cases = array('taxi' => 1, 'health' => 0, 'market' => 2);
 							<?php if (isset($proof['stats'][$i])) : ?><li><strong><?php echo esc_html($proof['stats'][$i]['value']); ?><em><?php echo esc_html($proof['stats'][$i]['suffix']); ?></em></strong> <?php echo esc_html($label); ?></li><?php endif; ?>
 						<?php endforeach; ?>
 					</ul>
-					<ul class="nx-proof__marks" aria-label="Ratings">
+					<ul class="nx-proof__marks" aria-label="Our profiles">
 						<?php foreach ($proof['badges'] as $badge) : $score = preg_match('/^([\d.]+)★\s*(.+)$/u', $badge['text'], $m) ? $m : null; ?>
 							<li><a href="<?php echo esc_url($badge['url']); ?>" target="_blank" rel="noopener noreferrer"><strong><?php echo esc_html($badge['name']); ?></strong> <span><?php if ($score) : ?><b><?php echo esc_html($score[1]); ?>★</b> <?php endif; ?><?php echo esc_html($score ? $score[2] : $badge['text']); ?></span></a></li>
 						<?php endforeach; ?>

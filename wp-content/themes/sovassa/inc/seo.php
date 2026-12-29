@@ -92,7 +92,7 @@ function sovassa_seo_head() {
 	}
 
 	$page = sovassa_current_page();
-	if ($page && isset($page['layout']) && 'service' === $page['layout']) {
+	if ($page && isset($page['layout']) && in_array($page['layout'], array('service', 'product'), true)) {
 		$graph['@graph'][] = array(
 			'@type'       => 'Service',
 			'name'        => isset($page['wp_title']) ? $page['wp_title'] : $page['title'],
@@ -206,9 +206,9 @@ function sovassa_organization_schema() {
 		'description' => 'Sovassa Technologies is a digital product and marketing company serving clients worldwide. We build websites, apps, and AI solutions, then help businesses grow.',
 	);
 	if (!empty($config['office'])) {
-		$schema['address'] = array(
-			'@type'         => 'PostalAddress',
-			'streetAddress' => $config['office'],
+		$schema['address'] = array_merge(
+			array('@type' => 'PostalAddress'),
+			!empty($config['office_parts']) ? $config['office_parts'] : array('streetAddress' => $config['office'])
 		);
 	}
 	return $schema;
@@ -291,20 +291,12 @@ function sovassa_breadcrumb_items() {
 /**
  * Whether this view should stay out of the index.
  *
- * Thank-you stays noindex. Author archives and categories with no published
- * posts are the same. Populated categories and singular pages are unchanged.
+ * Search results, archives, and the thank-you page only repeat or confirm other pages.
  *
  * @return bool
  */
 function sovassa_is_noindex_view() {
-	if (is_page('thank-you') || is_author()) {
-		return true;
-	}
-	if (!is_category()) {
-		return false;
-	}
-	$term = get_queried_object();
-	return $term instanceof WP_Term && (int) $term->count < 1;
+	return is_page('thank-you') || (is_page('website-check') && (isset($_GET['result']) || isset($_GET['check_error']))) || is_author() || is_search() || is_404() || is_category() || is_tag() || is_date();
 }
 
 /**
@@ -692,16 +684,25 @@ function sovassa_sitemap_skip_users($provider, $name) {
 add_filter('wp_sitemaps_add_provider', 'sovassa_sitemap_skip_users', 10, 2);
 
 /**
- * Empty categories stay out of the sitemap. Populated categories stay in.
+ * Categories only repeat the list on Insights, so they stay out of search and out of the sitemap.
  *
- * @param array<string, mixed> $args     Term query args.
- * @param string               $taxonomy Taxonomy name.
- * @return array<string, mixed>
+ * @param array<string, WP_Taxonomy> $taxonomies Taxonomies in the core sitemap.
+ * @return array<string, WP_Taxonomy>
  */
-function sovassa_sitemap_taxonomies_query_args($args, $taxonomy) {
-	if ('category' === $taxonomy) {
-		$args['hide_empty'] = true;
-	}
-	return $args;
+function sovassa_sitemap_taxonomies($taxonomies) {
+	unset($taxonomies['category'], $taxonomies['post_tag']);
+	return $taxonomies;
 }
-add_filter('wp_sitemaps_taxonomies_query_args', 'sovassa_sitemap_taxonomies_query_args', 10, 2);
+add_filter('wp_sitemaps_taxonomies', 'sovassa_sitemap_taxonomies');
+
+/**
+ * The same for the Rank Math sitemap.
+ *
+ * @param bool   $exclude  Whether the taxonomy is left out.
+ * @param string $taxonomy Taxonomy name.
+ * @return bool
+ */
+function sovassa_rank_math_sitemap_taxonomy($exclude, $taxonomy) {
+	return in_array($taxonomy, array('category', 'post_tag'), true) ? true : $exclude;
+}
+add_filter('rank_math/sitemap/exclude_taxonomy', 'sovassa_rank_math_sitemap_taxonomy', 10, 2);

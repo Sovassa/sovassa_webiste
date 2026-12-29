@@ -5,8 +5,8 @@
  * @package Sovassa
  */
 
-define('SOVASSA_VERSION', '2.5.0');
-define('SOVASSA_SEED_VERSION', '7');
+define('SOVASSA_VERSION', '2.7.0');
+define('SOVASSA_SEED_VERSION', '9');
 
 require get_template_directory() . '/inc/config.php';
 require get_template_directory() . '/inc/content.php';
@@ -14,6 +14,7 @@ require get_template_directory() . '/inc/template-tags.php';
 require get_template_directory() . '/inc/content/insights-posts.php';
 require get_template_directory() . '/inc/setup.php';
 require get_template_directory() . '/inc/enquiries.php';
+require get_template_directory() . '/inc/check.php';
 require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/privacy.php';
 require get_template_directory() . '/inc/performance.php';
@@ -107,6 +108,18 @@ function sovassa_enqueue_assets() {
 		wp_enqueue_script(
 			'sovassa-quote',
 			get_template_directory_uri() . '/assets/js/quote.js',
+			array(),
+			SOVASSA_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+	}
+	if (is_page('website-check')) {
+		wp_enqueue_script(
+			'sovassa-check',
+			get_template_directory_uri() . '/assets/js/check.js',
 			array(),
 			SOVASSA_VERSION,
 			array(

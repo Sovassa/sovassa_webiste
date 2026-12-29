@@ -20,6 +20,14 @@ function sovassa_config() {
 		'phone_display' => '+91 7002862687',
 		'email'         => 'admin@sovassa.com',
 		'office'        => 'Hermitage Centralis, SCO 5, VIP Rd, Zirakpur, Punjab 140603',
+		// The same address in parts, for search engines. Keep both the same as the Google Business Profile.
+		'office_parts'  => array(
+			'streetAddress'   => 'Hermitage Centralis, SCO 5, VIP Rd',
+			'addressLocality' => 'Zirakpur',
+			'addressRegion'   => 'Punjab',
+			'postalCode'      => '140603',
+			'addressCountry'  => 'IN',
+		),
 		/*
 		 * Google Calendar booking page. While empty, the call pop-up asks for a day and time and the team sends the
 		 * Google Meet invite from the link in the enquiry email. To let visitors book a free slot themselves: in Google Calendar

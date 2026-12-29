@@ -40,6 +40,9 @@ function sovassa_next_topic($slug) {
 		'work/marketplace'                 => array('', 'escrow'),
 		'solutions'                        => array('bundle'),
 		'first-app'                        => array('first'),
+		'taxi-app-development'             => array('taxi'),
+		'telemedicine-app-development'     => array('records'),
+		'marketplace-development'          => array('escrow'),
 		'about'                            => array('room'),
 		'contact'                          => array('estimate'),
 	);

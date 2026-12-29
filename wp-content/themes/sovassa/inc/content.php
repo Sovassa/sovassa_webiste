@@ -18,7 +18,9 @@ function sovassa_pages() {
 			require __DIR__ . '/content/services.php',
 			require __DIR__ . '/content/markets.php',
 			require __DIR__ . '/content/industries.php',
-			require __DIR__ . '/content/places.php'
+			require __DIR__ . '/content/places.php',
+			require __DIR__ . '/content/products.php',
+			require __DIR__ . '/content/check.php'
 		);
 	}
 	return $pages;

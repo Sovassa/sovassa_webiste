@@ -63,3 +63,8 @@
 
 ## Run
 `SOVASSA_THEME=sovassa-next docker compose up -d`, then http://localhost:8090. Without the variable, the setup script switches back to the old theme.
+- Product pages (taxi, telemedicine, marketplace) and the Zirakpur page: copy in the parent's `inc/content/products.php`, layouts `product` and `local`. Each product points to its case with `case` and to its guide with `guide`. One local page only: near-copies for other towns count as spam with Google.
+- Headings on service and industry pages name the service in the words people search for. Put the clever line in the intro.
+- Ratings: write a star rating only when the public profile shows it. On 29 December 2026 the Google profile showed no reviews.
+- `stage.js` builds its models in small steps with `breathe()` between them. Keep it that way, or phones freeze for about a second.
+- Free website check (`/website-check/`): the check is the parent's `inc/check.php`, the words are in `inc/content/check.php`, the layout is `check`. It opens addresses strangers type, so every request must go through `sovassa_check_get()`, which refuses private addresses at every forward. After any change run `python3 bin/test-website-check.py`. Never give a score or call it a full speed or security test. Results are saved for one day, never cached, and kept out of Google.

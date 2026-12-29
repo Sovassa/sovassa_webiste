@@ -72,6 +72,7 @@ $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 			<div class="nx-callout__do">
 				<button type="button" class="nx-btn nx-btn--teal" data-open-modal="audit">Request a free review</button>
 				<p>Reply within one working day. We can sign an NDA first.</p>
+				<?php if (in_array($slug, array('web-development', 'seo', 'digital-marketing', 'google-ads'), true)) : ?><p><a class="nx-link" href="<?php echo esc_url(home_url('/website-check/')); ?>">Or check your website now</a></p><?php endif; ?>
 			</div>
 		</div>
 	</div>
