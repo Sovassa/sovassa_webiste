@@ -536,3 +536,20 @@ html:not(.js) .nx-header { position: absolute; inset: 0 0 auto; margin: 0; }
 @media (max-width: 680px) {
   /* The helper acts as a picker here: one option at a time. */
 }
+
+/* ---------- Client quotes: hidden until real ones exist ---------- */
+
+.nx .nx-people + .nx-said { padding-top: var(--band); }
+.nx-said__list { display: grid; gap: clamp(12px, 1.2vw, 20px); }
+.nx-said figure { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: clamp(24px, 2.6vw, 44px); border-radius: var(--card); background: var(--white); }
+.nx-said blockquote { margin: 0; font-size: clamp(1.25rem, 1.6vw, 1.625rem); line-height: 1.35; letter-spacing: -0.02em; text-wrap: pretty; }
+.nx-said figcaption { display: flex; align-items: center; gap: 14px; color: var(--soft); } .nx-said figcaption strong { display: block; color: var(--text); font-weight: 600; } .nx-said img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.nx-said__list--1 figure { padding: clamp(28px, 4.4vw, 80px); } .nx-said__list--1 blockquote { max-width: 34em; font-size: clamp(1.5rem, 2.7vw, 3rem); line-height: 1.2; letter-spacing: -0.03em; }
+@media (min-width: 1001px) { .nx-said__list--2 { grid-template-columns: repeat(2, 1fr); } .nx-said__list--3 { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- Chat and call pop-up ---------- */
+
+.nx .ai-msg { font-size: 0.9375rem; } .nx .ai-msg--user .ai-msg__content { background: var(--teal); color: var(--night); box-shadow: none; } .nx .ai-msg__content p { overflow-wrap: anywhere; }
+.nx :is(.ai-chip, .ai-cta-btn) { min-height: 38px; padding: 8px 14px; border-radius: 999px; font-size: 0.875rem; text-align: left; } .nx .ai-msg .ai-copilot__chips { margin-top: 10px; }
+.nx .ai-copilot__input { font-size: 1rem; } .nx .ai-copilot__send { width: 44px; height: 44px; }
+.booking-modal__calendar iframe { display: block; width: 100%; height: min(620px, 64vh); border: 0; border-radius: 14px; background: var(--white); } .booking-modal__calendar p { margin-top: 12px; font-size: 0.9375rem; }

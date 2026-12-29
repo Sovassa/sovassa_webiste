@@ -20,6 +20,13 @@ function sovassa_config() {
 		'phone_display' => '+91 7002862687',
 		'email'         => 'admin@sovassa.com',
 		'office'        => 'Hermitage Centralis, SCO 5, VIP Rd, Zirakpur, Punjab 140603',
+		/*
+		 * Google Calendar booking page. While empty, the call pop-up asks for a day and time and the team sends the
+		 * Google Meet invite from the link in the enquiry email. To let visitors book a free slot themselves: in Google Calendar
+		 * choose Create, then Appointment schedule, set the location to Google Meet, open Share, and copy the address that
+		 * starts with https://calendar.google.com/calendar/appointments/ here.
+		 */
+		'google_booking_url' => '',
 		'maps_url'      => 'https://www.google.com/maps/place/Sovassa+Technologies/data=!4m2!3m1!1s0x0:0x7d8217d45bfc667d?sa=X&ved=1t:2428&ictx=111',
 		'maps_embed_url'=> 'https://maps.google.com/maps?cid=9043817202557150845&output=embed',
 		'contact_note'  => 'Call, WhatsApp, or email us, or send the form and we will reply to the address you share. We work with clients worldwide.',

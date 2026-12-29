@@ -68,7 +68,7 @@ if (!empty($page['featured_case_id'])) {
 				<div class="showcase-lead__footer">
 					<span class="chip"><?php echo esc_html($featured_case['technology']); ?></span>
 					<div class="btn-group">
-						<a class="btn btn--primary btn--sm" href="<?php echo esc_url(home_url('/work/#' . $featured_case['id'])); ?>">View Full Case Study <?php sovassa_icon('arrow'); ?></a>
+						<a class="btn btn--primary btn--sm" href="<?php echo esc_url(sovassa_url($featured_case['slug'])); ?>">View Full Case Study <?php sovassa_icon('arrow'); ?></a>
 						<a class="btn btn--ghost btn--sm" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Estimate Similar Scope</a>
 					</div>
 				</div>

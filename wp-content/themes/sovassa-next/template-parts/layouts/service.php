@@ -66,12 +66,12 @@ $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 	<div class="nx-wrap">
 		<div class="nx-callout">
 			<div>
-				<h3>Not ready for a full project brief? Request a 15-minute architecture audit.</h3>
-				<p>Have an independent senior engineer review your current stack, database bottlenecks, code quality, or new MVP roadmap with zero sales pitch.</p>
+				<h3>Not ready to start? Get a free 15-minute review.</h3>
+				<p>A senior engineer looks at your website, app, or plan and tells you what to fix first. No sales pitch.</p>
 			</div>
 			<div class="nx-callout__do">
-				<button type="button" class="nx-btn nx-btn--teal" data-open-modal="audit">Request free audit</button>
-				<p>1 business day reply, NDA guaranteed</p>
+				<button type="button" class="nx-btn nx-btn--teal" data-open-modal="audit">Request a free review</button>
+				<p>Reply within one working day. We can sign an NDA first.</p>
 			</div>
 		</div>
 	</div>
@@ -82,6 +82,7 @@ $market = empty($page['industry']) ? null : sovassa_page($page['industry']);
 		<?php sovassa_next_line($page['process']); ?>
 	</div>
 </section>
+<?php sovassa_next_quotes($slug); ?>
 <?php if (!empty($page['related'])) : ?>
 <section class="nx-band nx-light" aria-labelledby="nx-related">
 	<div class="nx-wrap">

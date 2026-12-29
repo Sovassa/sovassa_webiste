@@ -408,7 +408,9 @@ function sovassa_form_notice() {
  * @param string $type Enquiry type.
  */
 function sovassa_form_hidden($type) {
-	wp_nonce_field('sovassa_enquiry', 'sovassa_enquiry_nonce');
+	// Pages are cached, so nothing here may expire or belong to one visitor. main.js fills the two empty fields.
+	echo '<input type="hidden" name="sovassa_seconds" value="">';
+	echo '<input type="hidden" name="sovassa_campaign" value="">';
 	echo '<input type="hidden" name="action" value="sovassa_enquiry">';
 	echo '<input type="hidden" name="enquiry_type" value="' . esc_attr($type) . '">';
 	echo '<p class="hp-field"><label>Company website<input type="text" name="sovassa_company_website" tabindex="-1" autocomplete="off"></label></p>';

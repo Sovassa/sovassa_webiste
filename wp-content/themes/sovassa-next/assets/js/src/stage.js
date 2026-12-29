@@ -904,6 +904,15 @@ function start() {
     return (t, a) => all.forEach(({ p, run, x, z, r }) => { const e = ease(a); p.position.set(x * e * (1 + t * 0.3), 0, z); p.rotation.y = r * e; run(1, still ? 0.7 : 0.5 - 0.5 * cos(clock * 0.3 + x), 0); p.children.forEach((c) => { if (c.userData.out) c.visible = false; }); p.scale.setScalar(0.92); });
   }, -2.3);
 
+  // Case pages: one product runs its own story, rests, and starts again. data-labels names it.
+  hero("case", 5, 5.6, [0.03, 0, 0, 0.08, 0.35], (g, el) => {
+    const name = asked(el, "labels", ["health"])[0], p = phone(true), run = { taxi, health, market }[name](p);
+    const [x, rx, ry, rz, s] = { taxi: [0, -0.6, 0.1, 0.4, 1.08], health: [0, 0.04, -0.16, 0.03, 1.02], market: [0.95, 0.03, -0.26, -0.03, 0.92] }[name];
+    g.add(p); p.ring.set(1); p.show(name); p.position.x = x; p.rotation.set(rx, ry, rz); p.scale.setScalar(s);
+    const from = clock;
+    return (t, a) => { const o = mix(0.7, 0, a) + max(0, t) * 0.5; p.open(o); run(1, still ? 1 : clamp((((clock - from) % 14) - 0.6) / 9), o); };
+  }, -2.35);
+
   /* ---------- Loop ---------- */
 
   const views = [];

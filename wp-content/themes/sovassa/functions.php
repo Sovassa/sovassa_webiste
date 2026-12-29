@@ -5,8 +5,8 @@
  * @package Sovassa
  */
 
-define('SOVASSA_VERSION', '2.2.7');
-define('SOVASSA_SEED_VERSION', '5');
+define('SOVASSA_VERSION', '2.4.0');
+define('SOVASSA_SEED_VERSION', '6');
 
 require get_template_directory() . '/inc/config.php';
 require get_template_directory() . '/inc/content.php';
@@ -20,6 +20,7 @@ require get_template_directory() . '/inc/performance.php';
 require get_template_directory() . '/inc/linking.php';
 require get_template_directory() . '/inc/articles.php';
 require get_template_directory() . '/inc/ai-visibility.php';
+require get_template_directory() . '/inc/assistant.php';
 
 /**
  * Whether a plugin in this folder is active. The theme steps aside for

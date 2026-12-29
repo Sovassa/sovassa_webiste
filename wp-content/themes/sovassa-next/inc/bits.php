@@ -35,6 +35,9 @@ function sovassa_next_topic($slug) {
 		'industries/startups'              => array('first', 'website'),
 		'industries/fintech'               => array('fees', 'answers'),
 		'industries'                       => array('town'),
+		'work/healthcare'                  => array('', 'records'),
+		'work/ride-hailing'                => array('', 'taxi'),
+		'work/marketplace'                 => array('', 'escrow'),
 		'solutions'                        => array('bundle'),
 		'about'                            => array('room'),
 		'contact'                          => array('estimate'),
@@ -68,6 +71,7 @@ function sovassa_next_places($place) {
 		'hero'          => array(array(0, 45, 17, 0.95)),
 		'plain'         => array(array('scope', 84, 54, 1.7)),
 		// Headings of the other pages.
+		'nx-built'      => array(array_merge(array(1), $under)),
 		'nx-delivers'   => array(array_merge(array(1), $under)),
 		'nx-offers'     => array(array_merge(array(2), $beside)),
 		'nx-practice'   => array(array_merge(array(1), $beside)),

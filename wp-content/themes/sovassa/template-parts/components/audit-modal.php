@@ -1,6 +1,6 @@
 <?php
 /**
- * Technical Architecture Audit Modal / Slide-Out.
+ * Free review pop-up.
  *
  * @package Sovassa
  */
@@ -15,9 +15,8 @@
 		</button>
 		
 		<div class="audit-modal__header">
-			<span class="audit-modal__pill"><?php sovassa_icon('spark'); ?> 15-Minute Engineering Review</span>
-			<h2 id="audit-modal-title">Request a Free Technical Architecture Audit</h2>
-			<p>Speak directly with a senior solutions architect to evaluate your technical roadmap, code feasibility, cloud infrastructure, or MVP timeline with zero sales pressure.</p>
+			<h2 id="audit-modal-title">Get a free 15-minute review</h2>
+			<p>A senior engineer looks at your website, app, or plan and tells you what to fix first. No sales pitch.</p>
 		</div>
 
 		<form class="audit-modal__form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="audit-form">
@@ -25,56 +24,56 @@
 
 			<div class="audit-form__grid">
 				<div class="form-field">
-					<label for="audit-name">Your Name <abbr title="Required">*</abbr></label>
+					<label for="audit-name">Your name <abbr title="Required">*</abbr></label>
 					<input type="text" id="audit-name" name="name" required placeholder="e.g. Alex Miller" autocomplete="name">
 				</div>
 
 				<div class="form-field">
-					<label for="audit-email">Work Email <abbr title="Required">*</abbr></label>
+					<label for="audit-email">Work email <abbr title="Required">*</abbr></label>
 					<input type="email" id="audit-email" name="email" required placeholder="alex@company.com" autocomplete="email">
 				</div>
 
 				<div class="form-field">
-					<label for="audit-phone">Phone / WhatsApp <small>(Optional)</small></label>
+					<label for="audit-phone">Phone or WhatsApp <small>(optional)</small></label>
 					<input type="tel" id="audit-phone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
 				</div>
 
 				<div class="form-field">
-					<label for="audit-website">Website or App URL <small>(If live)</small></label>
+					<label for="audit-website">Website or app link <small>(if you have one)</small></label>
 					<input type="url" id="audit-website" name="website" placeholder="https://example.com" autocomplete="url">
 				</div>
 
 				<div class="form-field form-field--full">
-					<label for="audit-focus">Primary Bottleneck / Review Focus</label>
+					<label for="audit-focus">What should we look at?</label>
 					<select id="audit-focus" name="service">
-						<option value="New Product / MVP Architecture">New Product / MVP Architecture &amp; Scope</option>
-						<option value="Code Performance &amp; Speed Optimization">Performance, Speed &amp; LCP Optimization</option>
-						<option value="Mobile App Strategy (iOS / Android)">Mobile App Architecture (Flutter / React Native / Native)</option>
-						<option value="AI &amp; Workflow Automation Pipeline">AI Integration &amp; Automation Workflows</option>
-						<option value="Cloud Scaling, Database &amp; Security">Cloud Scaling, Database &amp; API Security</option>
-						<option value="Full Architecture &amp; Code Review">Full Tech Stack &amp; Code Quality Review</option>
+						<option value="A new product idea">A new product idea</option>
+						<option value="A slow website or app">A slow website or app</option>
+						<option value="A mobile app">A mobile app</option>
+						<option value="AI or automation">AI or automation</option>
+						<option value="Security or growing traffic">Security or growing traffic</option>
+						<option value="A full check of everything">A full check of everything</option>
 					</select>
 				</div>
 
 				<div class="form-field form-field--full">
-					<label for="audit-message">Brief Note on What You Need Evaluated <abbr title="Required">*</abbr></label>
-					<textarea id="audit-message" name="message" rows="3" required placeholder="Tell us a little about your project, current stack, or the key challenge you want reviewed..."></textarea>
+					<label for="audit-message">Tell us a little about it <abbr title="Required">*</abbr></label>
+					<textarea id="audit-message" name="message" rows="3" required placeholder="What is it, and what is not working?"></textarea>
 				</div>
 
 				<div class="form-field form-field--full audit-form__consent">
 					<label class="check">
-						<input type="checkbox" name="consent" value="1" required checked>
-						<span>I agree that Sovassa Technologies can use these details to respond to this technical audit request. Read our <a href="<?php echo esc_url(home_url('/privacy/')); ?>">privacy policy</a>.</span>
+						<input type="checkbox" name="consent" value="1" required>
+						<span>I agree that Sovassa Technologies can use these details to respond to this request. Read our <a href="<?php echo esc_url(home_url('/privacy/')); ?>">privacy policy</a>.</span>
 					</label>
 				</div>
 			</div>
 
 			<div class="audit-modal__footer">
 				<button type="submit" class="btn btn--primary audit-submit-btn">
-					<span>Request My Free 15-Min Audit</span>
+					<span>Request my free review</span>
 					<?php sovassa_icon('arrow'); ?>
 				</button>
-				<p class="audit-modal__guarantee">🔒 Confidential &amp; NDA protected · No sales pitch · Direct engineer reply within 24h</p>
+				<p class="audit-modal__guarantee">Private. We reply within one working day, and can sign an NDA first.</p>
 			</div>
 		</form>
 	</div>

@@ -231,6 +231,9 @@ function sovassa_maybe_serve_markdown() {
 	$md .= "so companies can build and scale without switching vendors.\n\n";
 	$md .= "- [About us](" . home_url( '/about/' ) . ")\n";
 	$md .= "- [Our work / case studies](" . home_url( '/work/' ) . ")\n";
+	foreach ( array( 'work/healthcare', 'work/ride-hailing', 'work/marketplace' ) as $case ) {
+		$md .= '- [Case study: ' . sovassa_page( $case )['nav_label'] . '](' . sovassa_url( $case ) . ")\n";
+	}
 	$md .= "- [Insights blog](" . home_url( '/insights/' ) . ")\n";
 	$md .= "- [Get a quote](" . home_url( '/get-a-quote/' ) . ")\n";
 	$md .= "- [Contact](" . home_url( '/contact/' ) . ")\n";

@@ -39,16 +39,124 @@ function sovassa_register_enquiry_type() {
 add_action('init', 'sovassa_register_enquiry_type');
 
 /**
+ * Whether a form post came from this website.
+ *
+ * Forms carry no WordPress nonce: pages are cached for days and a nonce lasts one, so real enquiries were refused.
+ * A browser that hides where it came from is let through.
+ *
+ * @return bool
+ */
+function sovassa_enquiry_is_ours() {
+	$from = '';
+	foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $header) {
+		$value = isset($_SERVER[$header]) ? trim((string) wp_unslash($_SERVER[$header])) : '';
+		if ('' !== $value && 'null' !== $value) {
+			$from = $value;
+			break;
+		}
+	}
+	$plain = static function ($url) {
+		return preg_replace('/^www\./', '', strtolower((string) wp_parse_url($url, PHP_URL_HOST)));
+	};
+	return '' === $from || $plain($from) === $plain(home_url());
+}
+
+/**
+ * Count something for a while.
+ *
+ * @param string $what What is counted.
+ * @param int    $seconds How long the count lasts.
+ * @return int The count, including this one.
+ */
+function sovassa_enquiry_count($what, $seconds) {
+	$key   = 'sovassa_enq_' . md5($what);
+	$count = (int) get_transient($key) + 1;
+	set_transient($key, $count, $seconds);
+	return $count;
+}
+
+/**
+ * Why a post looks automatic, or an empty string.
+ *
+ * These are kept and marked, never thrown away: a browser can fill the hidden field for a real person.
+ *
+ * @return string trap, fast, many, or ''.
+ */
+function sovassa_enquiry_suspect() {
+	// Behind the host's network the first address alone can be shared by many visitors.
+	$visitor = '';
+	foreach (array('REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR') as $header) {
+		$visitor .= '|' . (isset($_SERVER[$header]) ? (string) wp_unslash($_SERVER[$header]) : '');
+	}
+	$count = sovassa_enquiry_count('visitor' . $visitor, HOUR_IN_SECONDS);
+	if (!empty($_POST['sovassa_company_website'])) {
+		return 'trap';
+	}
+	$seconds = isset($_POST['sovassa_seconds']) ? sanitize_text_field(wp_unslash($_POST['sovassa_seconds'])) : '';
+	if (is_numeric($seconds) && (float) $seconds < 3) {
+		return 'fast';
+	}
+	return $count > 5 ? 'many' : '';
+}
+
+/**
+ * Address of the Google Calendar booking page, or an empty string. Only the page itself can be shown inside ours, not a short link.
+ *
+ * @return string
+ */
+function sovassa_google_booking_url() {
+	$url = trim((string) sovassa_config()['google_booking_url']);
+	if (!str_starts_with($url, 'https://calendar.google.com/calendar/appointments/')) {
+		return '';
+	}
+	return str_contains($url, 'gv=true') ? $url : add_query_arg('gv', 'true', $url);
+}
+
+/**
+ * The call a visitor asked for: a readable time, and a link that opens a ready invite in Google Calendar.
+ *
+ * @param string $name  Visitor name.
+ * @param string $email Visitor email.
+ * @return array{when:string,invite:string}
+ */
+function sovassa_requested_call($name, $email) {
+	$date = isset($_POST['call_date']) ? sanitize_text_field(wp_unslash($_POST['call_date'])) : '';
+	$time = isset($_POST['call_time']) ? sanitize_text_field(wp_unslash($_POST['call_time'])) : '';
+	$zone = isset($_POST['call_zone']) ? sanitize_text_field(wp_unslash($_POST['call_zone'])) : '';
+	$none = array('when' => '', 'invite' => '');
+	if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) || !wp_checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4), $date)) {
+		return $none;
+	}
+	// Without script the browser does not say where the visitor is, so the time cannot be converted.
+	if (!in_array($zone, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true)) {
+		return array('when' => gmdate('l j F Y, g:i A', strtotime($date . ' ' . $time . ' UTC')) . ' (time zone not known, please ask)', 'invite' => '');
+	}
+	$start = new DateTimeImmutable($date . ' ' . $time, new DateTimeZone($zone));
+	$utc   = $start->setTimezone(new DateTimeZone('UTC'));
+	$india = $start->setTimezone(new DateTimeZone('Asia/Kolkata'));
+	return array(
+		'when'   => $start->format('l j F Y, g:i A') . ' (' . $zone . '), which is ' . $india->format('l j F, g:i A') . ' in India',
+		'invite' => 'https://calendar.google.com/calendar/render?' . http_build_query(
+			array(
+				'action'  => 'TEMPLATE',
+				'text'    => 'Sovassa and ' . $name . ': 15-minute call',
+				'dates'   => $utc->format('Ymd\THis\Z') . '/' . $utc->modify('+15 minutes')->format('Ymd\THis\Z'),
+				'details' => 'A 15-minute call with Sovassa Technologies.',
+				'add'     => $email,
+			),
+			'',
+			'&',
+			PHP_QUERY_RFC3986
+		),
+	);
+}
+
+/**
  * Handle a public form post.
  */
 function sovassa_handle_enquiry() {
-	if (!isset($_POST['sovassa_enquiry_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['sovassa_enquiry_nonce'])), 'sovassa_enquiry')) {
+	if (!sovassa_enquiry_is_ours()) {
 		sovassa_enquiry_redirect('invalid');
-	}
-
-	if (!empty($_POST['sovassa_company_website'])) {
-		wp_safe_redirect(home_url('/thank-you/'));
-		exit;
 	}
 
 	$type = isset($_POST['enquiry_type']) ? sanitize_key(wp_unslash($_POST['enquiry_type'])) : 'contact';
@@ -94,15 +202,30 @@ function sovassa_handle_enquiry() {
 		sovassa_enquiry_redirect('objective');
 	}
 
+	$call = 'audit' === $type ? sovassa_requested_call($name, $email) : array('when' => '', 'invite' => '');
+	if ('' !== $call['when']) {
+		$timeline = $call['when'];
+	}
+
+	$suspect = sovassa_enquiry_suspect();
+	// A flood must not fill the database.
+	if ('' !== $suspect && sovassa_enquiry_count('suspects', HOUR_IN_SECONDS) > 200) {
+		sovassa_enquiry_redirect('busy');
+	}
+
+	$referer  = isset($_SERVER['HTTP_REFERER']) ? (string) wp_unslash($_SERVER['HTTP_REFERER']) : '';
+	$page     = sanitize_text_field((string) wp_parse_url($referer, PHP_URL_PATH));
+	$campaign = isset($_POST['sovassa_campaign']) ? substr(sanitize_text_field(wp_unslash($_POST['sovassa_campaign'])), 0, 500) : '';
+
 	$labels = array(
 		'contact'     => 'Contact',
 		'quote'       => 'Quote',
 		'application' => 'Application',
 		'newsletter'  => 'Newsletter',
-		'audit'       => 'Technical Architecture Audit',
+		'audit'       => 'Call or review request',
 	);
 	$who    = '' !== $name ? $name : $email;
-	$title  = $labels[$type] . ' from ' . $who;
+	$title  = ('' !== $suspect ? 'Possible spam: ' : '') . $labels[$type] . ' from ' . $who;
 
 	$lines = array(
 		'Type: ' . $labels[$type],
@@ -128,7 +251,7 @@ function sovassa_handle_enquiry() {
 		$lines[] = 'Website: ' . $website;
 	}
 	if ('' !== $timeline) {
-		$lines[] = 'Timeline: ' . $timeline;
+		$lines[] = ('' !== $call['when'] ? 'Call time asked for: ' : 'Timeline: ') . $timeline;
 	}
 	if ('' !== $budget) {
 		$lines[] = 'Budget: ' . $budget;
@@ -137,13 +260,27 @@ function sovassa_handle_enquiry() {
 		$lines[] = '';
 		$lines[] = $message;
 	}
+	if ('' !== $call['invite'] && '' === $suspect) {
+		$lines[] = '';
+		$lines[] = 'To confirm, open this link, check that Google Meet is added, and press Save. Google then emails the invite:';
+		$lines[] = $call['invite'];
+	}
+	if ('' !== $page || '' !== $campaign) {
+		$lines[] = '';
+	}
+	if ('' !== $page) {
+		$lines[] = 'Sent from page: ' . $page;
+	}
+	if ('' !== $campaign) {
+		$lines[] = 'Campaign: ' . $campaign;
+	}
 
 	$post_id = wp_insert_post(
 		array(
 			'post_type'    => 'sovassa_enquiry',
 			'post_status'  => 'publish',
-			'post_title'   => $title,
-			'post_content' => implode("\n", $lines),
+			'post_title'   => wp_slash($title),
+			'post_content' => wp_slash(implode("\n", $lines)),
 		),
 		true
 	);
@@ -164,14 +301,24 @@ function sovassa_handle_enquiry() {
 		'website'      => $website,
 		'timeline'     => $timeline,
 		'budget'       => $budget,
+		'page'         => $page,
+		'campaign'     => $campaign,
+		'suspect'      => $suspect,
 	);
 	foreach ($meta as $key => $value) {
 		if ('' !== $value) {
-			update_post_meta((int) $post_id, '_sovassa_' . $key, $value);
+			update_post_meta((int) $post_id, '_sovassa_' . $key, wp_slash($value));
 		}
 	}
 
-	sovassa_notify_enquiry($title, $lines, $email, $name);
+	if ('' !== $suspect) {
+		// Without "sent" the page does not count as a lead in analytics.
+		wp_safe_redirect(home_url('/thank-you/'));
+		exit;
+	}
+
+	sovassa_alert_enquiry((int) $post_id);
+	sovassa_reply_enquiry($type, $email);
 
 	wp_safe_redirect(add_query_arg('sent', $type, home_url('/thank-you/')));
 	exit;
@@ -180,27 +327,79 @@ add_action('admin_post_nopriv_sovassa_enquiry', 'sovassa_handle_enquiry');
 add_action('admin_post_sovassa_enquiry', 'sovassa_handle_enquiry');
 
 /**
- * Email the public address when an enquiry is stored.
+ * Email the company about a stored enquiry, and note on it whether that worked.
  *
- * Mail can fail on a local machine. The enquiry is already saved, so the visitor still reaches the thank-you page.
+ * "Sent" means the mail server took the message. The visitor reaches the thank-you page either way.
  *
- * @param string        $title Enquiry title.
- * @param array<int, string> $lines Body lines.
- * @param string        $email Visitor email.
- * @param string        $name Visitor name.
+ * @param int $post_id Enquiry.
+ * @return bool
  */
-function sovassa_notify_enquiry($title, $lines, $email, $name) {
+function sovassa_alert_enquiry($post_id) {
 	$config    = sovassa_config();
+	$post      = get_post($post_id);
+	$email     = (string) get_post_meta($post_id, '_sovassa_email', true);
+	$name      = (string) get_post_meta($post_id, '_sovassa_name', true);
 	$safe_name = trim(str_replace(array("\r", "\n", '<', '>'), '', $name));
 	$reply     = '' !== $safe_name ? $safe_name . ' <' . $email . '>' : $email;
-	$body   = implode("\n", $lines);
-	$body  .= "\n\nSent from " . $config['domain'];
+	$body      = $post->post_content . "\n\nSent from " . $config['domain'];
 	$headers = array(
 		'Content-Type: text/plain; charset=UTF-8',
 		'From: Sovassa Technologies <' . $config['email'] . '>',
 		'Reply-To: ' . $reply,
 	);
-	wp_mail($config['email'], $title, $body, $headers);
+	$reason = '';
+	$listen = static function ($error) use (&$reason) {
+		$reason = $error->get_error_message();
+	};
+	add_action('wp_mail_failed', $listen);
+	$sent = wp_mail($config['email'], $post->post_title, $body, $headers);
+	remove_action('wp_mail_failed', $listen);
+
+	update_post_meta($post_id, '_sovassa_alert', $sent ? 'sent' : 'failed');
+	if ($sent) {
+		delete_post_meta($post_id, '_sovassa_alert_error');
+	} else {
+		update_post_meta($post_id, '_sovassa_alert_error', wp_slash('' !== $reason ? $reason : 'The mail server gave no reason.'));
+	}
+	return $sent;
+}
+
+/**
+ * Tell the visitor their enquiry arrived.
+ *
+ * It repeats nothing they typed and goes to one address once a day, so nobody can use it to send their own words to others.
+ *
+ * @param string $type Enquiry type.
+ * @param string $email Visitor email.
+ */
+function sovassa_reply_enquiry($type, $email) {
+	$next = array(
+		'contact'     => 'We have your message. A person will read it and reply to this address within one business day.',
+		'quote'       => 'We have your project brief. A person will read it and reply to this address within one business day.',
+		'audit'       => 'We have your request. We will reply to this address within one working day. If you asked for a call, the Google Meet invite will come to this address too.',
+		'application' => 'Thank you for introducing yourself. We read every note and will write back if there is a matching role.',
+	);
+	if (!isset($next[$type]) || sovassa_enquiry_count('reply' . strtolower($email), DAY_IN_SECONDS) > 1) {
+		return;
+	}
+	$config = sovassa_config();
+	$body   = "Hello,\n\n" . $next[$type];
+	if ('application' !== $type) {
+		$body .= "\n\nIf it is urgent, message us on WhatsApp: " . $config['phone_display'];
+	}
+	$body .= "\n\nYou can reply to this email if you want to add anything.\n\n" . $config['name'] . "\n" . $config['domain'];
+	$body .= "\n\nIf you did not contact us, you can ignore this email.";
+	wp_mail(
+		$email,
+		'We received your message',
+		$body,
+		array(
+			'Content-Type: text/plain; charset=UTF-8',
+			'From: Sovassa Technologies <' . $config['email'] . '>',
+			'Reply-To: ' . $config['email'],
+			'Auto-Submitted: auto-replied',
+		)
+	);
 }
 
 /**
@@ -251,6 +450,8 @@ function sovassa_enquiry_columns($columns) {
 		'title'         => __('Enquiry', 'sovassa'),
 		'enquiry_type'  => __('Type', 'sovassa'),
 		'enquiry_email' => __('Email', 'sovassa'),
+		'enquiry_from'  => __('Came from', 'sovassa'),
+		'enquiry_alert' => __('Email alert', 'sovassa'),
 		'date'          => __('Date', 'sovassa'),
 	);
 }
@@ -269,8 +470,68 @@ function sovassa_enquiry_column($column, $post_id) {
 	if ('enquiry_email' === $column) {
 		echo esc_html((string) get_post_meta($post_id, '_sovassa_email', true));
 	}
+	if ('enquiry_from' === $column) {
+		echo esc_html((string) get_post_meta($post_id, '_sovassa_page', true));
+		$campaign = (string) get_post_meta($post_id, '_sovassa_campaign', true);
+		if ('' !== $campaign) {
+			echo '<br><small>' . esc_html($campaign) . '</small>';
+		}
+	}
+	if ('enquiry_alert' === $column) {
+		$state = (string) get_post_meta($post_id, '_sovassa_alert', true);
+		$why   = array('trap' => 'filled a hidden field', 'fast' => 'sent within 3 seconds', 'many' => 'many in one hour');
+		$kind  = (string) get_post_meta($post_id, '_sovassa_suspect', true);
+		if ('sent' === $state) {
+			echo 'Sent';
+		} elseif ('failed' === $state) {
+			$url = wp_nonce_url(admin_url('admin-post.php?action=sovassa_resend&enquiry=' . $post_id), 'sovassa_resend_' . $post_id);
+			echo '<strong style="color:#b32d2e">Not sent</strong><br><small>' . esc_html((string) get_post_meta($post_id, '_sovassa_alert_error', true)) . '</small><br><a href="' . esc_url($url) . '">Send again</a>';
+		} elseif (isset($why[$kind])) {
+			echo 'None: possible spam<br><small>' . esc_html($why[$kind]) . '</small>';
+		}
+	}
 }
 add_action('manage_sovassa_enquiry_posts_custom_column', 'sovassa_enquiry_column', 10, 2);
+
+/**
+ * Send an alert again from the Enquiries list.
+ */
+function sovassa_resend_enquiry() {
+	$post_id = isset($_GET['enquiry']) ? absint($_GET['enquiry']) : 0;
+	check_admin_referer('sovassa_resend_' . $post_id);
+	if ('sovassa_enquiry' !== get_post_type($post_id) || !current_user_can('edit_post', $post_id)) {
+		wp_die(esc_html__('You cannot do that.', 'sovassa'), '', array('response' => 403));
+	}
+	sovassa_alert_enquiry($post_id);
+	wp_safe_redirect(admin_url('edit.php?post_type=sovassa_enquiry'));
+	exit;
+}
+add_action('admin_post_sovassa_resend', 'sovassa_resend_enquiry');
+
+/**
+ * Warn on every admin page while an enquiry is saved but its email never went out.
+ */
+function sovassa_enquiry_notice() {
+	if (!current_user_can('edit_others_posts')) {
+		return;
+	}
+	$failed = new WP_Query(
+		array(
+			'post_type'      => 'sovassa_enquiry',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_sovassa_alert',
+			'meta_value'     => 'failed',
+		)
+	);
+	if (!$failed->found_posts) {
+		return;
+	}
+	$count = (int) $failed->found_posts;
+	echo '<div class="notice notice-error"><p><strong>' . esc_html(1 === $count ? '1 enquiry was saved, but its email alert was not sent.' : $count . ' enquiries were saved, but their email alerts were not sent.') . '</strong> <a href="' . esc_url(admin_url('edit.php?post_type=sovassa_enquiry')) . '">Read them in Enquiries</a>, then check the mail settings.</p></div>';
+}
+add_action('admin_notices', 'sovassa_enquiry_notice');
 
 /**
  * Human copy for a form error code.
@@ -283,7 +544,8 @@ function sovassa_form_error_message() {
 	}
 	$code = sanitize_key(wp_unslash($_GET['form_error']));
 	$messages = array(
-		'invalid'   => 'The form expired. Please send it again.',
+		'invalid'   => 'We could not accept that form. Please send it again from this page.',
+		'busy'      => 'We are getting too many messages right now. Please email or WhatsApp us instead.',
 		'email'     => 'Enter a valid email address so we can reply.',
 		'consent'   => 'Please confirm we can use your details to respond.',
 		'name'      => 'Please add your name.',

@@ -30,7 +30,7 @@ $lead = empty($page['bridge']) || empty($page['services'][0]) ? null : sovassa_p
 	</div>
 </section>
 <?php if ($case) : ?>
-<?php sovassa_next_case($case, true); ?>
+<?php sovassa_next_case($case); ?>
 <?php endif; ?>
 <section class="nx-band nx-light" aria-labelledby="nx-practice">
 	<div class="nx-wrap">

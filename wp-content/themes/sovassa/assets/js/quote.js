@@ -1,263 +1,154 @@
 /**
- * Interactive Project Scope & Timeline Estimator.
+ * Quote page: three steps, the time to finish, and the hidden fields that carry the choices.
  *
  * @package Sovassa
  */
 (function () {
 	'use strict';
 
-	var estimator = document.querySelector('.quote-estimator-layout');
-	if (!estimator) return;
+	var root = document.querySelector('.quote-estimator-layout');
+	if (!root) return;
 
-	var tracks = {
-		web: {
-			name: 'Web Platform',
-			serviceName: 'Web development',
-			minWeeks: 4,
-			maxWeeks: 6,
-			defaultTier: 'Foundation MVP',
-			milestones: '3 sprint milestones with working demos'
-		},
-		app: {
-			name: 'Mobile Application',
-			serviceName: 'Mobile apps',
-			minWeeks: 6,
-			maxWeeks: 10,
-			defaultTier: 'Product MVP',
-			milestones: '4 sprint milestones with weekly TestFlight/APK builds'
-		},
-		ai: {
-			name: 'AI & Automation',
-			serviceName: 'AI and automation',
-			minWeeks: 3,
-			maxWeeks: 6,
-			defaultTier: 'Automation Suite',
-			milestones: '3 sprint milestones with model evaluation & integration'
-		},
-		ux: {
-			name: 'UI/UX & Product Design',
-			serviceName: 'UI/UX design',
-			minWeeks: 2,
-			maxWeeks: 4,
-			defaultTier: 'Design Sprint',
-			milestones: '2 sprint milestones with clickable Figma prototypes'
-		},
-		growth: {
-			name: 'Full-Funnel Growth & SEO',
-			serviceName: 'SEO',
-			minWeeks: 4,
-			maxWeeks: 8,
-			defaultTier: 'Growth Retainer',
-			milestones: 'Monthly growth sprints with transparent reporting'
-		}
-	};
-
-	var featureNames = {
-		auth: 'User Auth & Role Security',
-		payments: 'Payment Gateway & Billing',
-		dashboard: 'Custom Admin Dashboard',
-		api: 'Custom REST / GraphQL APIs',
-		multilingual: 'Multilingual & Localization',
-		realtime: 'Real-Time Chat & Alerts',
-		crm: 'CRM & Marketing Tool Sync',
-		performance: 'Enterprise Speed & SEO Tuning'
-	};
-
-	var state = {
-		track: 'web',
-		features: [],
-		horizon: 'standard'
-	};
-
-	var trackBtns = estimator.querySelectorAll('.track-card');
-	var featureBtns = estimator.querySelectorAll('.feature-chip');
-	var horizonBtns = estimator.querySelectorAll('.horizon-btn');
-
-	var elTimeline = document.getElementById('est-timeline-val');
-	var elMilestones = document.getElementById('est-milestones-val');
-	var elTier = document.getElementById('est-tier-val');
-	var elFeatures = document.getElementById('est-features-val');
-
-	var inputTimeline = document.getElementById('quote-timeline-input');
-	var inputBudget = document.getElementById('quote-budget-input');
-	var servicesContainer = document.getElementById('hidden-services-container');
-	var inputObjective = document.getElementById('quote-objective');
 	var form = document.getElementById('quote-form');
+	var SAVED = 'sovassa_quote';
+	// "build" projects can include extra features. The rest is only design or marketing.
+	var tracks = {
+		web: { name: 'Website', services: ['Web development'], time: 'About 2 months', build: true, note: 'A working version to test at each milestone.' },
+		app: { name: 'Mobile or web app', services: ['Mobile or web app'], build: true, note: 'A version to test yourself at each milestone.' },
+		ai: { name: 'AI and automation', services: ['AI and automation'], build: true, note: 'Tested and connected to your tools step by step.' },
+		ux: { name: 'Design', services: ['UI/UX design'], note: 'A prototype you can click at each milestone.' },
+		growth: { name: 'Marketing and SEO', services: ['SEO', 'Digital marketing'], note: 'Monthly work with a clear report.' }
+	};
+	var timelines = { urgent: 'As soon as possible', standard: 'This quarter', enterprise: 'This half', planning: 'Planning ahead' };
+	var state = { track: 'web', features: [], horizon: 'standard' };
 
-	function recalculate() {
-		var currentTrack = tracks[state.track] || tracks.web;
-		var addedWeeks = 0;
+	var trackBtns = Array.prototype.slice.call(root.querySelectorAll('.track-card'));
+	var featureBtns = Array.prototype.slice.call(root.querySelectorAll('.feature-chip'));
+	var horizonBtns = Array.prototype.slice.call(root.querySelectorAll('.horizon-btn'));
+	var featureBox = root.querySelector('[data-features]');
+	var servicesBox = document.getElementById('hidden-services-container');
+	var timelineInput = document.getElementById('quote-timeline-input');
 
-		featureBtns.forEach(function (btn) {
-			if (state.features.indexOf(btn.dataset.feature) !== -1) {
-				addedWeeks += parseFloat(btn.dataset.weeks || 0.5);
-			}
+	function track(event, details) {
+		if (typeof window.sovassaTrack === 'function') window.sovassaTrack(event, details);
+	}
+
+	function show(id, text) {
+		var el = document.getElementById(id);
+		if (el && el.textContent !== text) el.textContent = text;
+	}
+
+	function pick(buttons, chosen) {
+		buttons.forEach(function (btn) {
+			var on = btn === chosen;
+			btn.classList.toggle('is-active', on);
+			btn.setAttribute('aria-checked', on ? 'true' : 'false');
+			btn.tabIndex = on ? 0 : -1;
 		});
+	}
 
-		var minW = Math.round(currentTrack.minWeeks + addedWeeks * 0.75);
-		var maxW = Math.round(currentTrack.maxWeeks + addedWeeks);
-
-		if (state.horizon === 'urgent') {
-			minW = Math.max(2, Math.round(minW * 0.75));
-			maxW = Math.max(3, Math.round(maxW * 0.8));
-		} else if (state.horizon === 'enterprise') {
-			minW = Math.round(minW * 1.25);
-			maxW = Math.round(maxW * 1.35);
-		}
-
-		var timelineStr = minW + ' – ' + maxW + ' Weeks';
-		if (state.track === 'growth') {
-			timelineStr = minW + ' – ' + maxW + ' Weeks (Agile Sprint)';
-		}
-
-		// Tier determination
-		var tier = currentTrack.defaultTier;
-		if (state.features.length >= 4 || state.horizon === 'enterprise') {
-			tier = 'Enterprise Custom Build';
-		} else if (state.features.length >= 2) {
-			tier = 'Production Scale';
-		}
-
-		// Update UI elements with smooth transitions
-		if (elTimeline) elTimeline.textContent = timelineStr;
-		if (elMilestones) elMilestones.textContent = currentTrack.milestones;
-		if (elTier) elTier.textContent = tier;
-		if (elFeatures) {
-			var count = state.features.length;
-			elFeatures.textContent = count === 0
-				? '0 Core Modules Selected'
-				: (count === 1 ? '1 Architecture Module Included' : count + ' Architecture Modules Included');
-		}
-
-		// Sync hidden inputs
-		if (inputTimeline) {
-			var horizonLabels = {
-				urgent: 'As soon as possible',
-				standard: 'This quarter',
-				enterprise: 'This half',
-				planning: 'Planning ahead'
-			};
-			inputTimeline.value = horizonLabels[state.horizon] || 'This quarter';
-		}
-
-		if (inputBudget) {
-			inputBudget.value = tier;
-		}
-
-		// Sync hidden services checkboxes
-		if (servicesContainer) {
-			var servicesHtml = '<input type="checkbox" name="services[]" value="' + currentTrack.serviceName + '" checked style="display:none;">';
-			if (state.track === 'growth') {
-				servicesHtml += '<input type="checkbox" name="services[]" value="Digital marketing" checked style="display:none;">';
-			}
-			state.features.forEach(function (f) {
-				if (featureNames[f]) {
-					servicesHtml += '<input type="checkbox" name="services[]" value="' + featureNames[f] + '" checked style="display:none;">';
-				}
+	function update() {
+		var current = tracks[state.track], names = [];
+		pick(trackBtns, trackBtns.filter(function (b) { return b.dataset.track === state.track; })[0]);
+		pick(horizonBtns, horizonBtns.filter(function (b) { return b.dataset.horizon === state.horizon; })[0]);
+		if (featureBox) featureBox.hidden = !current.build;
+		featureBtns.forEach(function (btn) {
+			var on = state.features.indexOf(btn.dataset.feature) !== -1;
+			btn.classList.toggle('is-active', on);
+			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+			if (on && current.build) names.push(btn.textContent.trim());
+		});
+		show('est-timeline-val', current.time || (current.build ? 'Depends on the features' : 'Depends on the plan'));
+		show('est-milestones-val', (current.time && names.length ? 'Extra features can add to this. ' : '') + current.note + ' You get a written timeline before work starts.');
+		show('est-tier-val', current.name);
+		show('est-features-val', names.length ? 'With: ' + names.join(', ').toLowerCase() + '.' : (current.build ? 'No extras chosen yet.' : ''));
+		if (timelineInput) timelineInput.value = timelines[state.horizon];
+		if (servicesBox) {
+			servicesBox.textContent = '';
+			current.services.concat(names).forEach(function (value) {
+				var input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'services[]';
+				input.value = value;
+				servicesBox.appendChild(input);
 			});
-			servicesContainer.innerHTML = servicesHtml;
 		}
 	}
 
-	// Track selection
-	trackBtns.forEach(function (btn) {
-		btn.addEventListener('click', function () {
-			trackBtns.forEach(function (b) {
-				b.classList.remove('is-active');
-				b.setAttribute('aria-checked', 'false');
+	// One choice from a group: click, or arrow keys as radio buttons work.
+	function choices(buttons, key, data, event) {
+		function choose(btn) {
+			state[key] = btn.dataset[data];
+			update();
+			track(event, { event_category: 'Estimator', choice: state[key] });
+		}
+		buttons.forEach(function (btn, i) {
+			btn.addEventListener('click', function () { choose(btn); });
+			btn.addEventListener('keydown', function (e) {
+				var move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+				if (!move) return;
+				e.preventDefault();
+				var next = buttons[(i + move + buttons.length) % buttons.length];
+				choose(next);
+				next.focus();
 			});
-			btn.classList.add('is-active');
-			btn.setAttribute('aria-checked', 'true');
-			state.track = btn.dataset.track;
-			recalculate();
-			if (typeof window.sovassaTrack === 'function') {
-				var currentTrack = tracks[state.track] || tracks.web;
-				window.sovassaTrack('estimator_track_selected', {
-					event_category: 'Estimator',
-					track_id: state.track,
-					track_name: currentTrack.name
-				});
-			}
 		});
-	});
-
-	// Feature selection
+	}
+	choices(trackBtns, 'track', 'track', 'estimator_track_selected');
+	choices(horizonBtns, 'horizon', 'horizon', 'estimator_horizon_selected');
 	featureBtns.forEach(function (btn) {
 		btn.addEventListener('click', function () {
-			var feature = btn.dataset.feature;
-			var idx = state.features.indexOf(feature);
-			var action = 'add';
-			if (idx === -1) {
-				state.features.push(feature);
-				btn.classList.add('is-active');
-				btn.setAttribute('aria-pressed', 'true');
-				action = 'add';
-			} else {
-				state.features.splice(idx, 1);
-				btn.classList.remove('is-active');
-				btn.setAttribute('aria-pressed', 'false');
-				action = 'remove';
-			}
-			recalculate();
-			if (typeof window.sovassaTrack === 'function') {
-				window.sovassaTrack('estimator_module_toggled', {
-					event_category: 'Estimator',
-					module_id: feature,
-					module_name: featureNames[feature] || feature,
-					action: action,
-					total_selected: state.features.length
-				});
-			}
+			var i = state.features.indexOf(btn.dataset.feature);
+			if (i === -1) state.features.push(btn.dataset.feature); else state.features.splice(i, 1);
+			update();
+			track('estimator_module_toggled', { event_category: 'Estimator', module_id: btn.dataset.feature, action: i === -1 ? 'add' : 'remove' });
 		});
 	});
 
-	// Horizon selection
-	horizonBtns.forEach(function (btn) {
-		btn.addEventListener('click', function () {
-			horizonBtns.forEach(function (b) {
-				b.classList.remove('is-active');
-				b.setAttribute('aria-checked', 'false');
-			});
-			btn.classList.add('is-active');
-			btn.setAttribute('aria-checked', 'true');
-			state.horizon = btn.dataset.horizon;
-			recalculate();
-			if (typeof window.sovassaTrack === 'function') {
-				window.sovassaTrack('estimator_horizon_selected', {
-					event_category: 'Estimator',
-					horizon: state.horizon
-				});
-			}
+	// Steps. A class hides them, not the hidden attribute: main.js leaves [hidden] fields out of the saved draft.
+	var steps = form ? Array.prototype.slice.call(form.querySelectorAll('[data-step]')) : [];
+	var now = 0;
+	function go(to, quiet) {
+		now = Math.max(0, Math.min(steps.length - 1, to));
+		steps.forEach(function (step, i) { step.classList.toggle('is-off', i !== now); });
+		form.style.setProperty('--step', (now + 1) / steps.length);
+		var count = form.querySelector('[data-step-now]');
+		if (count) count.textContent = now + 1;
+		if (quiet) return;
+		var title = steps[now].querySelector('h3');
+		title.focus({ preventScroll: true });
+		if (form.getBoundingClientRect().top < 80) form.scrollIntoView({ block: 'start', behavior: 'instant' });
+		track('quote_step', { event_category: 'Estimator', step: now + 1 });
+	}
+	// The first field in a step that still needs an answer.
+	function missing(step) {
+		return Array.prototype.filter.call(step.querySelectorAll('input, textarea'), function (field) { return field.willValidate && !field.checkValidity(); })[0];
+	}
+	function forward() {
+		var field = missing(steps[now]);
+		if (field) field.reportValidity(); else go(now + 1);
+	}
+	if (steps.length) {
+		form.classList.add('is-steps');
+		form.addEventListener('click', function (e) {
+			if (e.target.closest('[data-step-next]')) forward();
+			if (e.target.closest('[data-step-back]')) go(now - 1);
 		});
-	});
-
-	// Enforce objective clarity & track lead generation attempt on submit
-	if (form && inputObjective) {
+		form.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && e.target.matches('input') && now < steps.length - 1) { e.preventDefault(); forward(); }
+		});
 		form.addEventListener('submit', function () {
-			var currentTrack = tracks[state.track] || tracks.web;
-			var featuresSummary = state.features.length > 0
-				? state.features.map(function (f) { return featureNames[f] || f; }).join(', ')
-				: 'Standard core foundation';
-
-			var customText = inputObjective.value.trim();
-			var calculatedNote = ' [Selected: ' + currentTrack.name + ' | Modules: ' + featuresSummary + ' | Horizon: ' + state.horizon + ']';
-
-			if (customText.indexOf('[Selected:') === -1) {
-				inputObjective.value = (customText ? customText + ' —' : currentTrack.name + ' scoping request —') + calculatedNote;
-			}
-
-			if (typeof window.sovassaTrack === 'function') {
-				window.sovassaTrack('generate_lead_attempt', {
-					event_category: 'Lead Generation',
-					track_id: state.track,
-					track_name: currentTrack.name,
-					modules_count: state.features.length,
-					horizon: state.horizon
-				});
-			}
+			try { sessionStorage.setItem(SAVED, JSON.stringify(state)); } catch (ignore) {}
+			track('generate_lead_attempt', { event_category: 'Lead Generation', track_id: state.track, modules_count: state.features.length, horizon: state.horizon });
 		});
+		go(0, true);
 	}
 
-	// Initial calculation
-	recalculate();
+	// After an error the choices come back, and the step that needs attention opens. main.js brings back the text.
+	var error = new URLSearchParams(location.search).get('form_error');
+	var saved = null;
+	try { saved = error && JSON.parse(sessionStorage.getItem(SAVED)); sessionStorage.removeItem(SAVED); } catch (ignore) {}
+	if (saved && tracks[saved.track] && timelines[saved.horizon] && Array.isArray(saved.features)) state = saved;
+	if (error && steps.length) go(error === 'objective' ? 1 : steps.length - 1, true);
+	update();
 })();

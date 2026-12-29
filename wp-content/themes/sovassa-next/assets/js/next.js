@@ -518,6 +518,16 @@
     });
     mm.add(small, function () { w.play({ trigger: $(".nx-slot", root), start: "top 82%", end: "bottom 62%" }); });
   });
+  // Case pages: the product stays in view and moves on as each step is read.
+  $$(".nx-walk[data-world]").forEach(function (root) {
+    var w = world(root), steps = $(".nx-walk__steps", root);
+    mm.add(wide, function () {
+      root.classList.add("is-live");
+      w.play({ trigger: steps, start: "top 55%", end: "bottom 55%" });
+      return function () { root.classList.remove("is-live"); };
+    });
+    mm.add(small, function () { w.play({ trigger: $(".w-stage", root), start: "top 82%", end: "bottom 62%" }); });
+  });
   // Work stories play as they cross the screen.
   $$(".nx-story[data-world]").forEach(function (root) {
     var w = world(root);

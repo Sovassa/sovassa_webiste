@@ -140,7 +140,7 @@ if (!sovassa_plugin_active('surecookie')):
 </div>
 <aside class="mobile-cta-bar nx-mobile-bar" aria-label="Mobile quick actions">
 	<a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('whatsapp-mark'); ?>WhatsApp</a>
-	<a class="btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Scope Project</a>
+	<a class="btn" href="<?php echo esc_url(home_url('/get-a-quote/')); ?>">Start a project</a>
 </aside>
 <?php
 get_template_part('template-parts/components/audit-modal');

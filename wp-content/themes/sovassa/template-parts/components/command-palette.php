@@ -33,10 +33,10 @@
 					</span>
 					<span class="cmd-item__tag">Tool</span>
 				</a>
-				<button type="button" class="cmd-item" data-open-modal="audit" data-title="Request Free 15-Minute Technical Architecture Audit">
+				<button type="button" class="cmd-item" data-open-modal="audit" data-title="Get a free 15-minute review audit">
 					<span class="cmd-item__icon"><?php sovassa_icon('code'); ?></span>
 					<span class="cmd-item__body">
-						<strong>Request 15-Minute Technical Architecture Audit</strong>
+						<strong>Get a free 15-minute review</strong>
 						<small>Independent code &amp; stack review from senior architect</small>
 					</span>
 					<span class="cmd-item__tag">Review</span>
@@ -49,10 +49,10 @@
 					</span>
 					<span class="cmd-item__tag">Book Call</span>
 				</button>
-				<button type="button" class="cmd-item" id="cmd-item-copilot" data-title="Ask Sovassa AI Solutions Architect Copilot">
+				<button type="button" class="cmd-item" id="cmd-item-copilot" data-title="Ask the Sovassa assistant chat">
 					<span class="cmd-item__icon"><?php sovassa_icon('spark'); ?></span>
 					<span class="cmd-item__body">
-						<strong>Ask Sovassa AI Solutions Architect</strong>
+						<strong>Ask the Sovassa assistant</strong>
 						<small>Interactive conversational assistant on stacks &amp; pricing</small>
 					</span>
 					<span class="cmd-item__tag">AI</span>
@@ -160,15 +160,15 @@
 					</span>
 					<span class="cmd-item__tag">Architecture</span>
 				</a>
-				<a href="<?php echo esc_url(home_url('/work/#healthcare')); ?>" class="cmd-item" data-title="Healthcare Telehealth Case Study">
+				<a href="<?php echo esc_url(home_url('/work/healthcare/')); ?>" class="cmd-item" data-title="Healthcare Telehealth Case Study">
 					<span class="cmd-item__icon"><?php sovassa_icon('shield'); ?></span>
 					<span class="cmd-item__body">
 						<strong>Telehealth &amp; Patient Booking Platform Showcase</strong>
-						<small>3.2x consultation growth, -45% no-shows, HIPAA-ready</small>
+						<small>3.2x consultation growth, -45% no-shows</small>
 					</span>
 					<span class="cmd-item__tag">Case Study</span>
 				</a>
-				<a href="<?php echo esc_url(home_url('/work/#taxi')); ?>" class="cmd-item" data-title="Taxi Ride Hailing Case Study">
+				<a href="<?php echo esc_url(home_url('/work/ride-hailing/')); ?>" class="cmd-item" data-title="Taxi Ride Hailing Case Study">
 					<span class="cmd-item__icon"><?php sovassa_icon('globe'); ?></span>
 					<span class="cmd-item__body">
 						<strong>High-Concurrency Ride-Hailing Platform Showcase</strong>

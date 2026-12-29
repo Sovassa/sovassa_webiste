@@ -46,6 +46,13 @@
 
 ## Inner pages
 - `template-parts/layouts/*.php`: one file per page type. `single.php`, `archive.php`, `search.php`, `404.php` cover articles, categories, search, and missing pages. Articles and legal pages stay calm, with no 3D.
+- Case studies: `/work/healthcare/`, `/work/ride-hailing/`, `/work/marketplace/`, layout `case.php`, text in the parent's `inc/content/markets.php`. The 3D model `case` runs one product's story in a loop; below it the drawn product stays in view and moves on with each step (`.nx-walk`). Only write what is known about the project. HIPAA is not claimed until the owner can prove it.
+- New pages need a higher `SOVASSA_SEED_VERSION` in the parent's `functions.php`; WordPress then creates them on the first visit.
+- Client quotes: add them to `testimonials` in the parent's `inc/content/company.php`. The section stays hidden while the list is empty. Real, approved quotes only.
+- Quote page: three steps run by the parent's `quote.js`. Hide steps with the `is-off` class, never `hidden`, or `main.js` leaves their fields out when it brings a form back after an error.
+- Prices and time: no prices anywhere on the site (owner, 2026-12-29). A website takes about 2 months; everything else depends on the features.
+- Calls: the pop-up asks for a day and time, and the enquiry email carries a link to a ready Google Calendar invite. With `google_booking_url` in the parent's `inc/config.php` it shows Google's own booking page instead.
+- Chat: `assets/js/chat.js` and `inc/assistant.php` in the parent. No API. It answers from the FAQs, services, and cases in `inc/content/`, plus its own short answers at the top of `chat.js`. Text only, never HTML, and never send what people type to analytics.
 - `inc/inner.php`: shared parts. `sovassa_next_hero()` takes `stage`, and `photos`, `labels`, or `notes` for that model. `sovassa_next_model()` picks the model for a service page.
 - Section colour: add `nx-tone nx-tone--pearl`, `--mist`, or `--night` beside `nx-light`.
 - Text comes from the parent theme's `inc/content/`. FAQs feed structured data, so they must also stay visible on the page.

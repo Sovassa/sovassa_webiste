@@ -15,7 +15,7 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 <section class="nx-band nx-light" aria-labelledby="nx-story">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
-			<?php sovassa_next_head('Built for a familiar gap.', '', 'nx-story'); ?>
+			<?php sovassa_next_head('Why we started', '', 'nx-story'); ?>
 		</div>
 		<div class="nx-prose nx-prose--big"><?php foreach ($page['story'] as $paragraph) : ?><p><?php echo esc_html($paragraph); ?></p><?php endforeach; ?></div>
 	</div>
@@ -26,7 +26,7 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 </section>
 <section class="nx-band nx-light nx-tone nx-tone--mist" id="founders" aria-labelledby="nx-founders">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('The brains behind Sovassa Technologies', 'Founded by Simran Kaur and Sukhwinder Kaur with a singular thesis: uniting product architecture, design clarity, and commercial market growth under one disciplined roof.', 'nx-founders'); ?>
+		<?php sovassa_next_head('The people behind Sovassa', 'Simran Kaur and Sukhwinder Kaur founded Sovassa to keep building and marketing in one team.', 'nx-founders'); ?>
 		<?php foreach ($page['founders'] as $founder) : ?>
 			<article class="nx-person">
 				<div class="nx-founder__photo" data-shutter><img src="<?php echo esc_url($images . $founder['image'] . '.webp'); ?>" alt="<?php echo esc_attr($founder['name'] . ' – ' . $founder['role'] . ' at Sovassa Technologies'); ?>" width="682" height="1024" loading="lazy"></div>
@@ -44,7 +44,7 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 </section>
 <section class="nx-band nx-light" id="blueprint" aria-labelledby="nx-blueprint">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('Four disciplined engineering stages from architecture to SLA.', 'How every product, mobile application, and digital engagement is delivered under our founders’ direct oversight.', 'nx-blueprint'); ?>
+		<?php sovassa_next_head('How a project runs', 'The same four steps every time, with our founders involved throughout.', 'nx-blueprint'); ?>
 		<?php sovassa_next_line($home['process']['steps']); ?>
 	</div>
 </section>
@@ -56,24 +56,24 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 </section>
 <section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-idea">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('The idea we repeat, because the work depends on it.', 'Build is the product. Market is how the right people find it. Grow is the operating rhythm after launch.', 'nx-idea'); ?>
+		<?php sovassa_next_head('Build, market, grow', 'Three parts of the same job.', 'nx-idea'); ?>
 		<div class="nx-trio">
-			<a href="<?php echo esc_url(home_url('/services/#build')); ?>"><h3>Build</h3><p>Websites, applications, mobile products, AI workflows, and the design that makes them usable.</p></a>
-			<a href="<?php echo esc_url(home_url('/services/#market')); ?>"><h3>Market</h3><p>SEO, content, social, and paid media aimed at the same offer the product describes.</p></a>
-			<a href="<?php echo esc_url(home_url('/services/#grow')); ?>"><h3>Grow</h3><p>Measurement, iteration, and solutions that combine the first two around a business result.</p></a>
+			<a href="<?php echo esc_url(home_url('/services/#build')); ?>"><h3>Build</h3><p>Websites, apps, and AI tools, with design that makes them easy to use.</p></a>
+			<a href="<?php echo esc_url(home_url('/services/#market')); ?>"><h3>Market</h3><p>Search, content, social media, and ads that bring the right people.</p></a>
+			<a href="<?php echo esc_url(home_url('/services/#grow')); ?>"><h3>Grow</h3><p>We measure what happens after launch and keep improving it.</p></a>
 		</div>
 	</div>
 </section>
 <section class="nx-band nx-light" aria-labelledby="nx-values">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('How we choose when the brief is ambiguous.', '', 'nx-values'); ?>
+		<?php sovassa_next_head('How we make decisions', '', 'nx-values'); ?>
 		<?php sovassa_next_cells($page['values']); ?>
 	</div>
 </section>
 <section class="nx-band nx-light nx-tone nx-tone--pearl" aria-labelledby="nx-month">
 	<div class="nx-wrap nx-pair">
 		<div class="nx-pair__side">
-			<?php sovassa_next_head('What a client should feel in the first month.', '', 'nx-month'); ?>
+			<?php sovassa_next_head('What your first month looks like', '', 'nx-month'); ?>
 			<img class="nx-still" src="<?php echo esc_url(sovassa_home_image('discover')); ?>" alt="" width="960" height="718" loading="lazy" data-shutter>
 		</div>
 		<?php sovassa_next_rows($page['with_clients']); ?>
@@ -81,11 +81,11 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 </section>
 <section class="nx-band nx-light" aria-labelledby="nx-reasons">
 	<div class="nx-wrap">
-		<?php sovassa_next_head('The practical reasons, not a slogan.', '', 'nx-reasons'); ?>
+		<?php sovassa_next_head('Why clients choose one team', '', 'nx-reasons'); ?>
 		<?php sovassa_next_cells($page['why_choose']); ?>
 	</div>
 </section>
 <?php
-sovassa_next_work('The work speaks first.', 'Three products we built, and what changed after launch.');
+sovassa_next_work('See what we have built', 'Three products we built, and what changed after launch.');
 sovassa_next_faq($page['faq']);
 sovassa_next_end();
