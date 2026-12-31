@@ -14,7 +14,7 @@ $hour   = isset($page['call_hour']) ? $page['call_hour'] : 10;
 $india  = new DateTimeZone('Asia/Kolkata');
 sovassa_next_hero($page, array('stage' => 'globe'));
 ?>
-<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-time">
+<section class="nx-band nx-light nx-tone nx-tone--sky" aria-labelledby="nx-time">
 	<div class="nx-wrap">
 	<?php if ($page['zones']) : ?>
 		<?php sovassa_next_head('Your time and ours.', 'A time that works well for a call, and what time it is for us.', 'nx-time'); ?>
@@ -68,7 +68,7 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 <section class="nx-band nx-light" aria-labelledby="nx-related">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('Where most projects start.', 'Hire us for one of these, or for several together.', 'nx-related'); ?>
-		<?php sovassa_next_tiles($page['services']); ?>
+		<?php sovassa_next_lots($page['services']); ?>
 	</div>
 </section>
 <?php sovassa_next_faq($page['faq']); ?>

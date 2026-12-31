@@ -100,7 +100,7 @@ $badges = array(
 				</div>
 			</div>
 			<?php foreach ($footer_columns as $column) : ?>
-				<div>
+				<div style="--rows:<?php echo (int) ceil(count($column['links']) / 2); ?>">
 					<p class="nx-footer__label"><a href="<?php echo esc_url(sovassa_url($column['url'])); ?>"><?php echo esc_html($column['label']); ?></a></p>
 					<ul>
 						<?php foreach ($column['links'] as $link) : ?>

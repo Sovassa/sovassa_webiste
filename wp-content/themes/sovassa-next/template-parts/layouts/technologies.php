@@ -31,7 +31,7 @@ sovassa_next_hero($page, array('stage' => 'stack'));
 		</div>
 	</div>
 </section>
-<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-stack">
+<section class="nx-band nx-light nx-tone nx-tone--sky" aria-labelledby="nx-stack">
 	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Engineering tools chosen for longevity.', 'Every technology we select is battle-tested for high concurrency, security, and developer maintainability. No fragile dependencies. 100% IP ownership.', 'nx-stack'); ?>

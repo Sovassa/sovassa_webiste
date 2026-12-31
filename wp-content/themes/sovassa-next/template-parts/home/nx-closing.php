@@ -1,6 +1,7 @@
 <?php
 /**
- * The end of the homepage: questions with the growth-plan offer beside them, then the contact card. Field names, action, nonce, and
+ * The end of the homepage: questions with the growth-plan offer beside them, then the contact card, where an office
+ * lights up as the form is filled in (assets/js/src/stage/desk.js). Field names, action, nonce, and
  * honeypot match the parent form. The FAQ items also feed the FAQPage structured
  * data in the parent's inc/seo.php, so their wording stays there.
  *
@@ -19,8 +20,7 @@ $services = ($contact && !empty($contact['services'])) ? $contact['services'] : 
 	<div class="nx-wrap nx-asks__grid">
 		<div class="nx-asks__side">
 			<h2 id="nx-asks-title"><?php echo esc_html($copy['faq']); ?></h2>
-			<?php sovassa_next_bits('faq'); ?>
-			<form class="nx-capture" method="get" action="<?php echo esc_url(home_url('/get-a-quote/')); ?>">
+			<form class="nx-capture nx-beam" method="get" action="<?php echo esc_url(home_url('/get-a-quote/')); ?>">
 				<h3><?php echo esc_html($copy['plan']); ?></h3>
 				<label for="nx-capture-input"><?php echo esc_html($capture['placeholder']); ?></label>
 				<input id="nx-capture-input" type="text" name="brief" autocomplete="url">
@@ -43,12 +43,7 @@ $services = ($contact && !empty($contact['services'])) ? $contact['services'] : 
 		<div class="nx-contact__copy">
 			<h2 id="nx-contact-title"><?php echo esc_html($copy['title']); ?></h2>
 			<p><?php echo esc_html($copy['text']); ?></p>
-			<?php sovassa_next_bits('contact'); ?>
-			<ul class="nx-contact__lines">
-				<li><a href="<?php echo esc_url('mailto:' . $config['email']); ?>"><?php sovassa_icon('mail'); ?><?php echo esc_html($config['email']); ?></a></li>
-				<li><a href="<?php echo esc_url('tel:' . $config['phone']); ?>"><?php sovassa_icon('phone'); ?><?php echo esc_html($config['phone_display']); ?></a></li>
-				<li><a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('chat'); ?>WhatsApp</a></li>
-			</ul>
+			<?php sovassa_next_stage('desk', 'home-desk', 'lazy', array('own' => array())); ?>
 		</div>
 		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<h3><?php echo esc_html($args['page']['contact']['form']); ?></h3>
@@ -66,5 +61,10 @@ $services = ($contact && !empty($contact['services'])) ? $contact['services'] : 
 			<?php sovassa_consent_field(); ?>
 			<button class="nx-btn" type="submit">Send my request</button>
 		</form>
+		<ul class="nx-contact__lines">
+			<li><a href="<?php echo esc_url('mailto:' . $config['email']); ?>"><?php sovassa_icon('mail'); ?><?php echo esc_html($config['email']); ?></a></li>
+			<li><a href="<?php echo esc_url('tel:' . $config['phone']); ?>"><?php sovassa_icon('phone'); ?><?php echo esc_html($config['phone_display']); ?></a></li>
+			<li><a href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer"><?php sovassa_icon('chat'); ?>WhatsApp</a></li>
+		</ul>
 	</div></div>
 </section>

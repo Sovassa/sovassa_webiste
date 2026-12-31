@@ -26,7 +26,7 @@ sovassa_next_hero($page, array('stage' => 'trade', 'photos' => array('ind-shop',
 		</ul>
 	</div>
 </section>
-<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-vertical">
+<section class="nx-band nx-light nx-tone nx-tone--sky" aria-labelledby="nx-vertical">
 	<div class="nx-wrap">
 		<div>
 			<?php sovassa_next_head('Engineered platform architectures across active markets.', 'Explore our flagship implementations in Telehealth & Patient Booking, High-Concurrency Ride-Hailing, and Multi-Vendor eCommerce Marketplaces.', 'nx-vertical'); ?>

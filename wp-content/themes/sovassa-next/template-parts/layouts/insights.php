@@ -22,10 +22,10 @@ sovassa_next_hero($page, array('stage' => 'pages'));
 		<?php else : ?><p>The first articles are on their way.</p><?php endif; ?>
 	</div>
 </section>
-<section class="nx-band nx-light nx-tone nx-tone--night nx-ask" id="subscribe" aria-labelledby="nx-subscribe">
+<section class="nx-band nx-light nx-tone nx-tone--sky nx-ask" id="subscribe" aria-labelledby="nx-subscribe">
 	<div class="nx-wrap nx-split">
 		<?php sovassa_next_head('Occasional notes, not a drip campaign.', 'Leave an email if you want the next insight. We store it only for that purpose.', 'nx-subscribe'); ?>
-		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('newsletter'); ?>
 			<label><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
@@ -46,6 +46,6 @@ sovassa_next_hero($page, array('stage' => 'pages'));
 <section class="nx-band nx-light" aria-labelledby="nx-beside">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('The topics these articles sit beside.', '', 'nx-beside'); ?>
-		<?php sovassa_next_tiles(array('seo', 'ai-automation', 'web-development', 'content-marketing')); ?>
+		<?php sovassa_next_lots(array('seo', 'ai-automation', 'web-development', 'content-marketing')); ?>
 	</div>
 </section>

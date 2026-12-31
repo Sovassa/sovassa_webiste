@@ -15,7 +15,7 @@ while (have_posts()) :
 	$related    = sovassa_related_posts($article);
 	?>
 	<article class="nx-article" data-article>
-		<header class="nx-phero nx-phero--photo nx-tint nx-tone nx-tone--pearl nx-article__head" data-lean>
+		<header id="nx-opened" class="nx-phero nx-phero--photo nx-tint nx-tone nx-tone--pearl nx-article__head" data-lean>
 			<div class="nx-wrap nx-phero__grid">
 				<div class="nx-phero__copy">
 					<?php sovassa_breadcrumbs(); ?>
@@ -24,7 +24,7 @@ while (have_posts()) :
 					<?php if ($categories) : ?><p class="nx-article__topic" data-in><a class="nx-link" href="<?php echo esc_url(get_category_link($categories[0])); ?>"><?php echo esc_html($categories[0]->name); ?></a></p><?php endif; ?>
 					<?php sovassa_article_byline(); ?>
 				</div>
-				<div class="nx-fan nx-fan--photo"><div><img src="<?php echo esc_url(sovassa_home_image(sovassa_next_post_photo($article))); ?>" alt="" width="960" height="718" fetchpriority="high"></div></div>
+				<div class="nx-fan nx-fan--photo"><div aria-hidden="true"><?php sovassa_next_still(sovassa_next_cover($article), 'eager'); ?></div></div>
 			</div>
 		</header>
 		<div class="nx-band nx-light nx-article__sheet">
@@ -37,7 +37,7 @@ while (have_posts()) :
 				</div>
 				<?php if ($service) : ?>
 					<aside class="nx-article__service" aria-label="Related service">
-						<img src="<?php echo esc_url(sovassa_home_image(sovassa_next_photo($services[0]))); ?>" alt="" width="960" height="718" loading="lazy">
+						<span class="nx-article__view" aria-hidden="true"><?php sovassa_next_picture($services[0]); ?></span>
 						<p>Where Sovassa helps</p>
 						<h2><?php echo esc_html($service['nav_label']); ?></h2>
 						<p><?php echo esc_html(isset($service['card']) ? $service['card'] : $service['intro']); ?></p>

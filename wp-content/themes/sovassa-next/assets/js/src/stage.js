@@ -714,7 +714,7 @@ async function start() {
   function hero(kind, size, wide, tilt, build, ground = -2.2) {
     kinds[kind] = (els) => {
       const g = new Group(), body = new Group(), floor = shade(); g.add(floor, body);
-      const step = build(body, els[0]); let age = 0, t = null;
+      const step = build(body, els[0]); let age = 9, t = null; // It starts as the still picture shows it, so the two are never seen side by side.
       return { group: g, size, wide, els,
         tick(dt, live) {
           age = still || this.fixed !== undefined ? 9 : age + dt;
@@ -1031,7 +1031,8 @@ async function start() {
   function loop(now) {
     if (stopped) return;
     requestAnimationFrame(loop);
-    if (document.hidden) { last = now; return; }
+    // Nothing is drawn while a window or the phone menu lies over the page.
+    if (document.hidden || /modal-open|nav-open/.test(document.body.className)) { last = now; return; }
     const dt = min(0.05, (now - last) / 1000 || 0.016), real = now - last;
     last = now; clock += dt;
     if (frame(dt)) {
@@ -1043,7 +1044,7 @@ async function start() {
       else if (seen > 240 && slow > 60) { stopped = true; root.classList.remove("has-stage"); canvas.remove(); sheets.forEach((c) => c.remove()); }
     }
   }
-  document.fonts.load("600 40px 'Host Grotesk'").then(breathe).then(() => {
+  document.fonts.load("600 40px 'Host Grotesk'").then(breathe).then(() => window.nxTurn).then(() => {
     frame(0.016);
     root.classList.add("has-stage");
     requestAnimationFrame(loop);

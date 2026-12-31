@@ -11,7 +11,7 @@ $page   = $args['page'];
 $config = sovassa_config();
 sovassa_next_hero($page, array('stage' => 'globe'));
 ?>
-<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-time">
+<section class="nx-band nx-light nx-tone nx-tone--sky" aria-labelledby="nx-time">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('Come and see us.', 'Book a time first, so the right person is there.', 'nx-time'); ?>
 		<div class="nx-visit">
@@ -27,7 +27,7 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 <section class="nx-band nx-light" aria-labelledby="nx-related">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('What we do for local businesses.', 'Hire us for one of these, or for several together.', 'nx-related'); ?>
-		<?php sovassa_next_tiles($page['services']); ?>
+		<?php sovassa_next_lots($page['services']); ?>
 	</div>
 </section>
 <section class="nx-band nx-light nx-tone nx-tone--mist" aria-labelledby="nx-plan">

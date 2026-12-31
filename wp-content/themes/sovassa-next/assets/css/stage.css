@@ -14,4 +14,6 @@ html { background: var(--pearl) radial-gradient(90vmax 70vmax at 68% 38%, #fbfcf
 
 .nx-slot { position: relative; pointer-events: none; }
 .nx-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.5s; }
-.has-stage .nx-slot img { opacity: 0; }
+.has-stage .nx-slot[data-stage] img, .nx-slot.is-live img { opacity: 0; }
+/* A model inside a card has a small canvas of its own, above the card and below its words. */
+.nx-stage-sheet--own { z-index: 0; }

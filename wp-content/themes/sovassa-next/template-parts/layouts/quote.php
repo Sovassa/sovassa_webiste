@@ -101,7 +101,7 @@ sovassa_next_hero($page, array());
 			<h3>Always included</h3>
 			<ul class="nx-ticks"><li>A working version to test at each milestone</li><li>You own the code and the designs</li><li>A senior engineer you can talk to</li><li>30 days of free fixes after launch</li></ul>
 			<p class="nx-estimate__ask">Rather just talk?</p>
-			<a class="nx-btn nx-btn--glass estimator-whatsapp" href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener">Message us on WhatsApp</a>
+			<a class="nx-btn nx-btn--white estimator-whatsapp" href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener">Message us on WhatsApp</a>
 		</aside>
 	</div>
 </section>

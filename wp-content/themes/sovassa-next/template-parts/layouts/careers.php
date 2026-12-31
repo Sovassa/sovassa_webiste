@@ -47,10 +47,10 @@ sovassa_next_hero($page, array('stage' => 'tiles', 'photos' => array('team', 'in
 		<?php sovassa_next_line($page['process']); ?>
 	</div>
 </section>
-<section class="nx-band nx-light nx-tone nx-tone--night nx-ask" id="apply" aria-labelledby="nx-apply">
+<section class="nx-band nx-light nx-tone nx-tone--sky nx-ask" id="apply" aria-labelledby="nx-apply">
 	<div class="nx-wrap nx-split nx-split--top">
 		<?php sovassa_next_head('A short note is enough.', 'Tell us the work you want to do. We will reply if there is a conversation worth having.', 'nx-apply'); ?>
-		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<h3>Introduce yourself</h3>
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('application'); ?>

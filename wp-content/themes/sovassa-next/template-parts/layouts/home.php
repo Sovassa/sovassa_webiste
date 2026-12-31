@@ -10,6 +10,7 @@
 $copy = require get_stylesheet_directory() . '/inc/home.php';
 foreach (array('showcase', 'services', 'process', 'people', 'closing') as $section) {
 	if ('closing' === $section) {
+		sovassa_next_clients();
 		sovassa_next_quotes();
 	}
 	get_template_part('template-parts/home/nx', $section, array('page' => $args['page'], 'copy' => $copy[$section]));

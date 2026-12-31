@@ -98,7 +98,7 @@ return array(
 		'nav_label'        => 'Industries',
 		'title'            => 'Websites, apps, and marketing by industry',
 		'eyebrow'          => 'Industries',
-		'intro'            => 'Sovassa does not pretend every industry is identical. These are the markets we know best. Each one has its own page, written from the problem we see and the work that solves it.',
+		'intro'            => 'These are the markets we know best. Each one has its own page, written from the problem we see and the work that solves it.',
 		'meta_title'       => 'Industries: Websites, Apps and Marketing | Sovassa',
 		'meta_description' => 'How Sovassa applies web, product, and marketing work in SaaS, startups, ecommerce, healthcare, education, real estate, fintech, and professional services.',
 		'secondary_cta'    => array('label' => 'See our work', 'url' => 'work'),

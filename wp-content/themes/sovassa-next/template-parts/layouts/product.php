@@ -46,7 +46,7 @@ sovassa_next_hero($page, array('stage' => 'case', 'poster' => $world, 'labels' =
 <section class="nx-band nx-light" aria-labelledby="nx-related">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('Services that go with it.', 'The same team does all of them.', 'nx-related'); ?>
-		<?php sovassa_next_tiles($page['services']); ?>
+		<?php sovassa_next_lots($page['services']); ?>
 	</div>
 </section>
 <?php

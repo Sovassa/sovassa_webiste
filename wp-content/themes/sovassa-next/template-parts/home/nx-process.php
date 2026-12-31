@@ -1,6 +1,7 @@
 <?php
 /**
- * Process: a 3D phone is put together, one stage per step, as the visitor scrolls.
+ * Process: a house is planned, drawn, built, and opened on a phone, one stage per step, as the visitor scrolls
+ * (assets/js/src/stage/make.js).
  *
  * @package SovassaNext
  *
@@ -22,7 +23,6 @@ $copy = $args['copy'];
 				<?php endforeach; ?>
 			</ol>
 		</div>
-		<?php sovassa_next_stage('make', 'make'); ?>
-		<?php sovassa_next_bits('process'); ?>
+		<?php sovassa_next_stage('make', 'home-make', 'lazy', array('card' => array())); ?>
 	</div>
 </section>

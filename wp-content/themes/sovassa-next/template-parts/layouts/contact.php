@@ -12,7 +12,7 @@ $config = sovassa_config();
 $social = isset($config['social']) && is_array($config['social']) ? array_filter($config['social']) : array();
 sovassa_next_hero($page, array('stage' => 'globe'));
 ?>
-<section class="nx-band nx-light nx-tone nx-tone--night nx-ask nx-reach" id="enquiry" aria-labelledby="nx-reach">
+<section class="nx-band nx-light nx-tone nx-tone--sky nx-ask nx-reach" id="enquiry" aria-labelledby="nx-reach">
 	<div class="nx-wrap nx-split nx-split--top">
 		<div>
 			<h2 id="nx-reach">Where to reach us.</h2>
@@ -28,7 +28,7 @@ sovassa_next_hero($page, array('stage' => 'globe'));
 				<button type="button" class="nx-btn nx-btn--white" data-open-modal="booking">Book a call</button>
 			</div>
 		</div>
-		<form class="nx-form nx-form--glass" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+		<form class="nx-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<h3>Send us a message</h3>
 			<?php sovassa_form_notice(); ?>
 			<?php sovassa_form_hidden('contact'); ?>

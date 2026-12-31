@@ -8,16 +8,19 @@
  */
 
 ?>
-<section class="nx-band nx-light nx-faq" id="faq" aria-labelledby="nx-faq-title">
-	<div class="nx-wrap nx-faq__grid">
-		<div class="nx-faq__side">
-			<?php sovassa_next_head($args['copy']['title'], $args['copy']['text'], 'nx-faq-title'); ?>
-			<div class="nx-actions">
-				<a class="btn nx-btn" href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
-				<a class="nx-link" href="<?php echo esc_url(home_url('/contact/')); ?>">Send a message</a>
+<section class="nx-asks nx-asks--page" id="faq" aria-labelledby="nx-faq-title">
+	<div class="nx-wrap nx-asks__grid">
+		<div class="nx-asks__side">
+			<div>
+				<h2 id="nx-faq-title"><?php echo esc_html($args['copy']['title']); ?></h2>
+				<p class="nx-asks__text"><?php echo esc_html($args['copy']['text']); ?></p>
+				<div class="nx-actions">
+					<a class="btn nx-btn" href="<?php echo esc_url(sovassa_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+					<a class="nx-link" href="<?php echo esc_url(home_url('/contact/')); ?>">Send a message</a>
+				</div>
 			</div>
 		</div>
-		<div class="nx-faq__list">
+		<div class="nx-asks__list">
 			<?php foreach ($args['page']['faq'] as $i => $item) : ?>
 				<details name="nx-faq"<?php echo 0 === $i ? ' open' : ''; ?>>
 					<summary><?php echo esc_html($item['q']); ?></summary>

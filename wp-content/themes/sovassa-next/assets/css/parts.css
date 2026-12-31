@@ -1,0 +1,239 @@
+/* Parts shared by the homepage and the pages of the living city: glass, daylight, steps beside a model, questions,
+   and the sections of a service page (inc/place.php). Loaded after stage.css. */
+
+.nx { --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.6)); --edge: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(10, 26, 48, 0.035), 0 34px 50px -38px rgba(10, 26, 48, 0.5); }
+.nx-glass { border-radius: 28px; background: var(--glass); box-shadow: var(--edge); }
+/* Still pictures of a place are a little larger than their slot, so shadows are never cut. They leave when the 3D has drawn itself. */
+.nx-slot:is([data-stage="place"], [data-stage="table"], .nx-end > *) img { inset: -8%; width: 116%; height: 116%; max-width: none; transition: opacity 0.45s 0.2s, display 0.65s allow-discrete; } .nx-slot:is([data-stage="place"], [data-stage="table"]).is-live img { display: none; }
+.js:not(.is-late) .nx-slot:is([data-moment="steps"], [data-moment="end"]) img { display: none; }
+/* Page changes: words fade on the same ground, the clicked building grows into the next opening, the header stays (assets/js/turn.js, switched on in functions.php). */
+::view-transition { background: #e6ebef radial-gradient(90vmax 70vmax at 68% 38%, #fbfcfd 0%, #eef2f5 42%, #dbe2e8 100%) no-repeat; }
+::view-transition-group(*) { animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.15, 1); }
+::view-transition-old(root) { animation: 0.28s ease-out both nx-leave; } ::view-transition-new(root) { animation: 0.5s ease-out 0.2s both nx-arrive; }
+::view-transition-group(nx-place) { z-index: 1; } ::view-transition-group(nx-dock) { z-index: 2; } ::view-transition-group(nx-header) { z-index: 3; }
+::view-transition-old(nx-place), ::view-transition-new(nx-place) { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: normal; }
+::view-transition-old(nx-place) { animation: 0.3s ease-in 0.1s both nx-leave; } ::view-transition-new(nx-place) { animation: 0.3s ease-out both nx-arrive; }
+::view-transition-old(nx-header) { display: none; } ::view-transition-new(nx-header) { animation: none; } ::view-transition-old(nx-menu), ::view-transition-old(nx-sheet) { animation: 0.25s ease-out both nx-leave; }
+.is-turning .nx-stage, .is-covered :is(.nx-stage, main, footer) { visibility: hidden; } .is-turning #nx-opened .nx-slot img { display: block !important; opacity: 1 !important; transition: none !important; }
+@keyframes nx-leave { to { opacity: 0; } } @keyframes nx-arrive { from { opacity: 0; } }
+/* Daylight falls through a tall window. */
+.nx-daylight { position: absolute; z-index: -1; inset: 0; pointer-events: none; -webkit-mask: linear-gradient(transparent 2%, #000 34% 60%, transparent 96%); mask: linear-gradient(transparent 2%, #000 34% 60%, transparent 96%); }
+.nx-daylight i { position: absolute; inset: -4% 6% -4% 14%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 17% 29%, rgba(255, 255, 255, 0) 29.6% 32.4%, #fff 33% 62%, rgba(255, 255, 255, 0) 62.6% 65.4%, #fff 66% 84%, rgba(255, 255, 255, 0)); transform: skewX(-26deg); filter: blur(5px); opacity: 0.92; }
+
+/* ---------- Steps beside a model ---------- */
+
+.nx-make { position: relative; color: var(--text); overflow-x: clip; } .nx-make__pin { position: relative; }
+.nx-make__words { position: relative; z-index: 1; padding-block: var(--band) 0; }
+.nx-make h2 { max-width: 11ch; font-size: clamp(2.5rem, min(5vw, 9vh), 6rem); line-height: 0.99; }
+.nx-steps { position: relative; display: grid; gap: 26px; max-width: 34rem; margin-top: clamp(28px, 5vh, 60px); }
+.nx-steps h3 { display: flex; align-items: baseline; gap: 16px; font-size: clamp(1.5rem, 1.9vw, 2.125rem); }
+.nx-steps h3 span { width: 1.1ch; font-variant-numeric: tabular-nums; }
+.nx-steps__body { display: grid; padding-left: calc(16px + 1.1ch + 0.6rem); }
+.nx-steps__body p { margin-top: 10px; }
+.nx-steps .nx-steps__get { position: relative; padding-left: 34px; font-weight: 600; }
+.nx-steps__get::before { content: ""; position: absolute; left: 0; top: 0.12em; width: 22px; height: 22px; border-radius: 50%; background: var(--deep); }
+.nx-steps__get::after { content: ""; position: absolute; left: 6px; top: 0.5em; width: 10px; height: 5px; border: solid var(--white); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+@media (min-width: 1001px) {
+  .nx-make__pin { display: grid; align-items: center; min-height: 100vh; min-height: 100svh; }
+  .nx-make__words { grid-area: 1 / 1; padding-block: var(--bar) 24px; }
+  .nx-make__words > * { width: 46%; }
+  .nx-make .nx-slot { position: absolute; left: 44%; right: max(0px, (100vw - 1760px) / 2); top: calc(var(--bar) - 24px); bottom: 0; height: auto; margin: 0; } .nx-make .nx-slot:is([data-stage="place"], [data-stage="table"]) { right: max(1.2vw, (100vw - 1760px) / 2); top: calc(var(--bar) + 2px); }
+}
+.nx-make.is-live { height: 220vh; } .is-live > .nx-make__pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.is-live .nx-steps { gap: clamp(10px, 1.8vh, 18px); padding-left: 30px; }
+.is-live .nx-steps::before, .is-live .nx-steps::after { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 4px; background: rgba(10, 26, 48, 0.16); }
+.is-live .nx-steps::after { background: var(--deep); transform: scaleY(var(--t, 0)); transform-origin: 50% 0; }
+.is-live .nx-steps li { opacity: 0.66; transition: opacity 0.5s; }
+.is-live .nx-steps__body { grid-template-rows: 0fr; transition: grid-template-rows 0.7s var(--out); }
+.is-live .nx-steps__body > div { overflow: hidden; }
+.is-live:not(.s1) .nx-steps li:nth-child(1), .is-live.s1:not(.s2) .nx-steps li:nth-child(2), .is-live.s2:not(.s3) .nx-steps li:nth-child(3), .is-live.s3 .nx-steps li:nth-child(4) { opacity: 1; }
+.is-live:not(.s1) .nx-steps li:nth-child(1) .nx-steps__body, .is-live.s1:not(.s2) .nx-steps li:nth-child(2) .nx-steps__body, .is-live.s2:not(.s3) .nx-steps li:nth-child(3) .nx-steps__body, .is-live.s3 .nx-steps li:nth-child(4) .nx-steps__body { grid-template-rows: 1fr; }
+
+/* ---------- Questions ---------- */
+
+.nx-asks { background: linear-gradient(rgba(244, 246, 248, 0), var(--paper) clamp(120px, 16vw, 260px)); }
+.nx-asks__grid { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: clamp(36px, 5.6vw, 110px); padding-block: clamp(56px, 5.4vw, 96px) clamp(56px, 5.6vw, 100px); }
+.nx-asks h2 { max-width: 9ch; font-size: clamp(2.375rem, 4.2vw, 5rem); line-height: 1; }
+.nx-asks--page { background: linear-gradient(rgba(244, 246, 248, 0), var(--paper) 30% 70%, rgba(244, 246, 248, 0)); }
+.nx-asks__text { max-width: 24rem; margin: 22px 0 30px; color: var(--soft); font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); }
+.nx-asks__side { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.nx-asks__list { isolation: isolate; }
+.nx-asks details { position: relative; border-bottom: 1px solid rgba(10, 26, 48, 0.13); interpolate-size: allow-keywords; }
+/* The open question lies on a sheet of glass. */
+.nx-asks details::before { content: ""; position: absolute; z-index: -1; inset: -1px calc(clamp(12px, 1.7vw, 30px) * -1); border-radius: 26px; background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 0 1px #fff, 0 34px 50px -38px rgba(10, 26, 48, 0.55); opacity: 0; transform: scale(0.985, 0.86); transition: opacity 0.35s, transform 0.55s var(--out); }
+.nx-asks details:hover::before { opacity: 0.55; transform: none; } .nx-asks details[open]::before { opacity: 1; transform: none; }
+.nx-asks summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-block: clamp(15px, 1.35vw, 22px); font-size: clamp(1.125rem, 1.35vw, 1.4375rem); font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; cursor: pointer; list-style: none; }
+.nx-asks summary::-webkit-details-marker { display: none; }
+.nx-asks summary::after { content: ""; flex: none; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(currentColor, currentColor) 50% / 14px 2px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2px 14px no-repeat, rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(10, 26, 48, 0.07); transition: transform 0.55s var(--out), background-size 0.45s, background-color 0.3s; }
+.nx-asks summary:hover::after, .nx-asks [open] summary::after { background-color: var(--teal); }
+.nx-asks [open] summary::after { transform: rotate(180deg); background-size: 14px 2px, 2px 0, auto; }
+.nx-asks details p { max-width: 44rem; padding-bottom: 26px; color: var(--soft); opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.5s var(--out); }
+.nx-asks [open] p { opacity: 1; transform: none; transition-delay: 0.08s; }
+/* Only where the browser can move to "auto". In the others next.js opens the question. */
+@supports (interpolate-size: allow-keywords) {
+  .nx-asks details::details-content { height: 0; overflow: clip; transition: height 0.55s var(--out), content-visibility 0.55s allow-discrete; }
+  .nx-asks details[open]::details-content { height: auto; }
+}
+.nx-capture { display: grid; gap: 10px; max-width: 27rem; padding: clamp(20px, 1.8vw, 30px); border-radius: 28px; background: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(220, 240, 242, 0.86)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 50px 70px -50px rgba(10, 26, 48, 0.5); }
+.nx-capture h3 { font-size: clamp(1.375rem, 1.6vw, 1.75rem); letter-spacing: -0.03em; }
+.nx-capture label { font-size: 1rem; }
+.nx-capture input { width: 100%; min-height: 52px; padding: 0 18px; border: 1.5px solid #7b95a3; border-radius: var(--round); background: var(--white); }
+.nx-capture input:focus { border-color: var(--teal-ink); box-shadow: 0 0 0 4px rgba(6, 116, 128, 0.16); outline: 0; }
+.nx-capture p { color: #40546a; font-size: 0.9375rem; }
+
+/* ---------- Service pages ---------- */
+.nx-keep { white-space: nowrap; }
+
+/* 1. The place at work, across the first screen. */
+@media (min-width: 1001px) {
+  .nx-phero--place .nx-phero__grid { min-height: max(540px, min(100vh - var(--bar) - 62px, 900px)); }
+  .nx-phero--place { padding-bottom: 36px; }
+  .nx-phero--place :is(.nx-slot, .nx-names) { left: 44%; top: calc(var(--bar) - 6px); bottom: 8px; }
+  .nx-names, .nx-phero--place .nx-slot { right: max(1vw, (100vw - 1760px) / 2); }
+  /* The words end before the table begins. */
+  .nx-phero--place .nx-phero__intro { max-width: min(36rem, 40vw - 28px); }
+}
+
+/* 2. What it is, and what goes wrong without it: sheets of glass in the daylight. */
+.nx-say { position: relative; isolation: isolate; padding-block: clamp(56px, 7vw, 120px) clamp(72px, 8vw, 136px); overflow: clip; background: linear-gradient(rgba(219, 228, 234, 0), #dbe4ea 34% 74%, rgba(219, 228, 234, 0)); }
+.nx-say__lead { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 120px); align-items: start; }
+.nx-say__big { font-size: clamp(1.75rem, 3.1vw, 3.625rem); font-weight: 500; line-height: 1.14; letter-spacing: -0.038em; text-wrap: pretty; }
+.nx-say__rest { display: grid; gap: 18px; color: var(--soft); font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); } .nx-say__rest .nx-link { color: var(--text); }
+.nx-mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 20px); margin-top: clamp(72px, 9vw, 150px); }
+.nx-mosaic .nx-head { grid-column: span 6; margin: 0; padding-right: 24px; } .nx-mosaic h2 { max-width: 16ch; font-size: clamp(2.125rem, 3.5vw, 4rem); line-height: 1.02; text-wrap: balance; }
+.nx-mosaic .nx-glass { grid-column: span 4; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(210px, 17vw, 290px); padding: clamp(24px, 2vw, 36px); }
+.nx-mosaic .nx-head + .nx-glass { grid-column: span 6; min-height: clamp(280px, 24vw, 410px); padding: clamp(28px, 2.7vw, 48px); }
+.nx-mosaic h3 { max-width: 20ch; font-size: clamp(1.375rem, 1.6vw, 1.75rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; } .nx-mosaic .nx-head + .nx-glass h3 { font-size: clamp(1.75rem, 2.7vw, 3rem); line-height: 1.04; letter-spacing: -0.04em; }
+.nx-mosaic p { max-width: 34rem; margin-top: 12px; color: var(--soft); } .nx-mosaic .nx-head + .nx-glass p { font-size: clamp(1.125rem, 1.3vw, 1.3125rem); }
+
+/* 3. One open list. The picture beside it follows the row you read. */
+.nx-open { padding-block: clamp(40px, 4vw, 72px) clamp(72px, 8vw, 136px); }
+.nx-open__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(36px, 5.6vw, 108px); }
+.nx-open__side { position: sticky; top: calc(var(--bar) + 8px); align-self: start; } .nx-open__side .nx-head { margin: 0; } .nx-open h2 { font-size: clamp(2.125rem, 3.7vw, 4.25rem); line-height: 1.02; }
+.nx-looks { position: relative; height: min(54vh, 40vw); min-height: 340px; margin-top: clamp(20px, 3vh, 36px); border-radius: 36px; background: linear-gradient(170deg, #dfe8ed, #fbfdfd 58%, #dcebee); box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px rgba(10, 26, 48, 0.04), 0 60px 70px -56px rgba(10, 26, 48, 0.6); overflow: clip; }
+.nx-looks picture { position: absolute; inset: 0; opacity: 0; transform: scale(1.07); transition: opacity 0.7s, transform 1.5s var(--out); } .nx-looks .is-on { opacity: 1; transform: none; }
+.nx-looks img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nx-open__list { isolation: isolate; } .nx-open__list li { position: relative; padding-block: clamp(20px, 1.9vw, 32px); border-bottom: 1px solid rgba(10, 26, 48, 0.13); }
+.nx-open__list li::before { content: ""; position: absolute; z-index: -1; inset: -1px calc(clamp(12px, 1.7vw, 30px) * -1); border-radius: 26px; background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px #fff, 0 34px 50px -38px rgba(10, 26, 48, 0.55); opacity: 0; transform: scale(0.985, 0.88); transition: opacity 0.35s, transform 0.55s var(--out); } .nx-open__list li.is-on::before { opacity: 1; transform: none; }
+.nx-open__list h3 { font-size: clamp(1.5rem, 2.1vw, 2.375rem); line-height: 1.08; letter-spacing: -0.035em; } .nx-open__list p { max-width: 34rem; margin-top: 8px; color: var(--soft); font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); }
+.nx-open__list a { text-decoration: none; } .nx-open__list a::after { content: ""; position: absolute; inset: 0; } .nx-open__list li:has(a)::after { content: ""; position: absolute; right: 0; top: clamp(22px, 2.1vw, 34px); width: 34px; height: 34px; border-radius: 50%; background: var(--teal) var(--go) 50% / 16px no-repeat; transition: transform 0.4s var(--out); } .nx-open__list li:has(a):hover::after { transform: translateX(5px); } .nx-open__list li:has(a) :is(h3, p) { padding-right: 48px; }
+.nx { --go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23050d1a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E"); }
+.nx-open__more { margin-top: clamp(48px, 5vw, 88px); padding-bottom: 12px; font-size: clamp(1.25rem, 1.6vw, 1.75rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.nx-open__list--small { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 3vw, 56px); } .nx-open__list--small li { padding-block: 18px 20px; } .nx-open__list--small li::before { inset-inline: -16px; border-radius: 22px; }
+.nx-open__list--small h3 { font-size: clamp(1.1875rem, 1.35vw, 1.5rem); line-height: 1.15; letter-spacing: -0.025em; } .nx-open__list--small p { margin-top: 5px; font-size: 1rem; line-height: 1.45; } .nx-open__list--small li:has(a)::after { top: 16px; width: 28px; height: 28px; background-size: 14px; } .nx-open__list--small li:has(a) h3 { padding-right: 40px; } .nx-open__list--small li:has(a) p { padding-right: 0; }
+
+/* 4. What is included: one wall of glass with a tick in every pane, the tools, and a free review. */
+.nx-in { padding-block: var(--band) clamp(56px, 6vw, 104px); background: linear-gradient(rgba(220, 240, 242, 0), #dcf0f2 22% 80%, rgba(220, 240, 242, 0)); --soft: #3b5066; }
+.nx-in h2 { max-width: 14ch; font-size: clamp(2.125rem, 3.7vw, 4.25rem); line-height: 1.02; } .nx-in .nx-head { margin-bottom: clamp(32px, 3.6vw, 60px); }
+.nx-in__wall { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 36px; background: var(--glass); box-shadow: var(--edge); overflow: clip; }
+.nx-in__wall li { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: clamp(144px, 11.6vw, 196px); margin: 0 -1px -1px 0; padding: clamp(22px, 2vw, 36px); border: solid rgba(10, 26, 48, 0.09); border-width: 0 1px 1px 0; font-size: clamp(1.1875rem, 1.5vw, 1.625rem); font-weight: 500; line-height: 1.18; letter-spacing: -0.025em; text-wrap: balance; }
+.nx-in__wall li::before { content: ""; width: 40px; height: 40px; border-radius: 50%; background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23050d1a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.4 8.4l3 3 6.2-6.6'/%3E%3C/svg%3E") 50% / 20px no-repeat; }
+.nx-in__tools { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); align-items: end; margin-top: clamp(48px, 5vw, 88px); } .nx-in__tools h3 { font-size: clamp(1.5rem, 2.1vw, 2.375rem); line-height: 1.08; letter-spacing: -0.035em; } .nx-in__tools > p { color: var(--soft); font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); }
+.nx-in .nx-tags { margin-top: 24px; } .nx-in .nx-tags li { padding: 12px 22px; background: rgba(255, 255, 255, 0.72); font-size: clamp(1.0625rem, 1.25vw, 1.3125rem); }
+.nx-review { display: grid; grid-template-columns: minmax(0, 1.5fr) auto; align-items: center; gap: clamp(28px, 5vw, 96px); margin-top: clamp(48px, 5vw, 88px); padding: clamp(28px, 3.4vw, 60px); border-radius: 36px; background: radial-gradient(60% 130% at 100% 0%, rgba(31, 214, 214, 0.34), transparent 70%), var(--glass); box-shadow: var(--edge); }
+.nx-review h3 { max-width: 22ch; font-size: clamp(1.75rem, 2.7vw, 3rem); line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; } .nx-review p { max-width: 38rem; margin-top: 14px; color: var(--soft); font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); } .nx-review__do { display: grid; justify-items: center; } .nx-review__do p { text-wrap: balance; max-width: 22rem;m; margin-top: 12px; font-size: 0.9375rem; text-align: center; } .nx-review__do .nx-link { color: var(--text); }
+
+/* 6. Neighbours: each page is shown by its building. */
+.nx-lots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(14px, 1.4vw, 24px); } .nx-lot { grid-column: span 4; } .nx-lots--2 .nx-lot { grid-column: span 6; } .nx-lots--4 .nx-lot { grid-column: span 3; } .nx-lots--5 .nx-lot:nth-child(-n + 2) { grid-column: span 6; }
+.nx-lot { position: relative; display: flex; flex-direction: column; border-radius: 28px; background: linear-gradient(180deg, #e6edf1, #fff 64%); box-shadow: 0 0 0 1px rgba(10, 26, 48, 0.05), 0 30px 50px -38px rgba(10, 26, 48, 0.5); overflow: clip; transition: box-shadow 0.5s; } .nx-lot:hover { box-shadow: 0 0 0 1px rgba(10, 26, 48, 0.05), 0 40px 54px -34px rgba(10, 26, 48, 0.55); }
+.nx-lot__view { position: relative; min-height: 0; aspect-ratio: 1.12; } .nx-lots--2 .nx-lot__view, .nx-lots--5 .nx-lot:nth-child(-n + 2) .nx-lot__view { aspect-ratio: 1.5; } .nx-lot__view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 1.2s var(--out); } .nx-lot:hover img { transform: scale(1.045); }
+/* A page that brings several together shows a few buildings. They rise one after the other when you point at them. */
+.nx-few { position: relative; display: block; width: 100%; height: 100%; } .nx-few picture { position: absolute; left: var(--l); top: var(--t); width: var(--w); aspect-ratio: var(--a); transition: transform 0.7s var(--out); } .nx-few picture:nth-child(2) { transition-delay: 0.07s; } .nx-few picture:nth-child(3) { transition-delay: 0.14s; } .nx-few picture:nth-child(4) { transition-delay: 0.21s; }
+:is(.nx-lot, li):hover > * > .nx-few picture { transform: translateY(-3.5%); } .nx-lot:hover .nx-few img { transform: none; }
+.nx-few--solutions picture { --a: 1.2; --w: 47%; --l: 3%; --t: 4%; } .nx-few--solutions picture:nth-child(2) { --l: 50%; --t: 1%; } .nx-few--solutions picture:nth-child(3) { --w: 52%; --l: 24%; --t: 34%; }
+.nx-few--industries picture { --a: 0.872; --w: 31%; --l: 3%; --t: -4%; } .nx-few--industries picture:nth-child(2) { --l: 24%; --t: 9%; } .nx-few--industries picture:nth-child(3) { --l: 45%; --t: 22%; } .nx-few--industries picture:nth-child(4) { --l: 66%; --t: 35%; }
+.nx-lot__words { padding: 0 clamp(22px, 1.9vw, 34px) clamp(24px, 2vw, 36px); } .nx-lot h3 { font-size: clamp(1.5rem, 2vw, 2.25rem); line-height: 1.05; letter-spacing: -0.04em; } .nx-lots--4 .nx-lot h3 { font-size: clamp(1.375rem, 1.55vw, 1.75rem); }
+.nx-lot h3 a { text-decoration: none; } .nx-lot h3 a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } .nx-tail { white-space: nowrap; } .nx-lot h3 .nx-tail::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: 0.3em; border-radius: 50%; background: var(--teal) var(--go) 50% / 48% no-repeat; font-size: 0.74em; vertical-align: -0.12em; transition: transform 0.4s var(--out); } .nx-lot:hover .nx-tail::after { transform: translateX(5px); }
+.nx-lot:has(a:focus-visible) { outline: 3px solid var(--teal-ink); outline-offset: 3px; } .nx .nx-lot a:focus-visible { outline: 0; } .nx-lot p { margin-top: 10px; color: var(--soft); }
+
+/* 9. Evening: the lights are on and the door is open. */
+.nx-end { position: relative; isolation: isolate; background: linear-gradient(rgba(198, 219, 228, 0), #c3dae3 30%, #cfe2e9 58%, #e6f0f3 84%, #fff); overflow: clip; } .nx-end .nx-wrap { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 32px; } .nx-end h2 { max-width: 12ch; font-size: clamp(2.5rem, 5.4vw, 6.5rem); line-height: 0.98; } .nx-end .nx-actions { gap: 12px; }
+@media (min-width: 1001px) {
+  .nx-end .nx-wrap { min-height: clamp(600px, 96vh, 900px); align-content: center; align-items: center; justify-content: flex-start; } .nx-end .nx-wrap > * { width: 40%; margin-left: 59%; } .nx-end h2 { font-size: clamp(2.5rem, min(4.7vw, 8.6vh), 5.75rem); }
+  .nx-end .nx-slot { position: absolute; left: max(0px, (100vw - 1760px) / 2); right: 41%; top: 40px; bottom: 0; }
+}
+
+/* ---------- All services ---------- */
+
+/* The names on the city's table. With 3D they follow their buildings (stage/table.js), without it they stand on the still picture. */
+.nx-names { --shape: 1.404; position: absolute; z-index: 1; container-type: size; pointer-events: none; }
+.nx-names a { --side: min(100cqw, 100cqh * var(--shape)); position: absolute; left: 50%; top: 50%; transform: translate(calc((var(--x) - 0.5) * var(--side)), calc((var(--y) - 0.5) * var(--side) / var(--shape))); color: var(--text); text-decoration: none; }
+.has-stage .nx-names a { left: 0; top: 0; will-change: transform; } .js:not(.has-stage, .is-late) .nx-names { visibility: hidden; }
+/* A pin from the roof to the name, and room to point at the building itself. */
+.nx-names a::before { content: ""; position: absolute; left: -0.75px; bottom: 0; width: 1.5px; height: 20px; background: rgba(10, 26, 48, 0.42); transition: height 0.4s var(--out), background-color 0.3s; }
+.nx-names a::after { content: ""; position: absolute; left: -38px; top: -6px; width: 76px; height: 62px; pointer-events: auto; }
+.nx-names b { position: absolute; left: 0; bottom: 19px; z-index: 1; padding: 8px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px rgba(10, 26, 48, 0.06), 0 14px 24px -14px rgba(10, 26, 48, 0.5); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; pointer-events: auto; transform: translateX(-50%); transition: bottom 0.4s var(--out), background-color 0.3s; }
+.nx-names .is-low::before { display: none; } .nx-names .is-low::after { top: -62px; } .nx-names .is-low b { bottom: auto; top: -9px; transition: transform 0.4s var(--out), background-color 0.3s; } .nx-names .is-low:is(:hover, :focus-visible) b { transform: translate(-50%, 4px); }
+.nx-names a:is(:hover, :focus-visible) { z-index: 2; outline: 0; } .nx-names a:is(:hover, :focus-visible) b { bottom: 27px; background: var(--teal); } .nx-names a:is(:hover, :focus-visible)::before { height: 28px; background: var(--teal-ink); } .nx-names a:focus-visible b { outline: 3px solid var(--deep); outline-offset: 3px; }
+
+/* Three groups, each opened by one large word. */
+.nx .nx-group { padding-block: clamp(56px, 7vw, 124px); } .nx .nx-group--build { padding-top: clamp(28px, 3vw, 56px); }
+.nx-group__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .nx-group h2 { text-wrap: balance; }
+
+/* Products and offers: two short lists, each row with its own building. */
+.nx-more { padding-block: clamp(64px, 7.4vw, 128px); background: linear-gradient(rgba(220, 240, 242, 0), #dcf0f2 20% 82%, rgba(220, 240, 242, 0)); --soft: #3b5066; }
+.nx-more__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 120px); } .nx-more__grid > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } .nx-more .nx-head { align-content: start; margin-bottom: clamp(20px, 2vw, 36px); } .nx-more h2 { max-width: 14ch; font-size: clamp(2rem, 3.1vw, 3.5rem); line-height: 1.02; }
+.nx-rail li { position: relative; display: grid; grid-template-columns: clamp(104px, 9.4vw, 164px) minmax(0, 1fr); gap: clamp(16px, 1.7vw, 30px); align-items: center; padding-block: clamp(12px, 1.1vw, 20px); border-bottom: 1px solid rgba(10, 26, 48, 0.13); }
+.nx-rail__view { position: relative; aspect-ratio: 1.1; border-radius: 24px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), #fff); box-shadow: inset 0 0 0 1px #fff, 0 20px 30px -24px rgba(10, 26, 48, 0.5); overflow: clip; } .nx-rail__view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 1.2s var(--out); } .nx-rail li:hover img { transform: scale(1.06); }
+.nx-rail h3 { font-size: clamp(1.375rem, 1.7vw, 1.9375rem); line-height: 1.08; letter-spacing: -0.035em; } .nx-rail h3 a { text-decoration: none; } .nx-rail h3 a::before { content: ""; position: absolute; inset: 0; border-radius: 24px; } .nx-rail h3 .nx-tail::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: 0.3em; border-radius: 50%; background: var(--teal) var(--go) 50% / 48% no-repeat; font-size: 0.8em; vertical-align: -0.12em; transition: transform 0.4s var(--out); } .nx-rail li:hover .nx-tail::after { transform: translateX(5px); }
+.nx .nx-rail a:focus-visible { outline: 0; } .nx-rail li:has(a:focus-visible) { outline: 3px solid var(--teal-ink); outline-offset: 3px; border-radius: 24px; } .nx-rail p { margin-top: 6px; color: var(--soft); }
+
+/* Three ways to work together: sheets of glass in the daylight, one behind the other. */
+.nx-terms { position: relative; isolation: isolate; padding-block: clamp(64px, 7.4vw, 128px); overflow: clip; background: linear-gradient(rgba(219, 228, 234, 0), #dbe4ea 26% 78%, rgba(219, 228, 234, 0)); }
+.nx-terms__head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 120px); align-items: end; margin-bottom: clamp(32px, 3.8vw, 64px); } .nx-terms .nx-head { margin: 0; } .nx-terms h2 { max-width: 15ch; font-size: clamp(2.125rem, 3.7vw, 4.25rem); line-height: 1.02; } .nx-terms__note { display: grid; gap: 14px; color: #40546a; }
+.nx-terms__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 20px); } .nx-term { display: flex; flex-direction: column; min-height: clamp(320px, 27vw, 440px); padding: clamp(26px, 2.5vw, 44px); border-radius: 32px; background: var(--glass); box-shadow: var(--edge); }
+.nx-term h3 { font-size: clamp(1.625rem, 2.2vw, 2.5rem); line-height: 1.04; letter-spacing: -0.04em; } .nx-term > p { margin-top: 14px; color: #40546a; } .nx-term .nx-ticks { margin-top: auto; padding-top: 32px; font-weight: 500; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1000px) {
+  /* How we work: the phone stands on a card that stays in view, and changes with every step that arrives. */
+  .nx-make .nx-slot { border-radius: 28px; background: linear-gradient(180deg, #e9eff3, #fff 70%); box-shadow: 0 0 0 1px rgba(10, 26, 48, 0.05), 0 30px 44px -32px rgba(10, 26, 48, 0.5); overflow: clip; }
+  .nx-make.is-stepped li { opacity: 0.45; transition: opacity 0.4s; } .nx-make.is-stepped li.is-now { opacity: 1; } .nx-make.is-stepped li.is-past { opacity: 0; }
+  .nx-asks__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } .nx-asks__side { display: contents; } .nx-asks h2 { max-width: none; } .nx-asks__list { order: 1; } .nx-capture { order: 2; max-width: none; }
+
+  .nx-say__lead { grid-template-columns: minmax(0, 1fr); gap: 24px; } .nx-mosaic { margin-top: clamp(48px, 8vw, 80px); } .nx-mosaic .nx-head, .nx-mosaic .nx-head + .nx-glass { grid-column: 1 / -1; } .nx-mosaic .nx-head { padding: 0 0 12px; } .nx-mosaic h2 { max-width: 22ch; }
+  .nx-in__wall { grid-template-columns: repeat(2, 1fr); } .nx-in__tools, .nx-review { grid-template-columns: minmax(0, 1fr); } .nx-review__do { justify-items: start; } .nx-review__do p { text-align: left; }
+  .nx-end { padding-bottom: 56px; }
+  /* The names over the city take turns: one building after the other steps forward and says what it is. */
+  .nx-names b { opacity: 0; transition: opacity 0.35s; } .nx-names .is-on b { opacity: 1; } .nx-names a::before { opacity: 0; } .nx-names .is-on::before { opacity: 1; }
+  .nx-names a::after { left: -30px; width: 60px; height: 48px; } .nx-names .is-low::after { top: -48px; } html:not(.has-stage) .nx-names { display: none; }
+}
+@media (max-width: 680px) {
+  .nx-make__pin { --view: clamp(250px, 39vh, 350px); display: grid; grid-template: auto var(--view) auto / minmax(0, 1fr); padding-bottom: 172px; } .nx-make__words { display: contents; }
+  .nx-make h2 { grid-area: 1 / 1; max-width: none; margin: clamp(56px, 15vw, 72px) var(--gutter) 20px; font-size: clamp(2.375rem, 11.6vw, 3.25rem); }
+  .nx-make .nx-slot { grid-area: 2 / 1 / 4 / 2; align-self: start; position: sticky; z-index: 2; top: calc(var(--bar) + 10px); height: var(--view); margin: 0 12px; }
+  .nx-steps { grid-area: 3 / 1; gap: 26px; max-width: none; margin: 28px var(--gutter) -172px; } .nx-steps li { min-height: 136px; }
+  .nx-asks__grid { gap: 20px; padding-block: 44px 48px; } .nx-asks summary { gap: 16px; padding-block: 12px; font-size: 1.0625rem; } .nx-asks__list { margin-bottom: 8px; }
+
+  .nx-phero--place { padding-bottom: 20px; } .nx-phero--place .nx-phero__grid { display: grid; grid-template-columns: minmax(0, 1fr); } .nx-phero--place :is(.nx-slot, .nx-names) { grid-area: 2 / 1; } .nx-phero--place .nx-names { position: relative; margin-top: 16px; }
+  .nx-say { padding-block: 44px 52px; } .nx-mosaic { gap: 10px; margin-top: 48px; } .nx-mosaic .nx-glass, .nx-mosaic .nx-head + .nx-glass { grid-column: 1 / -1; min-height: 0; padding: 22px 24px 24px; } .nx-mosaic .nx-head + .nx-glass { padding-top: 26px; } .nx-mosaic p { margin-top: 8px; } .nx-mosaic .nx-head + .nx-glass p { font-size: 1.0625rem; }
+
+  /* What we deliver: the picture stays in view and changes with the row below it, like the building in "How we work". */
+  .nx-open { --view: clamp(190px, 27vh, 250px); padding-block: 28px 48px; } .nx-open__grid { display: grid; grid-template: auto var(--view) auto / minmax(0, 1fr); gap: 0; } :is(.nx-open__side, .nx-open__lists) { display: contents; } .nx-open__side .nx-head { margin-bottom: 18px; }
+  .nx-looks { grid-area: 2 / 1 / 4 / 2; align-self: start; z-index: 2; height: var(--view); min-height: 0; margin: 0 -8px; border-radius: 28px; } .js .nx-looks { position: sticky; top: calc(var(--bar) + 10px); }
+  .nx-open__list { grid-area: 3 / 1; margin-top: 10px; } .nx-open__list li { transition: opacity 0.3s; } .nx-open__list .is-past { opacity: 0; }
+  .nx-looks { transition: opacity 0.4s, transform 0.6s var(--out); } .nx-open.is-done .nx-looks { opacity: 0; transform: translateY(-24px); }
+  /* Without options below it, the last row is still in view when the picture leaves. */
+  .nx-open:not(:has(.nx-open__more)) { padding-bottom: 150px; } .nx-open:not(:has(.nx-open__more)) .nx-open__list { margin-bottom: -112px; }
+  /* The options: small sheets of glass in two rows to swipe. */
+  .nx-open__more { grid-row: 4; margin-top: 40px; padding-bottom: 18px; }
+  .nx-open__list--small { grid-area: 5 / 1; display: grid; grid-template: auto auto / none; grid-auto-flow: column; grid-auto-columns: min(66vw, 280px); gap: 10px; margin: 0 calc(var(--gutter) * -1) -28px; padding: 4px var(--gutter) 40px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; } .nx-open__list--small::-webkit-scrollbar { display: none; }
+  .nx-open__list--small li { padding: 18px 20px 20px; border: 0; border-radius: 24px; background: var(--glass); box-shadow: inset 0 0 0 1px #fff, 0 18px 28px -24px rgba(10, 26, 48, 0.5); scroll-snap-align: start; } .nx-open__list--small li::before { display: none; } .nx-open__list--small li:has(a)::after { right: 16px; }
+  .nx-phero ~ .nx-band { padding-block: 52px; } .nx-phero ~ .nx-band + .nx-insights { padding-top: 0; }
+
+  .nx-in { padding-block: 52px 48px; } .nx-in__wall { border-radius: 28px; } .nx-in__wall li { gap: 16px; min-height: 124px; padding: 18px; font-size: 1.125rem; } .nx-in__wall li::before { width: 34px; height: 34px; background-size: 17px; }
+  .nx-in__tools { gap: 20px; margin-top: 44px; } .nx-in .nx-tags { margin-top: 18px; } .nx-in .nx-tags li { padding: 9px 17px; font-size: 1rem; } .nx-review { gap: 20px; margin-top: 40px; padding: 28px 24px; border-radius: 28px; } .nx-review__do { justify-items: stretch; }
+
+  /* Buildings to swipe through. The next one always looks in from the side. */
+  .nx-lots { display: flex; gap: 12px; margin: 0 calc(var(--gutter) * -1) -28px; padding: 4px var(--gutter) 44px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; } .nx-lots::-webkit-scrollbar { display: none; }
+  .nx-lot { flex: none; width: min(76vw, 330px); scroll-snap-align: start; box-shadow: 0 0 0 1px rgba(10, 26, 48, 0.05), 0 22px 34px -28px rgba(10, 26, 48, 0.55); } .nx-lots .nx-lot .nx-lot__view { aspect-ratio: 1.2; } .nx-lot__words { padding: 0 22px 24px; }
+  /* Finished work: short rows, the product on the left. */
+  .nx-lots--work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; overflow: visible; } .nx-lots--work .nx-lot { display: grid; grid-template-columns: 34% minmax(0, 1fr); align-items: center; width: auto; background: linear-gradient(90deg, #e6edf1, #fff 46%); } .nx-lots--work .nx-lot .nx-lot__view { aspect-ratio: auto; height: 100%; min-height: 132px; } .nx-lots--work .nx-lot__words { padding: 18px 20px 18px 10px; } .nx-lots--work .nx-lot h3 { font-size: 1.25rem; line-height: 1.14; letter-spacing: -0.03em; } .nx-lots--work .nx-lot p { margin-top: 6px; }
+
+  .nx .nx-group { padding-block: 40px 16px; } .nx .nx-group--build { padding-top: 12px; } .nx-group__head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 22px; } .nx-group__word { font-size: 4.5rem; } .nx-group__head p:last-child { margin-top: 8px; font-size: 1.0625rem; }
+  .nx-more { padding-block: 52px; } .nx-more__grid { grid-template-columns: minmax(0, 1fr); gap: 44px; } .nx-more__grid > div { display: block; } .nx-more .nx-head { margin-bottom: 12px; } .nx-rail li { gap: 18px; padding-block: 10px; } .nx-rail__view { border-radius: 20px; } .nx-rail h3 { font-size: 1.25rem; } .nx-rail p { font-size: 1rem; line-height: 1.42; }
+  .nx-terms { padding-block: 48px 40px; } .nx-terms__head { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 26px; } .nx-terms__grid { grid-template-columns: minmax(0, 1fr); gap: 10px; } .nx-term { min-height: 0; padding: 24px; border-radius: 28px; } .nx-term > p { margin-top: 8px; } .nx-term .nx-ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding-top: 18px; font-size: 1rem; }
+
+  .nx-end { padding-bottom: 48px; } .nx-end .nx-wrap { gap: 22px; } .nx-end .nx-slot { height: clamp(300px, 86vw, 400px); }
+}

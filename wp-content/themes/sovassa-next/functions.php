@@ -12,6 +12,7 @@ define('SOVASSA_NEXT_VERSION', '6.0.0');
 
 require get_stylesheet_directory() . '/inc/inner.php';
 require get_stylesheet_directory() . '/inc/bits.php';
+require get_stylesheet_directory() . '/inc/place.php';
 
 /**
  * Asset URL with a version that changes whenever the file does.
@@ -36,7 +37,7 @@ function sovassa_next_assets() {
 	wp_dequeue_style('sovassa-home');
 	wp_dequeue_script('sovassa-home');
 
-	foreach (is_front_page() ? array('components', 'next', 'worlds', 'home', 'stage', 'bits', 'tablet') : array('components', 'next', 'worlds', 'inner', 'stage', 'bits', 'tablet') as $name) {
+	foreach (is_front_page() ? array('components', 'next', 'worlds', 'stage', 'parts', 'home', 'bits', 'tablet') : array('components', 'next', 'worlds', 'inner', 'stage', 'parts', 'bits', 'tablet') as $name) {
 		list($url, $version) = sovassa_next_asset('css/' . $name . '.css');
 		wp_enqueue_style('sovassa-next-' . $name, $url, array(), $version);
 	}
@@ -71,14 +72,26 @@ function sovassa_next_season_assets() {
 add_action('wp_enqueue_scripts', 'sovassa_next_season_assets', 21);
 
 /**
+ * Whether this page shows the living city (assets/js/src/stage/). The other pages still use stage.js until their places are built.
+ *
+ * @return bool
+ */
+function sovassa_next_is_city() {
+	$page = sovassa_current_page();
+	return $page && in_array($page['layout'], array('home', 'services', 'service'), true);
+}
+
+/**
  * Where the 3D stage finds its files. next.js loads the stage after the page has settled.
  */
 function sovassa_next_stage_config() {
-	list($url, $version) = sovassa_next_asset('js/stage.min.js');
+	$modules = sovassa_next_is_city();
+	list($url, $version) = sovassa_next_asset($modules ? 'js/stage/main.js' : 'js/stage.min.js');
 	wp_add_inline_script(
 		'sovassa-next-main',
 		'window.SovassaStage=' . wp_json_encode(array(
 			'src'    => $url . '?ver=' . $version,
+			'module' => $modules,
 			'world'  => get_stylesheet_directory_uri() . '/assets/images/world.svg',
 			'map'    => get_stylesheet_directory_uri() . '/assets/images/map.svg',
 			'images' => get_template_directory_uri() . '/assets/images/home/',
@@ -91,29 +104,47 @@ add_action('wp_enqueue_scripts', 'sovassa_next_stage_config', 21);
 /**
  * A place for a 3D model, holding a still picture of it until the stage is ready.
  *
- * @param string $kind    Model name in assets/js/src/stage.js.
- * @param string $poster  Still picture in assets/images/stage/, without extension.
+ * @param string $kind    Model name in assets/js/src/stage/main.js (the living city) or assets/js/src/stage.js (other pages).
+ * @param string|array<int, string> $poster Still picture in assets/images/stage/, without extension. Two names: the picture
+ *                        shown while the model loads, then the complete one for visitors without 3D.
  * @param string $loading Image loading attribute.
  * @param array<string, array<int, string>> $data What the model shows: photos, labels, notes.
  */
 function sovassa_next_stage($kind, $poster, $loading = 'lazy', $data = array()) {
-	$file = 'images/stage/' . $poster . '.webp';
-	echo '<div class="nx-slot nx-slot--' . esc_attr($poster) . '" data-stage="' . esc_attr($kind) . '"';
+	$posters = (array) $poster;
+	echo '<div class="nx-slot nx-slot--' . esc_attr($posters[0]) . '" data-stage="' . esc_attr($kind) . '"';
 	foreach ($data as $name => $values) {
 		echo ' data-' . esc_attr($name) . '="' . esc_attr(implode('|', $values)) . '"';
 	}
 	echo ' aria-hidden="true">';
-	if (file_exists(get_stylesheet_directory() . '/assets/' . $file)) {
-		list($url, $version) = sovassa_next_asset($file);
-		$small = 'images/stage/' . $poster . '-small.webp';
-		if (file_exists(get_stylesheet_directory() . '/assets/' . $small)) {
-			list($small_url, $small_version) = sovassa_next_asset($small);
-			echo '<picture><source media="(max-width: 1000px)" srcset="' . esc_url($small_url . '?ver=' . $small_version) . '">';
-			$after = '</picture>';
-		}
-		echo '<img src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="' . esc_attr($loading) . '"' . ('eager' === $loading ? ' fetchpriority="high"' : '') . '>' . (isset($after) ? $after : '');
+	if (isset($posters[1])) {
+		sovassa_next_still($posters[0], $loading, 'nx-early');
+		sovassa_next_still($posters[1], 'lazy', 'nx-full');
+	} else {
+		sovassa_next_still($posters[0], $loading);
 	}
 	echo '</div>';
+}
+
+/**
+ * A still picture of a 3D model, with a smaller one for phones and tablets when there is one. bin/make-stills.mjs makes them.
+ *
+ * @param string $name    File in assets/images/stage/, without extension.
+ * @param string $loading Image loading attribute.
+ * @param string $class   Class for the picture.
+ */
+function sovassa_next_still($name, $loading = 'lazy', $class = '') {
+	$folder = get_stylesheet_directory() . '/assets/images/stage/';
+	if (!file_exists($folder . $name . '.webp')) {
+		return;
+	}
+	list($url, $version) = sovassa_next_asset('images/stage/' . $name . '.webp');
+	echo '<picture' . ($class ? ' class="' . esc_attr($class) . '"' : '') . '>';
+	if (file_exists($folder . $name . '-small.webp')) {
+		list($small, $small_version) = sovassa_next_asset('images/stage/' . $name . '-small.webp');
+		echo '<source media="(max-width: 1000px)" srcset="' . esc_url($small . '?ver=' . $small_version) . '">';
+	}
+	echo '<img src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="' . esc_attr($loading) . '"' . ('eager' === $loading ? ' fetchpriority="high"' : '') . '></picture>';
 }
 
 /**
@@ -133,6 +164,27 @@ function sovassa_next_preload() {
 	echo '<link rel="preload" href="' . esc_url(get_stylesheet_directory_uri() . '/assets/fonts/host-grotesk-latin.woff2') . '" as="font" type="font/woff2" crossorigin>' . "\n";
 }
 add_action('wp_head', 'sovassa_next_preload', 2);
+
+/**
+ * Page changes: the clicked building grows into the next opening. It has to run before the first paint, so it stands in the head.
+ */
+function sovassa_next_turn() {
+	// The first paint waits until the opening is there, so the building always knows where to go. Browsers that do not know this skip it.
+	echo '<link rel="expect" href="#nx-opened" blocking="render" media="(prefers-reduced-motion: no-preference)">' . "\n";
+	echo '<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>' . "\n";
+	echo '<script>' . file_get_contents(get_stylesheet_directory() . '/assets/js/turn.js') . "</script>\n"; // phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput
+}
+add_action('wp_head', 'sovassa_next_turn', 3);
+
+/**
+ * The next page is fetched while someone points at its link, so the change starts at once. WordPress leaves out logged-in visitors.
+ *
+ * @param array<string, string>|null $config WordPress settings for fetching ahead, or null when it is off.
+ */
+function sovassa_next_ahead($config) {
+	return is_array($config) ? array('mode' => 'prefetch', 'eagerness' => 'moderate') : $config;
+}
+add_filter('wp_speculation_rules_configuration', 'sovassa_next_ahead');
 
 /**
  * Section heading.

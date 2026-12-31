@@ -39,50 +39,18 @@ function sovassa_next_photo($slug) {
 }
 
 /**
- * 3D model for a service page. Models live in assets/js/src/stage.js.
- *
- * @param string $slug Page address.
- * @return string
- */
-function sovassa_next_model($slug) {
-	$map = array(
-		'web-development'        => 'browser',
-		'mobile-app-development' => 'app',
-		'ai-automation'          => 'nodes',
-		'ui-ux-design'           => 'layers',
-		'seo'                    => 'rank',
-		'digital-marketing'      => 'rise',
-		'social-media-marketing' => 'tiles',
-		'google-ads'             => 'target',
-		'content-marketing'      => 'pages',
-	);
-	return isset($map[$slug]) ? $map[$slug] : 'mark';
-}
-
-/**
- * Drawn service scene, hidden from assistive technology.
- *
- * @param string $name Part name in template-parts/home/scene-*.php.
- */
-function sovassa_next_scene($name) {
-	echo '<span class="nx-scene" aria-hidden="true"><span>';
-	get_template_part('template-parts/home/scene', $name);
-	echo '</span></span>';
-}
-
-/**
  * Page hero in the pearl studio: words on one side, a 3D model on the other.
  *
  * @param array<string, mixed> $page Page definition: title, intro, and optional buttons.
- * @param array<string, mixed> $with form (template part under the introduction), stage (model name), poster (its still picture), facts (result figures), and, for that model, photos, labels, and notes.
+ * @param array<string, mixed> $with place (name for sovassa_next_view()), form (template part under the introduction), stage (model name), poster (its still picture), facts (result figures), and, for that model, photos, labels, and notes.
  */
 function sovassa_next_hero($page, $with = array()) {
 	$primary   = isset($page['primary_cta']) ? $page['primary_cta'] : array('label' => 'Get a free consultation', 'url' => 'get-a-quote');
 	$secondary = isset($page['secondary_cta']) ? $page['secondary_cta'] : array('label' => 'Explore our services', 'url' => 'services');
 	$stage     = isset($with['stage']) ? $with['stage'] : '';
+	$place     = isset($with['place']) ? $with['place'] : '';
 	?>
-	<section class="nx-phero nx-phero--<?php echo $stage ? 'stage' : 'plain'; ?> nx-tint" data-studio>
-		<?php sovassa_next_bits($stage ? 'hero' : 'plain'); ?>
+	<section id="nx-opened" class="nx-phero nx-phero--<?php echo $place ? 'place' : ($stage ? 'stage' : 'plain'); ?> nx-tint" data-studio>
 		<div class="nx-wrap nx-phero__grid">
 			<div class="nx-phero__copy">
 				<?php sovassa_breadcrumbs(); ?>
@@ -97,6 +65,7 @@ function sovassa_next_hero($page, $with = array()) {
 					</div>
 				<?php endif; ?>
 			</div>
+			<?php if ($place) { sovassa_next_view($place, 'open'); } if ('city' === $place) { sovassa_next_names(); } ?>
 			<?php if ($stage) { sovassa_next_stage($stage, isset($with['poster']) ? $with['poster'] : ('trade' === $stage && 1 === count($with['photos']) ? 'trade-' . $with['photos'][0] : $stage), 'eager', array_intersect_key($with, array_flip(array('photos', 'labels', 'notes')))); } ?>
 		</div>
 	</section>
@@ -146,57 +115,6 @@ function sovassa_next_line($steps) {
 }
 
 /**
- * Linked service tiles, each with its own working drawing. Other pages get a photo.
- *
- * @param array<int, string> $slugs Page slugs.
- */
-function sovassa_next_tiles($slugs) {
-	$slugs = array_values(array_filter($slugs, 'sovassa_page'));
-	echo '<ul class="nx-wall nx-wall--' . count($slugs) . '">';
-	foreach ($slugs as $slug) {
-		$item  = sovassa_page($slug);
-		$photo = 'digital-marketing' === $slug ? 'digital' : sovassa_next_photo($slug);
-		$drawn = (bool) locate_template('template-parts/home/scene-' . $photo . '.php');
-		// Products we have built, and offers, show the still picture of their own 3D model.
-		$model = isset($item['layout'], $item['case']) && 'product' === $item['layout'] ? sovassa_next_world(array('id' => $item['case'])) : (isset($item['stage']) ? $item['stage'] : '');
-		echo '<li class="nx-brick nx-brick--' . esc_attr($model ? 'model' : ($drawn ? $photo : 'photo')) . '">';
-		if ($model) {
-			list($url, $version) = sovassa_next_asset('images/stage/' . $model . '.webp');
-			echo '<img class="nx-brick__model" src="' . esc_url($url . '?ver=' . $version) . '" alt="" width="1000" height="1000" loading="lazy">';
-		} elseif ($drawn) {
-			sovassa_next_scene($photo);
-		} else {
-			echo '<img class="nx-brick__photo" src="' . esc_url(sovassa_home_image($photo)) . '" alt="" width="960" height="718" loading="lazy">';
-		}
-		echo '<div class="nx-brick__copy"><h3><a href="' . esc_url(sovassa_url($slug)) . '">' . esc_html($item['nav_label']) . '</a></h3><p>' . esc_html(isset($item['card']) ? $item['card'] : $item['intro']) . '</p></div></li>';
-	}
-	echo '</ul>';
-}
-
-/**
- * Photo for an article, chosen by the service it supports so a list does not repeat one picture.
- *
- * @param WP_Post $post Article.
- * @return string
- */
-function sovassa_next_post_photo($post) {
-	$pool     = array(
-		'web-development'        => array('web', 'build', 'hero', 'design'),
-		'mobile-app-development' => array('app', 'design', 'ind-fin', 'discover'),
-		'ai-automation'          => array('ai', 'ind-saas'),
-		'ui-ux-design'           => array('ux', 'discover', 'design'),
-		'seo'                    => array('seo', 'ind-log', 'content'),
-		'digital-marketing'      => array('grow', 'team', 'ads'),
-		'social-media-marketing' => array('social'),
-		'google-ads'             => array('ads', 'grow'),
-		'content-marketing'      => array('content', 'team', 'discover'),
-	);
-	$services = sovassa_services_for_post($post);
-	$photos   = $services && isset($pool[$services[0]]) ? $pool[$services[0]] : array('hero', 'team', 'discover');
-	return $photos[$post->ID % count($photos)];
-}
-
-/**
  * Links to the pages for each market.
  *
  * @param array<int, string> $names Page names under where-we-work.
@@ -221,9 +139,10 @@ function sovassa_next_posts($posts, $grid = '') {
 	foreach ($posts as $item) {
 		$minutes = max(1, (int) round(str_word_count(wp_strip_all_tags($item->post_content)) / 220));
 		echo '<a class="nx-post" href="' . esc_url(get_permalink($item)) . '">';
-		echo '<span class="nx-post__img"><img src="' . esc_url(sovassa_home_image(sovassa_next_post_photo($item))) . '" alt="" width="960" height="718" loading="lazy"></span>';
-		echo '<h3>' . esc_html(get_the_title($item)) . '</h3><p>' . esc_html(get_the_excerpt($item)) . '</p>';
-		echo '<span class="nx-post__meta">' . esc_html($minutes) . ' min read</span></a>';
+		echo '<span class="nx-post__img">';
+		sovassa_next_still(sovassa_next_cover($item));
+		echo '</span><span class="nx-post__words"><h3>' . esc_html(get_the_title($item)) . '</h3><p>' . esc_html(get_the_excerpt($item)) . '</p>';
+		echo '<span class="nx-post__meta">' . esc_html($minutes) . ' min read</span></span></a>';
 	}
 	echo '</div>';
 }
@@ -247,12 +166,14 @@ function sovassa_next_faq($items) {
 }
 
 /**
- * Closing invitation.
+ * Closing invitation, beside the page's own place in evening light. A page without one shows a picture of the whole city.
+ *
+ * @param string $place Name for sovassa_next_view().
  */
-function sovassa_next_end() {
+function sovassa_next_end($place = '') {
 	?>
 	<section class="nx-end nx-tint" aria-labelledby="nx-end-title">
-		<?php sovassa_next_bits('end'); ?>
+		<?php if ($place) { sovassa_next_view($place, 'end'); } else { ?><div class="nx-slot" aria-hidden="true"><?php sovassa_next_still('place-city-end'); ?></div><?php } ?>
 		<div class="nx-wrap">
 			<h2 id="nx-end-title">Tell us what you want to build or grow.</h2>
 			<div class="nx-actions">
@@ -320,7 +241,7 @@ function sovassa_next_case($item) {
 }
 
 /**
- * The three products as small living cards, used on pages that point to the work page.
+ * The three products we built, each with its own 3D picture and its main result, on pages that point to the work page.
  *
  * @param string $title Heading.
  * @param string $note  Supporting line.
@@ -332,17 +253,37 @@ function sovassa_next_work($title, $note, $skip = '') {
 	<section class="nx-band nx-light" aria-labelledby="nx-work-title">
 		<div class="nx-wrap">
 			<div class="nx-insights__head"><?php sovassa_next_head($title, $note, 'nx-work-title'); ?><a class="nx-link" href="<?php echo esc_url(home_url('/work/')); ?>">See all work</a></div>
-			<div class="nx-minis nx-minis--<?php echo count($items); ?>">
+			<ul class="nx-lots nx-lots--<?php echo count($items); ?> nx-lots--work">
 				<?php foreach ($items as $item) : ?>
-					<?php $world = sovassa_next_world($item); ?>
-					<article class="w-world w-world--<?php echo esc_attr($world); ?> nx-mini s1 s2 s3">
-						<div class="nx-mini__art"><?php get_template_part('template-parts/worlds/' . $world); ?></div>
-						<h3><a href="<?php echo esc_url(sovassa_url($item['slug'])); ?>"><?php echo esc_html($item['title']); ?></a></h3>
-						<p><strong><?php echo esc_html($item['metrics'][0][0]); ?></strong> <?php echo esc_html($item['metrics'][0][1]); ?></p>
-					</article>
+					<li class="nx-lot">
+						<div class="nx-lot__view" aria-hidden="true"><?php sovassa_next_still('home-' . sovassa_next_world($item)); ?></div>
+						<div class="nx-lot__words">
+							<h3><a href="<?php echo esc_url(sovassa_url($item['slug'])); ?>"><?php echo sovassa_next_tail($item['title']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?></a></h3>
+							<p><strong><?php echo esc_html($item['metrics'][0][0]); ?></strong> <?php echo esc_html($item['metrics'][0][1]); ?></p>
+						</div>
+					</li>
 				<?php endforeach; ?>
-			</div>
+			</ul>
 		</div>
+	</section>
+	<?php
+}
+
+/**
+ * Client logos for the homepage. Prints nothing until the parent's inc/content/company.php holds real, approved ones.
+ */
+function sovassa_next_clients() {
+	$clients = array_filter(sovassa_page('home')['proof']['clients'], static function ($client) {
+		return !empty($client['name']) && !empty($client['logo']);
+	});
+	if (!$clients) {
+		return;
+	}
+	?>
+	<section class="nx-light nx-clients" aria-label="Clients">
+		<ul class="nx-wrap">
+			<?php foreach ($clients as $client) : ?><li><img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/' . $client['logo']); ?>" alt="<?php echo esc_attr($client['name']); ?>" width="140" height="34" loading="lazy"></li><?php endforeach; ?>
+		</ul>
 	</section>
 	<?php
 }

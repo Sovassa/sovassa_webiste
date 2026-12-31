@@ -42,7 +42,7 @@ $lead = empty($page['bridge']) || empty($page['services'][0]) ? null : sovassa_p
 <section class="nx-band nx-light" aria-labelledby="nx-related">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('The capabilities that usually sit with this market.', 'Each one can be hired on its own. The mix is a recommendation, not a bundle you have to buy.', 'nx-related'); ?>
-		<?php sovassa_next_tiles($page['services']); ?>
+		<?php sovassa_next_lots($page['services']); ?>
 	</div>
 </section>
 <?php

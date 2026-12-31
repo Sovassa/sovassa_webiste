@@ -54,7 +54,7 @@ sovassa_next_hero($page, array('stage' => 'mark'));
 		<?php sovassa_next_rows($home['guarantees']['items']); ?>
 	</div>
 </section>
-<section class="nx-band nx-light nx-tone nx-tone--night" aria-labelledby="nx-idea">
+<section class="nx-band nx-light nx-tone nx-tone--sky" aria-labelledby="nx-idea">
 	<div class="nx-wrap">
 		<?php sovassa_next_head('Build, market, grow', 'Three parts of the same job.', 'nx-idea'); ?>
 		<div class="nx-trio">

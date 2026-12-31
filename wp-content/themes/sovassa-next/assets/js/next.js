@@ -17,7 +17,51 @@
   var canMove = !still && gsap && ScrollTrigger;
   var lenis = null;
 
+  // Footer on phones and tablets: a list of links opens when its row is tapped. Without script all lists are open.
+  $$(".nx-footer__cols > div:not(.nx-footer__about)").forEach(function (col, i) {
+    var list = $("ul", col), label = $(".nx-footer__label", col), link = $("a", label), name = link.textContent.trim(), b = document.createElement("button"), all;
+    b.type = "button"; b.className = "nx-footer__open"; b.setAttribute("aria-label", name + ": show links"); b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", list.id = "nx-footer-" + i);
+    b.addEventListener("click", function () { b.setAttribute("aria-expanded", col.classList.toggle("is-open") ? "true" : "false"); });
+    label.appendChild(b);
+    // The button covers the row's own link, so that link moves into the list.
+    if (!$$("a", list).some(function (a) { return a.href === link.href; })) { all = document.createElement("li"); all.className = "nx-footer__all"; all.appendChild(link.cloneNode()).textContent = "All " + name.toLowerCase(); list.insertBefore(all, list.firstChild); }
+  });
+  // Phones: the cookie line waits until the visitor moves, so the opening is seen whole. Analytics stay off until then.
+  (function () {
+    var root = document.documentElement, ways = ["scroll", "touchmove", "keydown"], timer = setTimeout(moved, 7000);
+    function moved() { clearTimeout(timer); root.classList.add("has-moved"); ways.forEach(function (w) { window.removeEventListener(w, moved); }); }
+    ways.forEach(function (w) { window.addEventListener(w, moved, { passive: true }); });
+  })();
+  // Where the 3D scenes do not come, their still pictures take over.
+  function late() { var root = document.documentElement; if (!root.classList.contains("has-stage")) root.classList.add("is-late"); }
+
   /* ---------- Works with or without motion ---------- */
+
+  // An open list with a picture beside it: the picture belongs to the row you point at, or to the one in the middle of the window.
+  $$(".nx-open").forEach(function (root) {
+    var rows = $$("[data-look]", root), main = $$(".nx-open__list:not(.nx-open__list--small) > li", root), pin = $(".nx-looks", root), views = $$(".nx-looks > *", root), now = -1, held = false, frame = 0;
+    function to(i) {
+      if (i === now) return; now = i;
+      rows.forEach(function (li, n) { li.classList.toggle("is-on", n === i); });
+      views.forEach(function (v, n) { v.classList.toggle("is-on", n === rows[i].getAttribute("data-look") % views.length); });
+    }
+    function middle() {
+      frame = 0; if (held) return;
+      function mid(li) { var r = li.getBoundingClientRect(); return r.top + r.height / 2; }
+      // On phones the picture stays above the list: the row just below it counts, rows that slid under it are gone, and it leaves after the last one.
+      var edge = window.innerWidth < 681 ? pin.offsetHeight + parseFloat(getComputedStyle(pin).top) : 0, done = edge > 0 && rows.length > main.length && mid(main[main.length - 1]) < edge, line = edge && !done ? edge + 62 : window.innerHeight * 0.46, best = 0, far = 1e9;
+      root.classList.toggle("is-done", done);
+      rows.forEach(function (li, i) { var m = mid(li), d = Math.abs(m - line); if (d < far - 1) { far = d; best = i; } li.classList.toggle("is-past", edge > 0 && m < edge && i < main.length); });
+      to(best);
+    }
+    rows.forEach(function (li, i) {
+      if (hover) li.addEventListener("pointerenter", function () { held = true; to(i); });
+      li.addEventListener("focusin", function () { held = true; to(i); }); li.addEventListener("focusout", function () { held = false; });
+    });
+    if (hover) $$(".nx-open__list", root).forEach(function (l) { l.addEventListener("pointerleave", function () { held = false; }); });
+    window.addEventListener("scroll", function () { if (!frame) frame = requestAnimationFrame(middle); }, { passive: true });
+    middle();
+  });
 
   // The time right now in each city, on the pages for each market.
   var clocks = $$("[data-zone]");
@@ -57,8 +101,11 @@
     });
     list.classList.add("is-run");
     at(-1);
+    // On the street of services it waits until its own building is reached.
+    var stop = list.closest(".nx-stop"), waits = function () { return stop && stop.closest(".is-street"); };
+    if (stop) stop.addEventListener("nx:on", function () { if (waits() && !started) { started = true; run(); } });
     new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting && !started) { started = true; run(); }
+      if (en[0].isIntersecting && !started && !waits()) { started = true; run(); }
       if (!en[0].isIntersecting && list.offsetParent === null) started = false;
     }, { threshold: 0.35 }).observe(list);
   });
@@ -104,24 +151,23 @@
   // Small 3D scenes (inc/bits.php). One that would touch words, pictures, or controls stays hidden.
   var bits = $$("[data-bit]");
   function clear() {
-    var solid = new Map(), main = $("main");
+    var solid = [], main = $("main");
     if (!main) return;
     main.classList.add("is-measure");
-    function add(r, el) { if (r.width > 1 && r.height > 1) { var part = el.closest(".is-pinned .nx-part"); if (!solid.has(part)) solid.set(part, []); solid.get(part).push(r); } }
+    function add(r) { if (r.width > 1 && r.height > 1) solid.push(r); }
     var walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), range = document.createRange(), node;
     while ((node = walk.nextNode())) {
       if (!node.data.trim() || node.parentElement.closest("script, style, .nx-tags, .screen-reader-text")) continue;
       range.selectNodeContents(node);
-      Array.prototype.forEach.call(range.getClientRects(), function (r) { add(r, node.parentElement); });
+      Array.prototype.forEach.call(range.getClientRects(), add);
     }
-    $$("a, button, input, select, textarea, img, svg, video, figure, details, form, li, dl > div, .nx-cells > div, .nx-offer, .nx-card, .nx-wall, .nx-proof", main).forEach(function (el) {
+    $$("a, button, input, select, textarea, img, svg, video, figure, details, form, li, dl > div, .nx-cells > div", main).forEach(function (el) {
       if (el.closest(".nx-bits, .nx-slot, .nx-tags, .nx-dots") || (el.matches("li") && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)")) return;
-      add(el.getBoundingClientRect(), el);
+      add(el.getBoundingClientRect());
     });
     bits.forEach(function (bit) {
       var r = bit.getBoundingClientRect(), home = bit.closest("section").getBoundingClientRect(), gap = 6;
-      var part = bit.closest(".is-pinned .nx-part");
-      bit.classList.toggle("is-full", r.left < 0 || r.right > document.documentElement.clientWidth || r.bottom > home.bottom || (solid.get(part) || []).some(function (s) {
+      bit.classList.toggle("is-full", r.left < 0 || r.right > document.documentElement.clientWidth || r.bottom > home.bottom || solid.some(function (s) {
         return s.left < r.right + gap && s.right > r.left - gap && s.top < r.bottom + gap && s.bottom > r.top - gap;
       }));
     });
@@ -140,32 +186,6 @@
     });
   }
 
-  // Small drawings wait until they are seen.
-  if (!still && "IntersectionObserver" in window) {
-    var seenOnce = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("is-waiting"); seenOnce.unobserve(e.target); } });
-    }, { threshold: 0.45 });
-    $$(".nx-tile--scene, .nx-brick .nx-scene").filter(function (el) { return !el.closest("[data-ring]"); }).forEach(function (el) { el.classList.add("is-waiting"); seenOnce.observe(el); });
-  }
-
-  // Industries: a photo follows the pointer.
-  if (hover) $$("[data-peek]").forEach(function (root) {
-    var links = $$("a[data-photo]", root), box = document.createElement("div"), img = new Image();
-    box.className = "nx-peek";
-    box.setAttribute("aria-hidden", "true");
-    img.alt = "";
-    box.appendChild(img);
-    root.appendChild(box);
-    function move(e) {
-      box.style.transform = "translate(" + clamp(e.clientX + 24, 0, window.innerWidth - 270) + "px," + Math.max(90, e.clientY - 210) + "px)";
-    }
-    root.addEventListener("pointermove", move, { passive: true });
-    links.forEach(function (a) {
-      a.addEventListener("pointerenter", function (e) { img.src = a.getAttribute("data-photo"); move(e); box.classList.add("is-on"); });
-      a.addEventListener("pointerleave", function () { box.classList.remove("is-on"); });
-    });
-  });
-
   // Header: one highlight glides between the links, one sheet of glass sits behind both menus,
   // and the picture follows the item being pointed at.
   (function () {
@@ -177,25 +197,51 @@
     $$(".nx-nav > a, .nav-drop > button").forEach(function (el) { el.addEventListener("pointerenter", function () { to(el); }); el.addEventListener("focus", function () { to(el); }); });
     function rest() { var open = $(".nav-drop.is-open > button", nav); if (open) to(open); else glide.style.opacity = 0; }
     nav.addEventListener("pointerleave", rest);
+    // The menu stays open until the next page is there, so its building can travel (turn.js). It is closed again for the way back.
+    if ("onpagereveal" in window) {
+      $$("a[href]", nav).forEach(function (a) { a.addEventListener("click", function (e) { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target && a.pathname !== location.pathname) e.stopPropagation(); }); });
+      window.addEventListener("pageshow", function (e) { if (e.persisted) $$(".nav-drop.is-open > button, .menu-toggle[aria-expanded='true']").forEach(function (b) { b.click(); }); });
+    }
     drops.forEach(function (d) {
       new MutationObserver(function () { if (d.classList.contains("is-open")) sheet.style.height = $(".nav-panel", d).offsetHeight + "px"; rest(); }).observe(d, { attributes: true, attributeFilter: ["class"] });
-      var img = $(".nx-mega__view img", d);
-      $$("[data-view]", d).forEach(function (a) {
-        function look() { var url = a.getAttribute("data-view"); if (img.getAttribute("src") === url) return; var next = img.cloneNode(); next.removeAttribute("loading"); next.src = url; img.replaceWith(next); img = next; }
-        a.addEventListener("pointerenter", look); a.addEventListener("focus", look);
+      var view = $(".nx-mega__view", d), now = "", held = {};
+      if (view) $$("[data-view]", d).forEach(function (a) {
+        // The next building is ready before the last one leaves, so the place is never empty.
+        function look() {
+          var url = a.getAttribute("data-view"), img = held[url];
+          now = url;
+          if (!img) { img = held[url] = new Image(); img.alt = ""; img.src = url; view.appendChild(img); }
+          img.decode().catch(function () {}).then(function () { if (now === url) [].forEach.call(view.children, function (el) { el.classList.toggle("is-on", el === img); }); });
+        }
+        if (hover) a.addEventListener("pointerenter", look);
+        a.addEventListener("focus", look);
       });
     });
   })();
 
-  // The header takes its colours from the section underneath it.
-  var header = $(".nx-header"), lights = $$(".nx-light:not(.nx-tone--night), .nx-tint, [data-studio]");
-  function tone() {
-    var y = header.offsetHeight / 2;
-    header.classList.toggle("on-light", lights.some(function (el) { var r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
-  }
-  window.addEventListener("scroll", tone, { passive: true });
-  window.addEventListener("resize", tone);
-  tone();
+  // Search window. The parent's main.js opens it and filters it. Here: a short start until someone types,
+  // and a last line that always leads to the full search.
+  (function () {
+    var win = document.getElementById("command-palette"), field = $("#cmd-palette-input"), all = win && $("[data-group='all'] .cmd-item", win);
+    if (!all || !field) return;
+    var more = $$(".cmd-item--more", win), say = $("[data-query]", all), full = all.getAttribute("href"), opener = document.getElementById("cmd-k-trigger"), keys = false;
+    document.addEventListener("keydown", function () { keys = true; }, true); document.addEventListener("pointerdown", function () { keys = false; }, true);
+    function typed() { return field.value.trim(); }
+    function rest() {
+      if (typed()) return;
+      more.forEach(function (el) { el.style.display = "none"; });
+      $$(".cmd-group", win).forEach(function (g) { g.style.display = $$(".cmd-item", g).some(function (el) { return el.style.display !== "none"; }) ? "" : "none"; });
+    }
+    // Before the filter runs, so the last line fits whatever is typed.
+    win.addEventListener("input", function () { var q = typed(); all.setAttribute("data-title", q); all.href = full + encodeURIComponent(q); say.textContent = q; win.classList.toggle("is-query", !!q); }, true);
+    win.addEventListener("input", rest);
+    new MutationObserver(function () { if (win.hidden) { if (keys && opener && !document.body.classList.contains("modal-open")) opener.focus({ preventScroll: true }); return; } win.classList.remove("is-query"); rest(); }).observe(win, { attributes: true, attributeFilter: ["hidden"] });
+  })();
+
+  // "15-minute" stays in one piece in the pop-ups' titles.
+  $$("#audit-modal-title, #booking-modal-title").forEach(function (h) { var t = h.textContent.split(/(\d+-minute)/); if (t.length < 3) return; h.textContent = ""; t.forEach(function (x, i) { var e = i % 2 ? document.createElement("span") : null; if (e) { e.style.whiteSpace = "nowrap"; e.textContent = x; } h.append(e || x); }); });
+
+  var header = $(".nx-header");
 
   // Header movement and the floating buttons start once the page has settled.
   setTimeout(function () { document.documentElement.classList.add("is-awake"); }, 900);
@@ -217,7 +263,7 @@
     $$(".nx-part--hero, .nx-phero, .nx-contact, .nx-quote, .nx-ask").forEach(function (el) { quiet.observe(el); });
   }
 
-  if (!canMove) { $$(".is-pinned, .is-ring, .is-live").forEach(function (el) { el.classList.remove("is-pinned", "is-ring", "is-live"); }); return; }
+  if (!canMove) { $$(".is-pinned, .is-street, .is-live").forEach(function (el) { el.classList.remove("is-pinned", "is-street", "is-live"); }); late(); return; }
 
   /* ---------- Motion ---------- */
 
@@ -304,28 +350,24 @@
       };
       me.enter = function () {
         if (el.classList.contains("is-in")) return;
-        function go() { if (el.classList.contains("is-in")) return; el.classList.add("is-in"); me.turn(0.15 + 0.14 * getComputedStyle(el).getPropertyValue("--i")); }
+        function go() { if (el.classList.contains("is-in")) return; el.classList.add("is-in"); me.turn(0.15); }
         // The story waits for its picture.
         if (sheet.complete) go(); else { sheet.addEventListener("load", go, { once: true }); sheet.loading = "eager"; }
       };
       draw();
-      // Depth: a piece moves a little less than the page. Pinned scenes have their own movement.
-      if (!el.closest(".nx-show, .nx-ring, .nx-make, .nx-phero")) gsap.fromTo($("i > i > i", el), { y: 26 }, { y: -26, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+      // Depth: a piece moves a little less than the page.
+      gsap.fromTo($("i > i > i", el), { y: 26 }, { y: -26, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
       return me;
     });
     var watch = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        var me = all[bits.indexOf(e.target)], part = me.el.closest(".is-pinned .nx-part");
+        var me = all[bits.indexOf(e.target)];
         e.target.classList.toggle("is-near", e.isIntersecting);
         near[e.isIntersecting ? "add" : "delete"](me);
-        // In the pinned opening, a piece waits for its own part. The first one waits for the city.
-        if (e.isIntersecting && (!part || part.classList.contains("is-on"))) setTimeout(me.enter, me.el.closest(".nx-part--hero") ? 1900 : me.el.closest(".nx-phero") ? 900 : 0);
+        if (e.isIntersecting) me.enter();
       });
     }, { threshold: 0.4 });
     bits.forEach(function (el) { watch.observe(el); });
-    $$(".nx-part").forEach(function (part) {
-      part.addEventListener("nx:on", function () { all.forEach(function (me) { if (part.contains(me.el)) me.enter(); }); });
-    });
     if (hover) window.addEventListener("pointermove", function (e) {
       mouse = e;
       if (waiting) return;
@@ -352,9 +394,32 @@
     el.addEventListener("pointerleave", function () { x(0); y(0); });
   });
 
+  // The opening's numbers count up once.
+  $$(".nx-proof__sum strong").forEach(function (el) {
+    var text = el.firstChild, end = text ? parseInt(text.data, 10) : 0, at = { n: 0 }, was = text && text.data;
+    if (end > 1) gsap.to(at, { n: end, duration: 1.8, delay: 0.75, ease: "power3.out", onStart: function () { el.style.minWidth = el.offsetWidth + "px"; }, onUpdate: function () { text.data = Math.round(at.n); }, onComplete: function () { text.data = was; } });
+  });
+
+  // Light runs once along the edge of a card when it arrives. Pointing at the card starts it again (next.css).
+  $$(".nx-beam").forEach(function (el) {
+    ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: function () { el.classList.add("is-lit"); } });
+    el.addEventListener("animationend", function (e) { if (e.animationName === "nx-beam") el.classList.remove("is-lit"); });
+  });
+
+  // Questions open and close smoothly. Chrome and Edge do this from the stylesheet; this is for the others.
+  if (!(window.CSS && CSS.supports("interpolate-size", "allow-keywords"))) $$(".nx-asks details").forEach(function (d, i, all) {
+    d.removeAttribute("name");
+    d.slide = function (open) {
+      var from = d.offsetHeight; if (d.run) d.run.cancel();
+      d.open = true; var to = open ? d.offsetHeight : $("summary", d).offsetHeight + 1;
+      d.style.overflow = "hidden"; d.run = d.animate({ height: [from + "px", to + "px"] }, { duration: 480, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      d.run.onfinish = function () { d.open = open; d.style.overflow = ""; };
+    };
+    $("summary", d).addEventListener("click", function (e) { e.preventDefault(); var open = !d.open; all.forEach(function (o) { if (o !== d && o.open) o.slide(false); }); d.slide(open); });
+  });
+
   // Statement lights up word by word.
-  var words = $("[data-words]");
-  if (words && window.SplitText) {
+  if (window.SplitText) $$("[data-words]").forEach(function (words) {
     document.fonts.ready.then(function () {
       window.SplitText.create(words, {
         type: "words", autoSplit: true,
@@ -363,13 +428,15 @@
         }
       });
     });
-  }
+  });
 
   // The founders stand at different depths and come together as the statement lights up.
-  $$("[data-people] .nx-founder__photo").forEach(function (el, i) {
-    gsap.fromTo(el, { rotateY: i ? -32 : 26, z: i ? -420 : 160, xPercent: i ? 26 : -14 }, Object.assign({ rotateY: 0, z: 0, xPercent: 0 }, follow({ trigger: touch ? el.parentNode : "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 })));
-    gsap.fromTo($("img", el), { yPercent: -9 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top bottom", end: "bottom top", scrub: true } });
+  $$("[data-people] .nx-founder").forEach(function (el, i) {
+    gsap.fromTo(el, { rotateY: i ? -38 : 30, z: i ? -420 : 120, xPercent: i ? 20 : -10 }, Object.assign({ rotateY: 0, z: 0, xPercent: 0 }, follow({ trigger: touch ? el : "[data-people]", start: "top 92%", end: "top 6%", scrub: 0.6 })));
+    if (!touch) gsap.fromTo($("img", el), { yPercent: -9 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-people]", start: "top bottom", end: "bottom top", scrub: true } });
   });
+  // The daylight drifts across the wall behind them.
+  if (!touch) $$(".nx-daylight i").forEach(function (el) { gsap.fromTo(el, { xPercent: -7 }, { xPercent: 5, ease: "none", scrollTrigger: { trigger: el.closest("section"), start: "top bottom", end: "bottom top", scrub: 0.6 } }); });
   // Section headings rise line by line.
   if (window.SplitText) document.fonts.ready.then(function () {
     $$(".nx-services h2, .nx-make h2, .nx-asks h2, .nx-contact__copy h2, .nx-head h2, .nx-facing h2, .nx-end h2, .nx-group__word").forEach(function (h) {
@@ -386,10 +453,17 @@
     });
     lean(root);
   });
+  // On phones the buildings lie in a row to swipe. They come in from the side, which shows where the row goes on.
+  var phone = window.matchMedia("(max-width: 680px)").matches, row = ".nx-lots:not(.nx-lots--work)";
+  if (phone) $$(row).forEach(function (el) {
+    gsap.from(el.children, { x: 90, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.09, clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+  });
   // Cards swing up from the floor as they arrive, and catch the light where the pointer is.
-  $$(".nx-cells, .nx-offers, .nx-markets, .nx-answers, .nx-trio, .nx-patterns, .nx-models__grid, .nx-aims, .nx-tier ul, .nx-minis, .nx-posts").forEach(function (grid) {
+  $$(".nx-cells, .nx-markets, .nx-answers, .nx-trio, .nx-patterns, .nx-aims, .nx-tier ul, .nx-posts, .nx-lots, .nx-mosaic, .nx-terms__grid").forEach(function (grid) {
+    if (phone && grid.matches(row)) return;
     grid.style.perspective = "1600px"; grid.style.position = "relative";
     [].slice.call(grid.children).forEach(function (el) {
+      if (el.matches(".nx-head")) return;
       gsap.from(el, Object.assign({ y: 90, rotateX: -26, z: -160, transformOrigin: "50% 100%" }, follow({ trigger: grid, start: function () { return "top+=" + el.offsetTop + " 104%"; }, end: function () { return "top+=" + el.offsetTop + " 74%"; }, scrub: 0.5 })));
       if (!hover) return;
       el.classList.add("nx-shine");
@@ -399,7 +473,7 @@
   $$(".nx-desk").forEach(function (el) {
     gsap.from(el, Object.assign({ y: 120, rotateX: -16, scale: 0.94, transformOrigin: "50% 100%" }, follow({ trigger: ".nx-contact", start: "top 96%", end: "top 42%", scrub: 0.5 })));
   });
-  $$(".nx-rows > li, .nx-faq details, .nx-asks details").forEach(function (el) {
+  $$(".nx-rows > li, .nx-rail > li, .nx-open__list > li, .nx-asks details").forEach(function (el) {
     gsap.from(el, { y: 46, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 94%", once: true } });
   });
   $$("[data-line]").forEach(function (el) {
@@ -441,11 +515,14 @@
   // The opening and the work share one pinned screen. The 3D object (stage.js) reads the same scroll.
   $$("[data-show]").forEach(function (wrap) {
     var parts = $$(".nx-part", wrap), dots = $$(".nx-dots li", wrap), live = false;
-    // Where each part arrives and leaves, as shares of the scroll. The 3D object turns in the gaps.
-    var enter = [-1, 0.165, 0.525, 0.775], leave = [0.03, 0.455, 0.705, 2], rest = [0, 0.3, 0.62, 0.9], LONG = 0.055;
+    // Where each part arrives and leaves, as shares of the scroll. The 3D object moves on in the gaps.
+    var cut = wrap.getAttribute("data-show").split(",").map(Number), LONG = 0.04;
+    var enter = [-1, cut[1] - LONG * 0.7, cut[3] - LONG * 0.7, cut[5] - LONG * 0.7], leave = [cut[0] * 0.7, cut[2] - LONG * 0.3, cut[4] - LONG * 0.3, 2], rest = [0, (cut[1] + cut[2]) / 2, (cut[3] + cut[4]) / 2, (cut[5] + 1) / 2];
     function set(p) {
+      // Without the 3D city in the gaps, each part stays until the next one comes.
+      var alone = document.documentElement.classList.contains("is-late");
       parts.forEach(function (el, i) {
-        var a = i ? clamp((p - enter[i]) / LONG, 0, 1) : 1, b = clamp((p - leave[i]) / LONG, 0, 1);
+        var a = i ? clamp((p - enter[i]) / LONG, 0, 1) : 1, b = clamp((p - (alone && i < 3 ? enter[i + 1] - LONG * 0.6 : leave[i])) / LONG, 0, 1);
         el.style.setProperty("--in", a.toFixed(4)); el.style.setProperty("--out", b.toFixed(4));
         var on = a > 0 && b < 1;
         if (i && on && !el.classList.contains("is-on")) el.dispatchEvent(new Event("nx:on"));
@@ -477,50 +554,55 @@
       links[next].focus({ preventScroll: true });
     });
   });
-  // Services: the row turns with the scroll. Buttons, Tab, and arrow keys move it too.
-  $$("[data-ring]").forEach(function (ring) {
-    var items = $$(".nx-brick", ring), move = $(".nx-ring__move", ring), last = items.length - 1, live = false, now = 0;
-    function set(pos) {
-      now = Math.round(pos);
-      items.forEach(function (el, i) {
-        var d = i - pos;
-        el.style.setProperty("--d", clamp(d, -2.5, 2.5).toFixed(4));
-        el.classList.toggle("is-near", Math.abs(d) < 1.9);
-        el.style.zIndex = 20 - Math.round(Math.abs(d) * 4);
-        var scene = $(".nx-scene", el);
-        if (scene) scene.classList.toggle("is-waiting", Math.abs(d) > 0.62);
-      });
+  // Services: the street moves with the scroll and waits at every building. The line below it jumps to any of them.
+  $$("[data-street]").forEach(function (street) {
+    var stops = $$(".nx-stop", street), line = $("[data-stops]", street), buttons = $$("button", line), last = stops.length - 1, live = false, now = -1;
+    function set(v) {
+      // The same slow-fast-slow as the 3D street (dwell in assets/js/src/stage/street.js).
+      var n = Math.round(v), f = v - n, q = Math.abs(f), pos = n + f * (0.5 + q) * (0.35 + 1.3 * q);
+      street.style.setProperty("--pos", pos.toFixed(4));
+      stops.forEach(function (el, i) { el.style.setProperty("--d", (i - pos).toFixed(4)); el.style.setProperty("--a", clamp(1.6 - Math.abs(i - pos) * 4.4, 0, 1).toFixed(4)); });
+      mark(n);
     }
-    function go(i) { i = clamp(i, 0, last); scrollTo(ring.getBoundingClientRect().top + window.scrollY + (ring.offsetHeight - window.innerHeight) * i / last); }
+    function mark(n) {
+      if (n === now) return;
+      now = n;
+      stops.forEach(function (el, i) { el.classList.toggle("is-on", i === n); });
+      buttons.forEach(function (b, i) { if (i === n) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+      stops[n].dispatchEvent(new Event("nx:on"));
+    }
+    function go(i) { i = clamp(i, 0, last); scrollTo(street.getBoundingClientRect().top + window.scrollY + (street.offsetHeight - window.innerHeight) * i / last); }
     mm.add(wide, function () {
       var state = { p: 0 };
       live = true;
-      ring.classList.add("is-ring", "is-set");
-      move.hidden = false;
+      street.classList.add("is-street");
+      line.hidden = false;
       set(0);
-      gsap.to(state, { p: last, ease: "none", onUpdate: function () { var n = Math.round(state.p), f = state.p - n; set(n + f * (0.5 + Math.abs(f))); }, scrollTrigger: { trigger: ring, start: "top top", end: "bottom bottom", scrub: 0.5 } });
-      return function () { live = false; ring.classList.remove("is-ring"); move.hidden = true; items.forEach(function (el) { el.style.zIndex = ""; }); };
+      gsap.to(state, { p: last, ease: "none", onUpdate: function () { set(state.p); }, scrollTrigger: { trigger: street, start: "top top", end: "bottom bottom", scrub: 0.4 } });
+      return function () { live = false; street.classList.remove("is-street"); line.hidden = true; now = -1; };
     });
-    $$("[data-ring-go]", ring).forEach(function (b) { b.addEventListener("click", function () { go(now + Number(b.getAttribute("data-ring-go"))); }); });
-    ring.addEventListener("focusin", function (e) {
-      var i = items.findIndex(function (el) { return el.contains(e.target); });
-      // After the browser has made its own jump to the link.
-      if (live && i > -1 && e.target.matches(":focus-visible")) setTimeout(function () { go(i); }, 60);
+    // On small screens the buildings are swiped, and the taxi on the route below keeps up.
+    var row = $(".nx-street__row", street), frame = 0;
+    function middle(i) { var r = stops[i].getBoundingClientRect(), w = row.getBoundingClientRect(); return r.left + r.width / 2 - w.left - w.width / 2; }
+    function swipe() {
+      frame = 0;
+      var a = middle(0), step = middle(1) - a, end = row.scrollWidth - row.clientWidth, p = row.scrollLeft <= 1 ? 0 : row.scrollLeft >= end - 1 ? last : clamp(-a / step, 0, last);
+      street.style.setProperty("--pos", p.toFixed(3));
+      mark(Math.round(p));
+    }
+    mm.add(small, function () {
+      if (row.scrollWidth <= row.clientWidth + 4) return;
+      function moved() { if (!frame) frame = requestAnimationFrame(swipe); }
+      line.hidden = false;
+      row.addEventListener("scroll", moved, { passive: true });
+      swipe();
+      return function () { row.removeEventListener("scroll", moved); line.hidden = true; now = -1; };
     });
-    ring.addEventListener("keydown", function (e) {
-      if (!live) return;
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(now + (e.key === "ArrowRight" ? 1 : -1)); return; }
-      var here = items.findIndex(function (el) { return el.contains(document.activeElement); });
-      if (e.key !== "Tab" || here < 0) return;
-      var stops = $$("a, button", items[here]), at = stops.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
-      if (stops[at]) return;
-      var next = items[here + (e.shiftKey ? -1 : 1)];
-      if (!next) return;
-      e.preventDefault();
-      next.classList.add("is-near");
-      stops = $$("a, button", next);
-      stops[e.shiftKey ? stops.length - 1 : 0].focus({ preventScroll: true });
-      go(items.indexOf(next));
+    buttons.forEach(function (b, i) { b.addEventListener("click", function () { if (live) go(i); else row.scrollBy({ left: middle(i), behavior: "smooth" }); }); });
+    // Tab reaches every service's link, and the street follows.
+    street.addEventListener("focusin", function (e) {
+      var i = stops.findIndex(function (el) { return el.contains(e.target); });
+      if (live && i > -1 && i !== now && e.target.matches(":focus-visible")) setTimeout(function () { go(i); }, 60);
     });
   });
   $$(".nx-make[data-world]").forEach(function (root) {
@@ -530,7 +612,34 @@
       w.play({ trigger: root, start: "top top", end: "bottom bottom" });
       return function () { root.classList.remove("is-live"); };
     });
-    mm.add(small, function () { w.play({ trigger: $(".nx-slot", root), start: "top 82%", end: "bottom 62%" }); });
+    // Small screens: the phone stays in view while the steps pass below or beside it. Each step that arrives moves it on.
+    mm.add(small, function () {
+      var items = $$(".nx-steps li", root), view = $(".nx-slot", root), on = -1, here, seen, was = 0;
+      function to(n) {
+        if (n === on) return;
+        on = n; root.dataset.step = n;
+        items.forEach(function (li, i) { li.classList.toggle("is-now", i === n); li.classList.toggle("is-past", i < n); });
+      }
+      // A step has arrived once its top is above the line, however fast the page was flicked.
+      // The line lies below the phone, or lower in the window where the phone stands beside the steps. Turning the screen sets it anew.
+      function watch() {
+        if (window.innerWidth === was) return;
+        was = window.innerWidth;
+        if (seen) seen.disconnect();
+        var line = was < 681 ? view.offsetHeight + 78 + 165 : window.innerHeight * 0.6;
+        here = items.map(function () { return false; });
+        seen = new IntersectionObserver(function (en) {
+          en.forEach(function (e) { here[items.indexOf(e.target)] = e.isIntersecting; });
+          to(Math.max(0, here.lastIndexOf(true)));
+        }, { rootMargin: "99999px 0px " + -Math.round(Math.max(0, window.innerHeight - line)) + "px" });
+        items.forEach(function (li) { seen.observe(li); });
+      }
+      root.classList.add("is-stepped");
+      to(0);
+      watch();
+      window.addEventListener("resize", watch);
+      return function () { window.removeEventListener("resize", watch); seen.disconnect(); root.classList.remove("is-stepped"); delete root.dataset.step; items.forEach(function (li) { li.classList.remove("is-now", "is-past"); }); };
+    });
   });
   // Case pages: the product stays in view and moves on as each step is read.
   $$(".nx-walk[data-world]").forEach(function (root) {
@@ -548,19 +657,16 @@
     mm.add(wide, function () { w.play({ trigger: root, start: "top 62%", end: "bottom 98%" }); });
     mm.add(small, function () { w.play({ trigger: $(".w-stage", root), start: "top 82%", end: "bottom 62%" }); });
   });
-  $$(".nx-wall:not(.nx-ring__row)").forEach(function (wall) {
-    $$(".nx-brick", wall).forEach(function (el) {
-      gsap.from(el, Object.assign({ y: 90, scale: 0.94 }, follow({ trigger: el, start: "top 105%", end: "top 72%", scrub: 0.4 })));
-    });
-  });
 
   // The 3D stage arrives after the words, and only where it can run well.
   function stage() {
     var c = window.SovassaStage;
-    if (!c || saveData || !$("[data-stage]")) return;
+    if (!c || saveData || !$("[data-stage]")) { late(); return; }
     var s = document.createElement("script");
-    s.src = c.src; s.async = true;
+    if (c.module) s.type = "module"; else s.async = true;
+    s.src = c.src; s.onerror = late;
     document.head.appendChild(s);
+    setTimeout(late, 4500);
   }
   window.addEventListener("load", function () { ScrollTrigger.refresh(); setTimeout(stage, 60); });
 })();
