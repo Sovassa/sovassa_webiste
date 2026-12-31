@@ -6,7 +6,8 @@
  */
 
 $offer = sovassa_season();
-if (!$offer || is_page(array('thank-you', 'get-a-quote', 'contact', 'careers', 'privacy', 'terms', 'cookies', 'copyright')) || is_404()) {
+// Every page except the one shown after a form is sent.
+if (!$offer || is_page('thank-you')) {
 	return;
 }
 $picture = static function ($name, $class) {

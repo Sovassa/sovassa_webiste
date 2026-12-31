@@ -1,9 +1,10 @@
 /**
- * New Year pop-up: opens once for each browser, and again from any [data-season-open] link.
+ * New Year pop-up: opens on every visit, on whichever page the visitor lands, and again from any [data-season-open] link.
+ * Moving between pages of this website is the same visit, so it does not open again there.
  */
 (function () {
   "use strict";
-  var box = document.getElementById("season"), SEEN = "sovassa_offer_seen", FRAMES = 20;
+  var box = document.getElementById("season"), DUE = "sovassa_offer_due", FRAMES = 20;
   var links = document.querySelectorAll("[data-season-open]");
   function over() { return Date.now() > Number(box.dataset.until) * 1000; }
   if (!box || !box.showModal || over()) {
@@ -15,11 +16,21 @@
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, art = box.querySelector(".ny__art"), sheet = box.querySelector(".ny-part--turn i");
   var ready = null, timer = 0, frame = 0, last = null;
 
-  function seen(set) {
-    try {
-      if (set) localStorage.setItem(SEEN, box.dataset.id);
-      return localStorage.getItem(SEEN) === box.dataset.id;
-    } catch (ignore) { return false; }
+  // A visit starts when the page is opened from another website, a typed address, a bookmark, a message, or a refresh.
+  function arrived() {
+    var entry = performance.getEntriesByType("navigation")[0], how = entry ? entry.type : "navigate", from = "";
+    try { from = new URL(document.referrer).hostname.replace(/^www\./, ""); } catch (ignore) {}
+    return how === "reload" || (how === "navigate" && from !== location.hostname.replace(/^www\./, ""));
+  }
+  // The pop-up stays due until it has opened, also when the visitor moves to another page first.
+  var due = arrived();
+  try {
+    if (due) sessionStorage.setItem(DUE, "1");
+    due = sessionStorage.getItem(DUE) === "1";
+  } catch (ignore) {}
+  function settle() {
+    due = false;
+    try { sessionStorage.removeItem(DUE); } catch (ignore) {}
   }
   function track(name, choice) {
     if (typeof window.sovassaTrack === "function") window.sovassaTrack(name, { event_category: "Lead Generation", offer: box.dataset.id, choice: choice || "" });
@@ -59,7 +70,7 @@
       show(0);
       box.showModal();
       document.body.classList.add("modal-open");
-      seen(true);
+      settle();
       void box.offsetWidth;
       box.classList.add("is-in");
       if (!calm) timer = setTimeout(turn, 1250);
@@ -98,7 +109,11 @@
     });
   }
 
-  if (seen() || /[?&](form_error|check_error|result)=/.test(location.search)) return;
+  // Someone who opens a link with the offer already has it.
+  if (/[?&]offer=/.test(location.search)) settle();
+  if (!due || /[?&](form_error|check_error|result)=/.test(location.search)) return;
+  // Never interrupt someone who has started to fill in a form.
+  document.addEventListener("input", settle, { once: true });
   // Let the page be seen first: after 2.5 seconds once the visitor moves, or after 5 seconds.
   var moved = false, waited = false, done = false, MOVES = ["scroll", "pointermove", "pointerdown", "keydown", "touchstart"];
   function busy() {
@@ -106,10 +121,10 @@
     return document.hidden || document.body.classList.contains("modal-open") || document.body.classList.contains("nav-open") || (on && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(on.tagName)) || document.querySelector("#ai-copilot-drawer:not([hidden])");
   }
   function attempt() {
-    if (done || box.open || seen()) return;
+    if (done || box.open || !due) return;
     if (busy()) { setTimeout(attempt, 2000); return; }
     done = true;
-    open().then(function () { if (!box.open && !seen()) { done = false; setTimeout(attempt, 2000); } });
+    open().then(function () { if (!box.open && due) { done = false; setTimeout(attempt, 2000); } });
   }
   MOVES.forEach(function (name) { addEventListener(name, function () { moved = true; if (waited) attempt(); }, { passive: true, once: true }); });
   setTimeout(function () { waited = true; if (moved) attempt(); }, 2500);
